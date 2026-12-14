@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="HBuilderX workbench">
+  <defs>
+    <linearGradient id="hbx-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f6feb"/>
+      <stop offset="1" stop-color="#0d419d"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#hbx-bg)"/>
+  <path d="M17 14h7v14h16V14h7v36h-7V35H24v15h-7z" fill="#ffffff"/>
+  <circle cx="47" cy="17" r="5" fill="#3fb950"/>
+</svg>

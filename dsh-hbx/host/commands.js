@@ -1,0 +1,132 @@
+import { isAbsolute } from 'node:path'
+
+function absolute(value, field) {
+  if (typeof value !== 'string' || value.trim() === '') throw new Error(`缺少 ${field}`)
+  if (!isAbsolute(value)) throw new Error(`${field} 必须是绝对路径`)
+  return value
+}
+
+function bool(argv, name, value) {
+  if (value === true) argv.push(`--${name}`, 'true')
+  else if (value === false) argv.push(`--${name}`, 'false')
+  return argv
+}
+
+function text(argv, name, value) {
+  if (typeof value === 'string' && value.trim() !== '') argv.push(`--${name}`, value)
+  return argv
+}
+
+const PLATFORMS = new Set(['android', 'ios-iPhone', 'ios-simulator', 'mp-harmony', 'app-harmony'])
+
+/** Command registry: only these shapes can be executed. */
+export const COMMANDS = {
+  version: { long: false, argv: () => ['version'] },
+  'user info': { long: false, argv: () => ['user', 'info'] },
+  'app quit': { long: false, argv: () => ['app', 'quit'] },
+  'project list': { long: false, argv: () => ['project', 'list'] },
+  'project open': { long: false, argv: (input) => ['project', 'open', '--path', absolute(input.path, 'path')] },
+  'project close': { long: false, argv: (input) => ['project', 'close', '--path', absolute(input.path, 'path')] },
+  'devices list': {
+    long: false,
+    argv: (input) => {
+      const platform = input.platform || 'android'
+      if (!PLATFORMS.has(platform)) throw new Error(`不支持的平台：${platform}`)
+      return ['devices', 'list', '--platform', platform]
+    },
+  },
+  'launch status': {
+    long: false,
+    argv: (input) => ['launch', 'status', '--project', absolute(input.project, 'project'), '--json', 'true'],
+  },
+  'launch web': {
+    long: true,
+    argv: (input) => {
+      const argv = ['launch', 'web', '--project', absolute(input.project, 'project')]
+      text(argv, 'browser', input.browser || 'Chrome')
+      bool(argv, 'compile', input.compile)
+      text(argv, 'pagePath', input.pagePath)
+      return argv
+    },
+  },
+  'launch app-android': {
+    long: true,
+    argv: (input) => {
+      const argv = ['launch', 'app-android', '--project', absolute(input.project, 'project')]
+      text(argv, 'deviceId', input.deviceId)
+      text(argv, 'playground', input.playground)
+      text(argv, 'customType', input.customType)
+      text(argv, 'packageName', input.packageName)
+      bool(argv, 'native-log', input.nativeLog)
+      bool(argv, 'cleanCache', input.cleanCache)
+      bool(argv, 'compile', input.compile)
+      text(argv, 'pagePath', input.pagePath)
+      return argv
+    },
+  },
+  'config get': { long: false, argv: (input) => ['config', 'get', '--key', String(input.key || '')] },
+  'config set': {
+    long: false,
+    argv: (input) => {
+      const argv = ['config', 'set', '--key', String(input.key || ''), '--value', String(input.value ?? '')]
+      if (input.type === 'number' || input.type === 'boolean' || input.type === 'string') argv.push('--type', input.type)
+      return argv
+    },
+  },
+  logcat: {
+    long: true,
+    argv: (input) => {
+      const platform = input.platform || 'app-android'
+      const argv = ['logcat', platform]
+      text(argv, 'project', input.project ? absolute(input.project, 'project') : '')
+      text(argv, 'deviceId', input.deviceId)
+      text(argv, 'mode', input.mode || 'prevBuild')
+      return argv
+    },
+  },
+  'restart app': {
+    long: false,
+    argv: (input) => {
+      if (!input.deviceId) throw new Error('缺少 deviceId')
+      const argv = [
+        'restart',
+        'app',
+        '--project',
+        absolute(input.project, 'project'),
+        '--deviceId',
+        String(input.deviceId),
+      ]
+      bool(argv, 'debug', input.debug)
+      return argv
+    },
+  },
+  screencap: {
+    long: false,
+    argv: (input) => {
+      const allowed = new Set(['app-android', 'app-ios', 'app-harmony', 'web'])
+      const platform = allowed.has(input.platform) ? input.platform : 'app-android'
+      const argv = [
+        'screencap',
+        platform,
+        '--project',
+        absolute(input.project, 'project'),
+        '--saveFile',
+        absolute(input.saveFile, 'saveFile'),
+      ]
+      text(argv, 'deviceId', input.deviceId)
+      text(argv, 'browser', input.browser)
+      if (input.fullPage !== undefined) bool(argv, 'fullPage', input.fullPage)
+      return argv
+    },
+  },
+}
+
+export function buildArgv(name, input = {}) {
+  const spec = COMMANDS[name]
+  if (!spec) throw new Error(`未知命令：${name}`)
+  return spec.argv(input || {})
+}
+
+export function isLongCommand(name) {
+  return Boolean(COMMANDS[name]?.long)
+}

@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict'
+import test, { beforeEach } from 'node:test'
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  activateInstall,
+  activeInstall,
+  addInstall,
+  findDetected,
+  loadRegistry,
+  readVersion,
+  removeInstall,
+} from '../../host/installs.js'
+import { dataRoot } from '../../host/paths.js'
+
+beforeEach(() => {
+  rmSync(join(dataRoot(), 'installs.json'), { force: true })
+})
+
+function fixtureRoot(name) {
+  const base = process.env.HBX_TEST_TMP
+  const root = join(base, name, 'HBuilderX')
+  mkdirSync(root, { recursive: true })
+  writeFileSync(join(root, 'cli'), '#!/bin/sh\nexit 0\n')
+  chmodSync(join(root, 'cli'), 0o755)
+  writeFileSync(join(root, '..', '.inst'), '5.39.2026120809\n')
+  return root
+}
+
+test('addInstall registers a real directory and activates it', () => {
+  const root = fixtureRoot('a')
+  const { record, created } = addInstall(root)
+  assert.equal(created, true)
+  assert.equal(record.root, root)
+  assert.equal(loadRegistry().activeId, record.id)
+  assert.equal(record.version, '5.39.2026120809')
+
+  const again = addInstall(root)
+  assert.equal(again.created, false)
+  assert.equal(loadRegistry().installs.length, 1)
+})
+
+test('addInstall rejects a directory without cli', () => {
+  const base = mkdtempSync(join(process.env.HBX_TEST_TMP, 'empty-'))
+  assert.throws(() => addInstall(base), /缺少 cli/)
+})
+
+test('addInstall rejects a relative path', () => {
+  assert.throws(() => addInstall('relative/path'), /绝对路径/)
+})
+
+test('activate and remove keep the registry consistent', () => {
+  const first = addInstall(fixtureRoot('b')).record
+  const second = addInstall(fixtureRoot('c')).record
+  assert.equal(activeInstall().id, second.id)
+  activateInstall(first.id)
+  assert.equal(activeInstall().id, first.id)
+  removeInstall(first.id)
+  assert.equal(activeInstall().id, second.id)
+  assert.equal(loadRegistry().installs.length, 1)
+})
+
+test('readVersion prefers the data directory', () => {
+  const root = fixtureRoot('d')
+  const dataDir = mkdtempSync(join(process.env.HBX_TEST_TMP, 'data-'))
+  writeFileSync(join(dataDir, '.inst'), '5.38.2026112503-alpha\n')
+  assert.equal(readVersion(root, dataDir), '5.38.2026112503-alpha')
+})
+
+test('findDetected skips already registered roots', () => {
+  const root = fixtureRoot('e')
+  const registry = { installs: [{ id: 'x', root, version: '1', activeId: '' }] }
+  assert.equal(findDetected([root], registry), null)
+  assert.equal(findDetected([root], { installs: [] }).root, root)
+})

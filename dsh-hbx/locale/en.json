@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "HBuilderX workbench",
+    "description": "Inspect the HBuilderX Linux CLI from DeepSeek Harness: installation, service, account and data directory. Run, device debugging, packaging and plugin workflows follow in later milestones.",
+    "detail": "docs/DETAIL.md"
+  }
+}
