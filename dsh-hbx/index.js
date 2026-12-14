@@ -7,7 +7,7 @@
  * restoration. CLI commands run through `ctx.subprocess` with the Qt display
  * and install/data identity injected explicitly.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { writeJson, readJsonBody } from './host/http.js'
 import {
@@ -31,9 +31,12 @@ import { executeTask } from './host/runner.js'
 import { parseDevices, parseLaunchStatus, parseProjects } from './host/parser.js'
 import { recentWarnings } from './host/serviceLog.js'
 import { readWorkspacePaths } from './host/prefs.js'
+import { parseCertAliases, parseJsonPayload, parsePackArtifact, parsePackStatus } from './host/pack.js'
+import { fetchPluginMeta, installPluginTask, listInstalled, validPluginId } from './host/market.js'
+import { createHbxTools } from './host/tools.js'
 
 export const name = 'dsh-hbx'
-export const inject = ['webServer', 'subprocess']
+export const inject = ['webServer', 'subprocess', 'tools']
 
 const API = '/api/hbx-desktop'
 const PLUGIN_VERSION = '0.1.0'
@@ -88,7 +91,7 @@ async function collectState(ctx) {
   }
   return {
     ok: true,
-    plugin: { name: '@local/dsh-hbx', version: PLUGIN_VERSION, milestone: 'M1' },
+    plugin: { name: '@local/dsh-hbx', version: PLUGIN_VERSION, milestone: 'M8' },
     host: {
       platform: process.platform,
       node: process.version,
@@ -108,7 +111,23 @@ async function collectState(ctx) {
     tasks: tasks.list().slice(0, 12),
     runTaskId: tasks.runningOf(['run'])?.id ?? null,
     logTaskId: tasks.runningOf(['logcat'])?.id ?? null,
-    capabilities: ['state', 'installs', 'service', 'update', 'commands', 'run'],
+    packTaskId: tasks.runningOf(['pack'])?.id ?? null,
+    publishTaskId: tasks.runningOf(['publish'])?.id ?? null,
+    pluginTaskId: tasks.runningOf(['plugin'])?.id ?? null,
+    capabilities: [
+      'state',
+      'installs',
+      'service',
+      'update',
+      'commands',
+      'run',
+      'devices',
+      'logcat',
+      'screenshot',
+      'publish',
+      'pack',
+      'market',
+    ],
     generatedAt: Date.now(),
   }
 }
@@ -144,6 +163,17 @@ function pickInstall(registry, id) {
   const record = registry.installs.find((item) => item.id === id)
   if (!record) throw new Error('安装不存在')
   return record
+}
+
+const LONG_KINDS = ['run', 'logcat', 'publish', 'pack', 'plugin']
+
+function longRunning() {
+  return tasks.runningOf(LONG_KINDS)
+}
+
+function assertIdle() {
+  const running = longRunning()
+  if (running) throw new Error(`已有任务在运行（${running.id}），先停止再继续`)
 }
 
 async function stateResponse(ctx, extra = {}) {
@@ -354,6 +384,89 @@ async function runInstall(ctx, options) {
 }
 
 export function apply(ctx) {
+  const startPluginInstall = (id, url) => {
+    assertIdle()
+    if (!validPluginId(id)) throw new Error('插件 id 非法')
+    if (url && !/^https:\/\//i.test(url)) throw new Error('插件包地址必须是 https')
+    const record = activeOrThrow(loadRegistry())
+    const dataDir = dataDirFor(record)
+    const controller = new AbortController()
+    const task = tasks.create('plugin', { id })
+    task.handle = { terminate: () => controller.abort(new Error('cancelled')) }
+    void (async () => {
+      try {
+        const result = await installPluginTask(ctx, {
+          root: record.root,
+          dataDir,
+          task,
+          id,
+          url,
+          signal: controller.signal,
+        })
+        const reload = await runShort(ctx, record, dataDir, 'reloadExtensions', {})
+        task.addLine(reload.receipt?.ok ? '插件已重载' : '插件已安装，但重载失败，请重启 HBuilderX')
+        task.finish(task.cancelRequested ? 'cancelled' : 'succeeded', { receipt: { ok: true, data: result } })
+      } catch (error) {
+        task.finish(task.cancelRequested ? 'cancelled' : 'failed', { error: String(error?.message ?? error) })
+      }
+    })()
+    return task
+  }
+
+  const removePluginDir = (id) => {
+    assertIdle()
+    if (!validPluginId(id)) throw new Error('插件 id 非法')
+    const record = activeOrThrow(loadRegistry())
+    const dir = join(record.root, 'plugins', id)
+    if (!existsSync(dir)) throw new Error(`插件 ${id} 未安装`)
+    const backup = join(record.root, 'plugins', `.removed-${id}-${Date.now()}`)
+    renameSync(dir, backup)
+    return { removed: id, backup }
+  }
+
+  const toolDeps = {
+    state: () => collectState(ctx),
+    selectInstall: (id) => pickInstall(loadRegistry(), id),
+    addInstall: (root, options) => addInstall(root, options),
+    checkUpdate: async (record, channel) => {
+      const info = await checkUpdate(record, { channel })
+      lastCheck = info
+      return info
+    },
+    startUpdate: (record, channel) => {
+      if (updateTask?.status === 'running') throw new Error('已有更新任务在运行')
+      void runUpdate(ctx, record, dataDirFor(record), channel)
+    },
+    runShort: async (name, input) => {
+      const record = activeOrThrow(loadRegistry())
+      return runShort(ctx, record, dataDirFor(record), name, input)
+    },
+    startTask: (kind, name, input, timeoutMs) => {
+      assertIdle()
+      const record = activeOrThrow(loadRegistry())
+      const task = tasks.create(kind, { name })
+      void executeTask(ctx, {
+        task,
+        install: record,
+        dataDir: dataDirFor(record),
+        argv: buildArgv(name, input),
+        timeoutMs,
+      })
+      return task
+    },
+    task: (id) => tasks.get(id),
+    cancelTask: (id) => tasks.get(id)?.cancel(),
+    runningLong: () => longRunning(),
+    startPluginInstall,
+    removePlugin: removePluginDir,
+    listPlugins: () => listInstalled(activeOrThrow(loadRegistry()).root),
+    screenshotPath: () => join(screenshotsDir(), `agent-${Date.now()}.png`),
+  }
+
+  if (ctx.tools) {
+    for (const definition of createHbxTools(toolDeps)) ctx.tools.register(definition)
+  }
+
   const routes = [
     jsonRoute('GET', `${API}/state`, () => collectState(ctx)),
 
@@ -497,8 +610,7 @@ export function apply(ctx) {
     }),
 
     jsonRoute('POST', `${API}/run/start`, async (body) => {
-      const running = tasks.runningOf(['run'])
-      if (running) throw new Error(`已有运行任务（${running.id}），先停止再启动`)
+      assertIdle()
       const record = activeOrThrow(loadRegistry())
       const dataDir = dataDirFor(record)
       const platform = body.platform === 'app-android' ? 'app-android' : 'web'
@@ -568,8 +680,7 @@ export function apply(ctx) {
     }),
 
     jsonRoute('POST', `${API}/log/start`, async (body) => {
-      const running = tasks.runningOf(['run', 'logcat'])
-      if (running) throw new Error(`已有任务在运行（${running.id}），先停止再继续`)
+      assertIdle()
       const record = activeOrThrow(loadRegistry())
       const dataDir = dataDirFor(record)
       const platform = typeof body.platform === 'string' && body.platform ? body.platform : 'app-android'
@@ -589,6 +700,127 @@ export function apply(ctx) {
       if (!running) throw new Error('当前没有日志跟随任务')
       running.cancel()
       return stateResponse(ctx, { result: { cancelled: running.id } })
+    }),
+
+    jsonRoute('POST', `${API}/publish/web`, async (body) => {
+      assertIdle()
+      const record = activeOrThrow(loadRegistry())
+      const dataDir = dataDirFor(record)
+      const argv = buildArgv('publish web', {
+        project: body.project,
+        webTitle: body.webTitle,
+        webDomain: body.webDomain,
+        ssr: body.ssr,
+        webHosting: body.webHosting,
+        provider: body.provider,
+        spaceId: body.spaceId,
+      })
+      const task = tasks.create('publish', { name: 'publish web', project: body.project })
+      void executeTask(ctx, { task, install: record, dataDir, argv, timeoutMs: 60 * 60_000 })
+      return stateResponse(ctx, { result: { task: task.snapshot() } })
+    }),
+
+    jsonRoute('POST', `${API}/pack/start`, async (body) => {
+      assertIdle()
+      const record = activeOrThrow(loadRegistry())
+      const dataDir = dataDirFor(record)
+      let config = typeof body.config === 'string' ? body.config : ''
+      let cleanup = null
+      if (body.config && typeof body.config === 'object') {
+        const tmp = join(dataRoot(), 'tmp')
+        mkdirSync(tmp, { recursive: true })
+        config = join(tmp, `pack-${Date.now()}.json`)
+        writeFileSync(config, JSON.stringify(body.config, null, 2), { mode: 0o600 })
+        cleanup = () => rmSync(config, { force: true })
+      }
+      const argv = buildArgv('pack', {
+        project: body.project,
+        platform: body.platform,
+        config,
+        safemode: body.safemode,
+        iscustom: body.iscustom,
+        async: body.async === true,
+      })
+      const task = tasks.create('pack', { name: 'pack', project: body.project, platform: body.platform || '' })
+      void (async () => {
+        try {
+          await executeTask(ctx, { task, install: record, dataDir, argv, timeoutMs: 60 * 60_000 })
+        } finally {
+          cleanup?.()
+        }
+      })()
+      return stateResponse(ctx, { result: { task: task.snapshot(), inlineConfig: Boolean(cleanup) } })
+    }),
+
+    queryRoute(`${API}/pack/status`, async (url) => {
+      const record = activeOrThrow(loadRegistry())
+      const task = await runShort(ctx, record, dataDirFor(record), 'pack status', {
+        project: url.searchParams.get('project') || '',
+      })
+      return { ok: true, status: parsePackStatus(linesOf(task)), receipt: task.receipt }
+    }),
+
+    jsonRoute('POST', `${API}/pack/artifact`, async (body) => {
+      const record = activeOrThrow(loadRegistry())
+      const task = await runShort(
+        ctx,
+        record,
+        dataDirFor(record),
+        'pack artifact',
+        { project: body.project, ticket: body.ticket },
+        300_000,
+      )
+      return { ok: true, artifact: parsePackArtifact(linesOf(task)), receipt: task.receipt }
+    }),
+
+    jsonRoute('POST', `${API}/pack/cancel`, async (body) => {
+      const record = activeOrThrow(loadRegistry())
+      const task = await runShort(ctx, record, dataDirFor(record), 'pack cancel', {
+        project: body.project,
+        platform: body.platform,
+      })
+      return stateResponse(ctx, { result: { receipt: task.receipt, lines: linesOf(task) } })
+    }),
+
+    jsonRoute('POST', `${API}/pack/precheck`, async (body) => {
+      const record = activeOrThrow(loadRegistry())
+      const task = await runShort(ctx, record, dataDirFor(record), 'pack precheck', { project: body.project }, 180_000)
+      return { ok: true, precheck: parseJsonPayload(linesOf(task)), receipt: task.receipt, lines: linesOf(task) }
+    }),
+
+    jsonRoute('POST', `${API}/pack/cert-alias`, async (body) => {
+      if (typeof body.storepassword !== 'string' || body.storepassword === '') throw new Error('缺少证书密码')
+      const record = activeOrThrow(loadRegistry())
+      // The password travels through argv for this one call only; it is never
+      // written to disk, task meta or logs.
+      const task = await runShort(ctx, record, dataDirFor(record), 'pack certAlias', {
+        certfile: body.certfile,
+        storepassword: body.storepassword,
+      })
+      return { ok: true, aliases: parseCertAliases(linesOf(task)), receipt: task.receipt }
+    }),
+
+    jsonRoute('GET', `${API}/market/plugins`, async () => {
+      const record = activeOrThrow(loadRegistry())
+      return { ok: true, plugins: listInstalled(record.root) }
+    }),
+
+    jsonRoute('POST', `${API}/market/info`, async (body) => {
+      const id = String(body.id || '')
+      if (!validPluginId(id)) throw new Error('插件 id 非法')
+      return { ok: true, plugin: await fetchPluginMeta(id) }
+    }),
+
+    jsonRoute('POST', `${API}/market/install`, async (body) => {
+      const id = String(body.id || '')
+      const url = typeof body.url === 'string' ? body.url.trim() : ''
+      const task = startPluginInstall(id, url)
+      return stateResponse(ctx, { result: { task: task.snapshot() } })
+    }),
+
+    jsonRoute('POST', `${API}/market/uninstall`, async (body) => {
+      const result = removePluginDir(String(body.id || ''))
+      return stateResponse(ctx, { result })
     }),
 
     jsonRoute('GET', `${API}/service/log`, async () => {

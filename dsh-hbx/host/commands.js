@@ -119,6 +119,84 @@ export const COMMANDS = {
       return argv
     },
   },
+  'publish web': {
+    long: true,
+    argv: (input) => {
+      const argv = ['publish', 'web', '--project', absolute(input.project, 'project')]
+      text(argv, 'webTitle', input.webTitle)
+      text(argv, 'webDomain', input.webDomain)
+      bool(argv, 'ssr', input.ssr)
+      bool(argv, 'webHosting', input.webHosting)
+      text(argv, 'provider', input.provider)
+      text(argv, 'spaceId', input.spaceId)
+      return argv
+    },
+  },
+  pack: {
+    long: true,
+    argv: (input) => {
+      const argv = ['pack', '--project', absolute(input.project, 'project')]
+      text(argv, 'platform', input.platform)
+      text(argv, 'config', input.config ? absolute(input.config, 'config') : '')
+      bool(argv, 'safemode', input.safemode)
+      bool(argv, 'iscustom', input.iscustom)
+      if (input.async === true) bool(argv, 'async', true)
+      return argv
+    },
+  },
+  'pack precheck': {
+    long: false,
+    argv: (input) => [
+      'pack',
+      '--project',
+      absolute(input.project, 'project'),
+      '--precheck',
+      'true',
+      '--json',
+      'true',
+    ],
+  },
+  'pack status': {
+    long: false,
+    argv: (input) => ['pack', 'status', '--project', absolute(input.project, 'project')],
+  },
+  'pack artifact': {
+    long: false,
+    argv: (input) => {
+      const argv = ['pack', 'artifact', '--project', absolute(input.project, 'project'), '--json', 'true']
+      text(argv, 'ticket', input.ticket)
+      return argv
+    },
+  },
+  'pack cancel': {
+    long: false,
+    argv: (input) => {
+      const argv = ['pack', 'cancel', '--project', absolute(input.project, 'project')]
+      if (input.platform === 'app-android' || input.platform === 'app-ios') {
+        argv.push('--platform', input.platform)
+      }
+      return argv
+    },
+  },
+  'pack certAlias': {
+    long: false,
+    argv: (input) => {
+      if (typeof input.storepassword !== 'string' || input.storepassword === '') {
+        throw new Error('缺少 storepassword')
+      }
+      return [
+        'pack',
+        'certAlias',
+        '--certfile',
+        absolute(input.certfile, 'certfile'),
+        '--storepassword',
+        input.storepassword,
+        '--json',
+        'true',
+      ]
+    },
+  },
+  reloadExtensions: { long: false, argv: () => ['reloadExtensions'] },
 }
 
 export function buildArgv(name, input = {}) {

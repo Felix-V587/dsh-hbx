@@ -573,6 +573,8 @@ export const Config = z.object({
 | T6.4 | 已装列表/更新/卸载 UI | 0.8 | T6.2 | 插件面板 |
 | T6.5 | 支付/登录类插件引导 + 错误文案 | 0.3 | T6.4 | 边界清晰 |
 
+> 实现进度（M5/M6）：T5.1–T5.6 的命令、后台任务、阶段轮询与产物解析已接入（T5.3 证书密码只作单次请求传递，未做 credentials 存储；表单未覆盖 webTitle/webDomain/ssr 等全部参数）。T6.2–T6.4 已实现（直接 ZIP URL 下载、MD5 校验、解压、备份/回滚、bundled npm 依赖安装、reloadExtensions、已装列表与卸载）；T6.1 的市场页解析可用（能取到数字 id 与直链），但 `ext.dcloud.net.cn` 的下载接口要求 DCloud 登录，页面已不再内嵌 ZIP 直链，因此按 id 安装会给出明确的登录提示，登录态自动化留给后续；T6.5 的边界文案已完成。
+
 ### M7 UI 打磨（3.5 d）
 
 | ID | 任务 | 估时 | 依赖 | 交付 |

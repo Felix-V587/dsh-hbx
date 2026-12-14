@@ -230,8 +230,17 @@ window.__ModuleLoader__.load({
       const [devLogId, setDevLogId] = useState('')
       const [devLog, setDevLog] = useState([])
       const [shot, setShot] = useState('')
+      const [packTaskId, setPackTaskId] = useState('')
+      const [packLog, setPackLog] = useState([])
+      const [packStatus, setPackStatus] = useState(null)
+      const [packPlatform, setPackPlatform] = useState('android')
+      const [marketId, setMarketId] = useState('')
+      const [marketUrl, setMarketUrl] = useState('')
+      const [marketPlugins, setMarketPlugins] = useState([])
+      const [marketInfo, setMarketInfo] = useState(null)
       const logRef = useRef(null)
       const devLogRef = useRef(null)
+      const packLogRef = useRef(null)
 
       const applyState = (body) => {
         if (body && body.state) setState(body.state)
@@ -318,6 +327,23 @@ window.__ModuleLoader__.load({
         if (state?.activeResolvedId) fetchDevices()
       }, [state?.activeResolvedId, fetchDevices])
 
+      const fetchPlugins = useCallback(async () => {
+        try {
+          const response = await fetch(`${API}/market/plugins`, {
+            credentials: 'same-origin',
+            headers: { accept: 'application/json' },
+          })
+          const payload = await response.json().catch(() => ({}))
+          if (response.ok && payload.ok) setMarketPlugins(payload.plugins || [])
+        } catch {
+          /* the market card still works without the listing */
+        }
+      }, [])
+
+      useEffect(() => {
+        if (state?.activeResolvedId) fetchPlugins()
+      }, [state?.activeResolvedId, fetchPlugins])
+
       useEffect(() => {
         if (!runTaskId) return undefined
         setRunLog([])
@@ -383,6 +409,47 @@ window.__ModuleLoader__.load({
       const devLogTask = (state?.tasks || []).find((item) => item.id === devLogId) || null
       const selectedProject = projectPath.trim() || projects.find((project) => project.path)?.path || ''
 
+      useEffect(() => {
+        if (!packTaskId) return undefined
+        setPackLog([])
+        const source = new EventSource(`${API}/stream?taskId=${encodeURIComponent(packTaskId)}`)
+        source.addEventListener('line', (event) => {
+          try {
+            const entry = JSON.parse(event.data)
+            setPackLog((previous) => [...previous.slice(-1999), entry.line])
+          } catch {
+            /* ignore malformed frames */
+          }
+        })
+        source.addEventListener('end', () => {
+          source.close()
+          load()
+          fetchPlugins()
+        })
+        return () => source.close()
+      }, [packTaskId, load, fetchPlugins])
+
+      useEffect(() => {
+        if (packLogRef.current) packLogRef.current.scrollTop = packLogRef.current.scrollHeight
+      }, [packLog])
+
+      useEffect(() => {
+        if (!state?.packTaskId || !selectedProject) return undefined
+        const timer = setInterval(async () => {
+          try {
+            const response = await fetch(`${API}/pack/status?project=${encodeURIComponent(selectedProject)}`, {
+              credentials: 'same-origin',
+              headers: { accept: 'application/json' },
+            })
+            const payload = await response.json().catch(() => ({}))
+            if (response.ok && payload.ok) setPackStatus(payload.status)
+          } catch {
+            /* a transient status failure must not break the page */
+          }
+        }, 3000)
+        return () => clearInterval(timer)
+      }, [state?.packTaskId, selectedProject])
+
       const addPath = () => {
         const root = draftPath.trim() || detected?.root || ''
         if (!root) {
@@ -400,6 +467,55 @@ window.__ModuleLoader__.load({
         }
         setRunLog([])
         post('run/start', { project, platform }, 'run')
+      }
+
+      const publishWeb = () => {
+        if (!selectedProject) {
+          setError('请先选择项目，或在输入框填写项目绝对路径')
+          return
+        }
+        setPackLog([])
+        setPackStatus(null)
+        post('publish/web', { project: selectedProject }, 'publish').then((payload) =>
+          setPackTaskId(payload?.result?.task?.id || ''),
+        )
+      }
+
+      const startPack = () => {
+        if (!selectedProject) {
+          setError('请先选择项目，或在输入框填写项目绝对路径')
+          return
+        }
+        setPackLog([])
+        setPackStatus(null)
+        post('pack/start', { project: selectedProject, platform: packPlatform.trim() || 'android' }, 'pack').then(
+          (payload) => setPackTaskId(payload?.result?.task?.id || ''),
+        )
+      }
+
+      const cancelPack = () => {
+        if (!selectedProject) return
+        const platform = /ios/i.test(packPlatform) ? 'app-ios' : 'app-android'
+        post('pack/cancel', { project: selectedProject, platform }, 'packcancel')
+      }
+
+      const installMarketPlugin = () => {
+        const id = marketId.trim()
+        if (!id) {
+          setError('请输入插件 id')
+          return
+        }
+        setPackLog([])
+        post('market/install', { id, url: marketUrl.trim() }, 'marketinstall').then((payload) => {
+          setPackTaskId(payload?.result?.task?.id || '')
+          setMarketInfo(null)
+        })
+      }
+
+      const uninstallMarketPlugin = (id) => {
+        post('market/uninstall', { id }, 'uninstall').then((payload) => {
+          if (payload) fetchPlugins()
+        })
       }
 
       return h(
@@ -876,6 +992,184 @@ window.__ModuleLoader__.load({
                 ),
                 h(
                   Card,
+                  { title: 'H5 发行 / 云打包 / 插件市场', wide: true },
+                  !state.activeResolvedId
+                    ? h(Empty, { title: '未选择安装', detail: '启用安装后才能发行与打包。' })
+                    : h(
+                        React.Fragment,
+                        null,
+                        h(
+                          'div',
+                          { style: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' } },
+                          h(
+                            Button,
+                            { onClick: publishWeb, disabled: Boolean(busy) || !selectedProject },
+                            busy === 'publish' ? '发行中…' : '发行 H5',
+                          ),
+                          h(
+                            'span',
+                            { style: { fontSize: 11, color: colors.muted, overflow: 'hidden', textOverflow: 'ellipsis' } },
+                            selectedProject || '未选择项目',
+                          ),
+                        ),
+                        h(
+                          'div',
+                          { style: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' } },
+                          h('input', {
+                            value: packPlatform,
+                            onChange: (event) => setPackPlatform(event.target.value),
+                            placeholder: 'android / ios / android,ios',
+                            'aria-label': '目标平台',
+                            style: {
+                              width: 200,
+                              padding: '7px 10px',
+                              borderRadius: 8,
+                              border: `1px solid ${colors.border}`,
+                              background: colors.bg,
+                              color: colors.text,
+                              fontSize: 12,
+                              fontFamily: mono,
+                            },
+                          }),
+                          h(Button, { onClick: startPack, disabled: Boolean(busy) || !selectedProject }, busy === 'pack' ? '提交中…' : '云打包'),
+                          h(Button, { onClick: cancelPack, disabled: Boolean(busy) }, '取消云端打包'),
+                          packStatus &&
+                            h(
+                              'span',
+                              { style: { fontSize: 11, color: packStatus.failed ? colors.error : colors.muted } },
+                              `${packStatus.stage || '—'}${packStatus.message ? ` · ${packStatus.message}` : ''}`,
+                            ),
+                        ),
+                        packLog.length > 0 &&
+                          h(
+                            'pre',
+                            {
+                              ref: packLogRef,
+                              style: {
+                                margin: '8px 0 0',
+                                maxHeight: 200,
+                                overflow: 'auto',
+                                background: colors.layer2,
+                                borderRadius: 8,
+                                padding: '10px 12px',
+                                fontSize: 11,
+                                fontFamily: mono,
+                                whiteSpace: 'pre-wrap',
+                                color: colors.text,
+                              },
+                            },
+                            packLog.join('\n'),
+                          ),
+                        h('div', { style: { height: 1, background: colors.border, margin: '14px 0' } }),
+                        h(
+                          'div',
+                          { style: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8, flexWrap: 'wrap' } },
+                          h('input', {
+                            value: marketId,
+                            onChange: (event) => setMarketId(event.target.value),
+                            placeholder: '插件 id，例如 compile-typescript',
+                            'aria-label': '插件 id',
+                            style: {
+                              flex: '1 1 220px',
+                              minWidth: 0,
+                              padding: '7px 10px',
+                              borderRadius: 8,
+                              border: `1px solid ${colors.border}`,
+                              background: colors.bg,
+                              color: colors.text,
+                              fontSize: 12,
+                              fontFamily: mono,
+                            },
+                          }),
+                          h(
+                            Button,
+                            {
+                              onClick: () =>
+                                post('market/info', { id: marketId.trim() }, 'info').then((payload) => {
+                                  if (payload) setMarketInfo(payload.plugin || null)
+                                }),
+                              disabled: Boolean(busy) || !marketId.trim(),
+                            },
+                            '查询',
+                          ),
+                          h(
+                            Button,
+                            { onClick: installMarketPlugin, disabled: Boolean(busy) || !marketId.trim(), tone: 'primary' },
+                            busy === 'marketinstall' ? '安装中…' : '安装 / 更新',
+                          ),
+                        ),
+                        h(
+                          'div',
+                          { style: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 } },
+                          h('input', {
+                            value: marketUrl,
+                            onChange: (event) => setMarketUrl(event.target.value),
+                            placeholder: '可选：插件 zip 的 https 地址（市场下载需登录 DCloud 账号时使用）',
+                            'aria-label': '插件包地址',
+                            style: {
+                              flex: '1 1 auto',
+                              minWidth: 0,
+                              padding: '7px 10px',
+                              borderRadius: 8,
+                              border: `1px solid ${colors.border}`,
+                              background: colors.bg,
+                              color: colors.text,
+                              fontSize: 12,
+                              fontFamily: mono,
+                            },
+                          }),
+                        ),
+                        marketInfo &&
+                          h(
+                            'div',
+                            { style: { fontSize: 12, color: colors.muted, marginBottom: 8, fontFamily: mono } },
+                            `${marketInfo.id}${marketInfo.version ? ` · v${marketInfo.version}` : ''}`,
+                          ),
+                        marketPlugins.length === 0
+                          ? h(Empty, {
+                              title: '未读取到已安装插件',
+                              detail: '安装目录 plugins/ 下没有可识别的插件；可在上方按 id 安装市场插件。',
+                            })
+                          : marketPlugins.map((plugin) =>
+                              h(
+                                'div',
+                                {
+                                  key: plugin.id,
+                                  style: {
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: 10,
+                                    padding: '8px 10px',
+                                    border: `1px solid ${colors.border}`,
+                                    borderRadius: 9,
+                                    marginBottom: 6,
+                                  },
+                                },
+                                h(
+                                  'div',
+                                  { style: { flex: '1 1 auto', minWidth: 0 } },
+                                  h('div', { style: { fontSize: 13, fontWeight: 600 } }, plugin.name || plugin.id),
+                                  h(
+                                    'div',
+                                    { style: { fontSize: 11, color: colors.muted, fontFamily: mono } },
+                                    `${plugin.id} · ${plugin.version || '版本未知'}`,
+                                  ),
+                                ),
+                                h(
+                                  Button,
+                                  {
+                                    onClick: () => uninstallMarketPlugin(plugin.id),
+                                    disabled: Boolean(busy),
+                                    tone: 'danger',
+                                  },
+                                  '卸载',
+                                ),
+                              ),
+                            ),
+                      ),
+                ),
+                h(
+                  Card,
                   { title: '服务' },
                   !state.activeResolvedId
                     ? h(Empty, { title: '未选择安装', detail: '登记并启用一个安装后，这里会显示守护进程状态。' })
@@ -934,8 +1228,8 @@ window.__ModuleLoader__.load({
                       ['项目列表 / 导入', true],
                       ['运行 Web / Android', true],
                       ['设备列表 / 日志 / 截图 / 重启', true],
-                      ['H5 / 云打包', false],
-                      ['插件市场', false],
+                      ['H5 发行 / 云打包', true],
+                      ['插件市场安装 / 卸载', true],
                     ].map(([label, done]) =>
                       h(
                         'span',
