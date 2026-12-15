@@ -17,9 +17,14 @@ DeepSeek Harness plugin that brings the HBuilderX Linux CLI into the harness.
   legacy `prefs` fallback) and one-click run
 - device list, `logcat` follow (SSE), on-device screenshot preview and app
   restart
-- H5 publishing (`publish web`) and cloud packaging (`pack`, status polling,
-  artifact lookup, per-platform cancel, precheck, certificate aliases) as
-  background tasks with live logs
+- H5 publishing (`publish web`) and cloud packaging (`pack`, multi-select
+  Android/iOS with per-platform parameter panels, artifact lookup, per-platform
+  cancel, precheck, certificate aliases) as background tasks with live output
+  logs; cloud pack output and polled status are shown in separate log panels
+- local absolute-path inputs (certificate/profile files, custom bases, project
+  import, install/download directories) open a server-backed directory picker
+  from a **浏览…** button; the picker remembers the last opened directory in the
+  plugin data directory
 - plugin market: list installed plugins, fetch a plugin page, install/update
   from a direct `https` zip URL, dependency install with the bundled npm,
   `reloadExtensions`, staging + backup + rollback, and uninstall (renamed to
@@ -33,7 +38,11 @@ DeepSeek Harness plugin that brings the HBuilderX Linux CLI into the harness.
   views; selecting it renders the plugin page in place, and the sidebar entry
   stays available
 - run Web, Android or iOS with a live log stream (SSE), stop, and receipts with
-  empty-output semantics; Android/iOS can use the standard base or a custom base
+  empty-output semantics; Android/iOS can use the standard base or a custom base.
+  Standard bases are scanned from `<install>/plugins/{launcher,uniappx-launcher,uniappx-vapor-launcher}/base`;
+  custom bases default to scanning the project's `unpackage` (and `dist` for CLI
+  projects), with an override field for any absolute `.apk` / `.ipa` / `.app`
+  path. Android and iOS run tasks coexist and stop independently.
 - every command is classified from text, not the exit code, and failures
   attach recent service-log warnings
 - self-check card: install/CLI, service, account, DISPLAY, data-dir writability,
@@ -62,6 +71,9 @@ for `pack certAlias` are only passed in the request body and argv of that single
 call; they are never stored in the registry, task metadata or logs. Login errors
 redact the password. Inline `pack` config objects are written to a `0600`
 temporary file under the plugin data directory and deleted when the task ends.
+When `--config` is used, the CLI is invoked with `--config` only (the config
+JSON carries project, platform and generation flags), matching HBuilderX's rule
+that `--config` must not be mixed with `--project`/`--platform`.
 
 ## Install (local bundle)
 

@@ -1,5 +1,5 @@
 import { readFileSync, statSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 
 const UNI_APP_PLATFORM_KEYS = [
   'app-plus',
@@ -102,14 +102,50 @@ function isClassicUniApp(manifest) {
   return UNI_APP_PLATFORM_KEYS.some((key) => Object.prototype.hasOwnProperty.call(manifest, key))
 }
 
+function appManifestDefaults(manifest) {
+  const text = (value) => (typeof value === 'string' ? value.trim() : '')
+  const appPlus = manifest && typeof manifest['app-plus'] === 'object' ? manifest['app-plus'] : null
+  const distribute = appPlus && typeof appPlus.distribute === 'object' ? appPlus.distribute : null
+  const android = distribute && typeof distribute.android === 'object' ? distribute.android : null
+  const ios = distribute && typeof distribute.ios === 'object' ? distribute.ios : null
+  const versionCode = manifest?.versionCode
+  return {
+    appName: text(manifest?.name),
+    versionName: text(manifest?.versionName),
+    versionCode: versionCode === undefined || versionCode === null ? '' : String(versionCode),
+    androidPackageName: text(android?.packagename),
+    iosBundleId: text(ios?.bundle) || text(ios?.bundleid) || text(ios?.bundleIdentifier),
+  }
+}
+
 function emptyResult(projectPath, reason) {
   return {
     path: projectPath,
     projectPath,
     appType: null,
+    vapor: false,
+    cliProject: false,
     manifestPath: '',
     reason,
+    appName: '',
+    versionName: '',
+    versionCode: '',
+    androidPackageName: '',
+    iosBundleId: '',
   }
+}
+
+/** Match HBuilderX's own isCli() check so dist/unpackage decisions agree with the CLI. */
+export function isCliProject(projectPath, manifestPath = '') {
+  if (!manifestPath) manifestPath = isFile(join(projectPath, 'src', 'manifest.json')) ? join(projectPath, 'src', 'manifest.json') : ''
+  if (!manifestPath) return false
+  const manifestDir = dirname(manifestPath)
+  if (basename(manifestDir) !== 'src' || relative(projectPath, manifestDir) !== 'src') return false
+  if (!isFile(join(projectPath, 'package.json'))) return false
+  if (!isFile(join(manifestDir, 'pages.json'))) return false
+  const hasEntry = ['App.vue', 'App.nvue', 'App.uvue'].some((name) => isFile(join(manifestDir, name)))
+  const hasMain = ['main.js', 'main.ts', 'main.uts'].some((name) => isFile(join(manifestDir, name)))
+  return hasEntry && hasMain
 }
 
 /**
@@ -162,12 +198,16 @@ export function detectUniAppProject(input) {
       continue
     }
     if (Object.prototype.hasOwnProperty.call(manifest, 'uni-app-x')) {
+      const uniAppX = manifest['uni-app-x']
       return {
         path: projectPath,
         projectPath,
         appType: 'uni-app-x',
+        vapor: Boolean(uniAppX && typeof uniAppX === 'object' && uniAppX.vapor),
+        cliProject: isCliProject(projectPath, manifestPath),
         manifestPath,
         reason: '',
+        ...appManifestDefaults(manifest),
       }
     }
     if (isClassicUniApp(manifest)) {
@@ -175,8 +215,11 @@ export function detectUniAppProject(input) {
         path: projectPath,
         projectPath,
         appType: 'uni-app',
+        vapor: false,
+        cliProject: isCliProject(projectPath, manifestPath),
         manifestPath,
         reason: '',
+        ...appManifestDefaults(manifest),
       }
     }
   }

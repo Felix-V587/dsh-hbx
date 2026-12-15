@@ -62,6 +62,30 @@ test('detects an HBuilderX classic uni-app project with commented manifest', () 
   assert.equal(result.manifestPath, join(root, 'manifest.json'))
 })
 
+test('returns manifest defaults for the pack form', () => {
+  const root = makeProject('defaults', {
+    'manifest.json': `{
+      "name": "维观",
+      "versionName": "2.4.17",
+      "versionCode": 548,
+      "app-plus": {
+        "compilerVersion": 3,
+        "distribute": {
+          "android": { "packagename": "com.work.scs.appname" },
+          "ios": { "bundle": "com.work.scs.appname" }
+        }
+      }
+    }`,
+    'pages.json': '{"pages":[]}',
+  })
+  const result = detectUniAppProject(root)
+  assert.equal(result.appName, '维观')
+  assert.equal(result.versionName, '2.4.17')
+  assert.equal(result.versionCode, '548')
+  assert.equal(result.androidPackageName, 'com.work.scs.appname')
+  assert.equal(result.iosBundleId, 'com.work.scs.appname')
+})
+
 test('detects a uni-app x project from the uni-app-x marker', () => {
   const root = makeProject('x', {
     'manifest.json': '{"uni-app-x": {}, "app-plus": {}}',

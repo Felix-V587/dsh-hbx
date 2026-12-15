@@ -24,6 +24,8 @@ case "$1" in
     for arg in "$@"; do
       if [ "$arg" = "--precheck" ]; then echo '{"ok":true}'; exit 0; fi
     done
+    if [ -n "$FAKE_PACK_ARGV_LOG" ]; then printf '%s\n' "$@" > "$FAKE_PACK_ARGV_LOG"; fi
+    if [ -n "$FAKE_PACK_CONFIG_LOG" ] && [ "$2" = "--config" ]; then cp "$3" "$FAKE_PACK_CONFIG_LOG"; fi
     echo "提交成功"
     exit 0 ;;
   reloadExtensions)
@@ -152,18 +154,49 @@ test('publish web runs as a background task', async () => {
 })
 
 test('pack start accepts an inline config and deletes it afterwards', async () => {
+  const argvLog = join(work, 'pack-argv.log')
+  const configLog = join(work, 'pack-config.json')
+  process.env.FAKE_PACK_ARGV_LOG = argvLog
+  process.env.FAKE_PACK_CONFIG_LOG = configLog
   const result = await call('POST', '/api/hbx-desktop/pack/start', {
     project: work,
     platform: 'android',
+    safemode: true,
     config: { android: { packagename: 'com.example.app' } },
   })
   assert.equal(result.status, 200)
   assert.equal(result.json.result.inlineConfig, true)
   const task = await waitTask(result.json.result.task.id)
   assert.equal(task.status, 'succeeded')
+  delete process.env.FAKE_PACK_ARGV_LOG
+  delete process.env.FAKE_PACK_CONFIG_LOG
+  const argvLines = readFileSync(argvLog, 'utf8').trim().split('\n')
+  assert.equal(argvLines.length, 3)
+  assert.deepEqual(argvLines.slice(0, 2), ['pack', '--config'])
+  assert.match(argvLines[2], /pack-\d+\.json$/)
+  const written = JSON.parse(readFileSync(configLog, 'utf8'))
+  assert.equal(written.project, work)
+  assert.equal(written.platform, 'android')
+  assert.equal(written.safemode, true)
+  assert.equal(written.android.packagename, 'com.example.app')
   const tmp = join(dataRoot(), 'tmp')
   const leftovers = existsSync(tmp) ? readdirSync(tmp).filter((name) => name.startsWith('pack-')) : []
   assert.deepEqual(leftovers, [])
+})
+
+test('pack start accepts android and ios together', async () => {
+  const result = await call('POST', '/api/hbx-desktop/pack/start', {
+    project: work,
+    platform: 'android,ios',
+    config: {
+      android: { packagename: 'com.example.app', androidpacktype: 1 },
+      ios: { bundle: 'com.example.app', supporteddevice: 'iPhone,iPad' },
+    },
+  })
+  assert.equal(result.status, 200)
+  const task = await waitTask(result.json.result.task.id)
+  assert.equal(task.status, 'succeeded')
+  assert.equal(task.meta.platform, 'android,ios')
 })
 
 test('pack status normalizes the stage', async () => {
@@ -171,6 +204,8 @@ test('pack status normalizes the stage', async () => {
   assert.equal(result.status, 200)
   assert.equal(result.json.status.stage, 'compiling')
   assert.equal(result.json.status.failed, false)
+  assert.deepEqual(result.json.lines, ['正在编译资源'])
+  assert.equal(typeof result.json.at, 'number')
 })
 
 test('pack artifact returns the parsed JSON', async () => {
@@ -188,6 +223,25 @@ test('pack cert aliases come back as an array', async () => {
   assert.equal(result.status, 200)
   assert.deepEqual(result.json.aliases, ['alias1', 'alias2'])
   assert.equal(JSON.stringify(result.json).includes('secret'), false)
+})
+
+test('fs list remembers the last directory and sorts directories first', async () => {
+  const pick = join(work, 'pick')
+  mkdirSync(join(pick, 'folder'), { recursive: true })
+  writeFileSync(join(pick, 'a.p12'), 'cert')
+
+  const listing = await call('GET', `/api/hbx-desktop/fs/list?path=${encodeURIComponent(pick)}`)
+  assert.equal(listing.status, 200)
+  assert.equal(listing.json.ok, true)
+  assert.equal(listing.json.dir, pick)
+  assert.deepEqual(
+    listing.json.entries.map((entry) => `${entry.isDir ? 'd' : 'f'}:${entry.name}`),
+    ['d:folder', 'f:a.p12'],
+  )
+
+  const remembered = await call('GET', '/api/hbx-desktop/fs/list')
+  assert.equal(remembered.status, 200)
+  assert.equal(remembered.json.dir, pick)
 })
 
 test('market lists and uninstalls installed plugins', async () => {

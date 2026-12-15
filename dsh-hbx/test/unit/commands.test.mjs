@@ -13,6 +13,45 @@ test('launch web defaults to Chrome and omits unset flags', () => {
   assert.deepEqual(argv, ['launch', 'web', '--project', '/tmp/p', '--browser', 'Chrome'])
 })
 
+test('pack with a config file passes only --config', () => {
+  const argv = buildArgv('pack', {
+    project: '/tmp/p',
+    platform: 'android,ios',
+    config: '/tmp/pack.json',
+    safemode: true,
+    iscustom: false,
+    sourceMap: true,
+    dsyms: true,
+  })
+  assert.deepEqual(argv, ['pack', '--config', '/tmp/pack.json'])
+})
+
+test('pack without a config passes platform and generation flags', () => {
+  const argv = buildArgv('pack', {
+    project: '/tmp/p',
+    platform: 'android,ios',
+    safemode: true,
+    iscustom: false,
+    sourceMap: true,
+    dsyms: true,
+  })
+  assert.deepEqual(argv, [
+    'pack',
+    '--project',
+    '/tmp/p',
+    '--platform',
+    'android,ios',
+    '--safemode',
+    'true',
+    '--iscustom',
+    'false',
+    '--sourceMap',
+    'true',
+    '--dsyms',
+    'true',
+  ])
+})
+
 test('boolean flags are always explicit', () => {
   const argv = buildArgv('launch app-android', { project: '/tmp/p', nativeLog: true, compile: false })
   assert.ok(argv.includes('--native-log'))

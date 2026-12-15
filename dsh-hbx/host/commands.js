@@ -170,11 +170,14 @@ export const COMMANDS = {
   pack: {
     long: true,
     argv: (input) => {
+      // The CLI rejects mixing --config with --project/--platform/flags.
+      if (input.config) return ['pack', '--config', absolute(input.config, 'config')]
       const argv = ['pack', '--project', absolute(input.project, 'project')]
       text(argv, 'platform', input.platform)
-      text(argv, 'config', input.config ? absolute(input.config, 'config') : '')
       bool(argv, 'safemode', input.safemode)
       bool(argv, 'iscustom', input.iscustom)
+      bool(argv, 'sourceMap', input.sourceMap)
+      bool(argv, 'dsyms', input.dsyms)
       if (input.async === true) bool(argv, 'async', true)
       return argv
     },

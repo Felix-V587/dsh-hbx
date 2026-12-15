@@ -13,7 +13,63 @@ window.__ModuleLoader__.load({
     const { useCallback, useEffect, useRef, useState } = React
 
     const API = 'api/hbx-desktop'
-    const CSS = ".hbx {\n  --hbx-sans: var(--dsh-font-family-text, \"IBM Plex Sans\", \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif);\n  --hbx-mono: var(--dsh-font-family-code, \"JetBrains Mono\", \"SFMono-Regular\", ui-monospace, Menlo, Consolas, \"Liberation Mono\", monospace);\n  --hbx-bg-base: var(--dsw-alias-bg-base, #ffffff);\n  --hbx-bg-raise: var(--dsw-alias-bg-layer-1, #ffffff);\n  --hbx-bg-inset: var(--dsw-alias-bg-layer-2, #f5f6f7);\n  --hbx-line: var(--dsw-alias-border-l1, rgba(0, 0, 0, 0.045));\n  --hbx-line-strong: var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.10));\n  --hbx-text: var(--dsw-alias-label-primary, #0f1115);\n  --hbx-text-2: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  --hbx-text-3: var(--dsw-alias-label-tertiary, rgb(129, 133, 140));\n  --hbx-brand: var(--dsw-alias-brand-primary, #0f1115);\n  --hbx-primary-ink: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-base, #ffffff));\n  --hbx-accent: var(--dsw-alias-state-business-primary, #4176e6);\n  --hbx-ok: var(--dsw-alias-state-success-primary, #22c55e);\n  --hbx-warning: var(--dsw-alias-state-warn-primary, #f59e0b);\n  --hbx-danger: var(--dsw-alias-state-error-primary, #ec1313);\n  --hbx-idle: var(--dsw-alias-state-idle-primary, rgb(162, 164, 166));\n  --hbx-danger-soft: color-mix(in srgb, var(--hbx-danger) 8%, transparent);\n  --hbx-warning-soft: color-mix(in srgb, var(--hbx-warning) 9%, transparent);\n  max-width: 960px;\n  margin: 0 auto;\n  color: var(--hbx-text);\n  font-family: var(--hbx-sans);\n  font-size: 13px;\n  line-height: 1.6;\n  -webkit-font-smoothing: antialiased;\n  text-rendering: optimizeLegibility;\n}\n.hbx, .hbx * { box-sizing: border-box; }\n.hbx [hidden] { display: none !important; }\n.hbx button, .hbx input, .hbx select { font: inherit; color: inherit; }\n.hbx button { cursor: pointer; }\n.hbx svg { display: block; }\n.hbx .mono { font-family: var(--hbx-mono); font-variant-numeric: tabular-nums; }\n\n.hbx.loading-page { padding: 28px 0 48px; }\n.hbx .loading-title { color: var(--hbx-text-2); font-size: 13px; }\n\n.hbx .topbar {\n  display: grid;\n  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) auto;\n  align-items: center;\n  gap: 20px;\n  padding: 26px 0 18px;\n}\n.hbx .topbar h1 { margin: 0; font-size: 21px; line-height: 1.3; font-weight: 650; letter-spacing: -0.015em; }\n.hbx .topbar-main { min-width: 0; }\n.hbx .topbar-sub { margin: 3px 0 0; color: var(--hbx-text-3); font-size: 12px; overflow-wrap: anywhere; }\n.hbx .status-rail {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  min-width: 0;\n  border: 1px solid var(--hbx-line);\n  border-radius: 10px;\n  overflow: hidden;\n}\n.hbx .rail-seg {\n  display: block;\n  min-width: 0;\n  padding: 9px 12px 10px;\n  text-align: left;\n  background: transparent;\n  border: 0;\n  border-left: 1px solid var(--hbx-line);\n  transition: background-color 140ms ease;\n}\n.hbx .rail-seg:first-child { border-left: 0; }\n.hbx .rail-seg:hover { background: var(--hbx-bg-inset); }\n.hbx .rail-seg:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -2px; }\n.hbx .rail-label { display: block; color: var(--hbx-text-3); font-size: 11px; line-height: 1.4; }\n.hbx .rail-value {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-top: 2px;\n  color: var(--hbx-text);\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.5;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.hbx .rail-meta {\n  display: block;\n  margin-top: 1px;\n  color: var(--hbx-text-3);\n  font-size: 11px;\n  line-height: 1.45;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.hbx .type-pill {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  padding: 0 6px;\n  color: var(--hbx-text-2);\n  background: var(--hbx-bg-inset);\n  border-radius: 5px;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  flex: 0 0 auto;\n}\n\n.hbx .tabs {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  display: flex;\n  align-items: flex-end;\n  gap: 28px;\n  padding-top: 6px;\n  background: var(--hbx-bg-base);\n  border-bottom: 1px solid var(--hbx-line);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.hbx .tabs::-webkit-scrollbar { display: none; }\n.hbx .tab {\n  position: relative;\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  height: 38px;\n  padding: 0 2px;\n  color: var(--hbx-text-3);\n  background: transparent;\n  border: 0;\n  font-size: 13px;\n  font-weight: 500;\n}\n.hbx .tab:hover { color: var(--hbx-text); }\n.hbx .tab[aria-selected=\"true\"] { color: var(--hbx-text); font-weight: 600; }\n.hbx .tab[aria-selected=\"true\"]::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: -1px;\n  height: 2px;\n  background: var(--hbx-accent);\n  border-radius: 2px 2px 0 0;\n}\n.hbx .tab:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -4px; border-radius: 4px; }\n.hbx .tab-count {\n  display: inline-grid;\n  place-items: center;\n  min-width: 17px;\n  height: 17px;\n  padding: 0 5px;\n  color: var(--hbx-text-3);\n  background: var(--hbx-bg-inset);\n  border-radius: 9px;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n}\n\n.hbx .content { padding-top: 24px; }\n.hbx .section { scroll-margin-top: 56px; }\n.hbx .section + .section { margin-top: 32px; }\n.hbx .section-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  margin-bottom: 12px;\n}\n.hbx .section-head-actions { display: flex; align-items: center; gap: 10px; }\n.hbx .section-head h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; letter-spacing: -0.005em; }\n.hbx .section-note { color: var(--hbx-text-3); font-size: 12px; line-height: 1.5; }\n.hbx .subhead { margin: 20px 0 8px; color: var(--hbx-text-3); font-size: 12px; line-height: 1.5; }\n.hbx .hint { margin: 6px 0 0; color: var(--hbx-text-3); font-size: 12px; line-height: 1.6; }\n.hbx .field-label { display: block; margin-bottom: 5px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.45; }\n.hbx .inline-warning { margin: 6px 0 0; color: var(--hbx-warning); font-size: 12px; line-height: 1.55; }\n.hbx .mono { font-family: var(--hbx-mono); font-variant-numeric: tabular-nums; }\n\n.hbx .btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 12px;\n  color: var(--hbx-text);\n  background: transparent;\n  border: 1px solid var(--hbx-line-strong);\n  border-radius: 8px;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;\n}\n.hbx .btn:hover:not(:disabled) { background: var(--hbx-bg-inset); }\n.hbx .btn:disabled { cursor: not-allowed; opacity: 0.42; }\n.hbx .btn:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: 2px; }\n.hbx .btn.primary { color: var(--hbx-primary-ink); background: var(--hbx-brand); border-color: var(--hbx-brand); }\n.hbx .btn.primary:hover:not(:disabled) { opacity: 0.86; background: var(--hbx-brand); }\n.hbx .btn.ghost { border-color: transparent; color: var(--hbx-text-2); }\n.hbx .btn.ghost:hover:not(:disabled) { color: var(--hbx-text); background: var(--hbx-bg-inset); }\n.hbx .btn.danger { color: var(--hbx-danger); border-color: color-mix(in srgb, var(--hbx-danger) 32%, transparent); }\n.hbx .btn.danger:hover:not(:disabled) { background: var(--hbx-danger-soft); }\n.hbx .btn.small { height: 28px; padding: 0 9px; border-radius: 7px; font-size: 11.5px; }\n.hbx .btn.block { width: 100%; }\n\n.hbx input[type=\"text\"], .hbx input[type=\"password\"], .hbx select {\n  width: 100%;\n  height: 34px;\n  padding: 0 10px;\n  color: var(--hbx-text);\n  background: var(--hbx-bg-base);\n  border: 1px solid var(--hbx-line-strong);\n  border-radius: 8px;\n  font-size: 12.5px;\n  line-height: normal;\n}\n.hbx input::placeholder { color: var(--hbx-text-3); opacity: 0.85; }\n.hbx input[type=\"text\"]:focus, .hbx input[type=\"password\"]:focus, .hbx select:focus { outline: 2px solid var(--hbx-accent); outline-offset: 1px; border-color: transparent; }\n.hbx select {\n  appearance: none;\n  padding-right: 28px;\n  background-image: linear-gradient(45deg, transparent 50%, var(--hbx-text-3) 50%), linear-gradient(135deg, var(--hbx-text-3) 50%, transparent 50%);\n  background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50%;\n  background-size: 4px 4px, 4px 4px;\n  background-repeat: no-repeat;\n}\n.hbx input[type=\"checkbox\"] { accent-color: var(--hbx-accent); }\n\n.hbx .dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--hbx-idle); }\n.hbx .dot.ok { background: var(--hbx-ok); }\n.hbx .dot.warn { background: var(--hbx-warning); }\n.hbx .dot.error { background: var(--hbx-danger); }\n.hbx .dot.idle { background: var(--hbx-idle); }\n.hbx .status-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 22px;\n  padding: 0 8px;\n  background: var(--hbx-bg-inset);\n  border-radius: 6px;\n  color: var(--hbx-text-2);\n  font-size: 11.5px;\n  font-weight: 500;\n  white-space: nowrap;\n}\n.hbx .status-pill.success { color: var(--hbx-ok); background: color-mix(in srgb, var(--hbx-ok) 9%, transparent); }\n.hbx .status-pill.warn { color: var(--hbx-warning); background: var(--hbx-warning-soft); }\n.hbx .status-pill.error { color: var(--hbx-danger); background: var(--hbx-danger-soft); }\n.hbx .status-pill.idle { color: var(--hbx-text-3); }\n\n.hbx .progress { height: 4px; margin-top: 8px; overflow: hidden; background: var(--hbx-line); border-radius: 99px; }\n.hbx .progress > span { display: block; height: 100%; width: 0; background: var(--hbx-accent); border-radius: 99px; }\n.hbx .progress > span.indeterminate { width: 35%; animation: hbx-progress 1.1s ease-in-out infinite; }\n@keyframes hbx-progress { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }\n\n.hbx .log {\n  margin: 0;\n  padding: 12px 16px 14px;\n  max-height: 220px;\n  overflow: auto;\n  color: var(--hbx-text);\n  background: var(--hbx-bg-inset);\n  border-top: 1px solid var(--hbx-line);\n  font-family: var(--hbx-mono);\n  font-size: 11.5px;\n  line-height: 1.65;\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n.hbx .log:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -2px; }\n.hbx .task-panel, .hbx .log-panel { background: var(--hbx-bg-raise); border: 1px solid var(--hbx-line); border-radius: 12px; overflow: hidden; }\n.hbx .task-panel .log { max-height: 290px; }\n.hbx .task-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }\n.hbx .task-title { display: flex; align-items: center; gap: 9px; min-width: 0; }\n.hbx .task-kind { color: var(--hbx-text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.hbx .task-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }\n.hbx .task-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px 12px; }\n.hbx .task-panel-head h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; }\n.hbx .task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; color: var(--hbx-text-3); font-size: 11.5px; }\n.hbx .task-empty { padding: 0 16px 16px; color: var(--hbx-text-3); font-size: 12px; line-height: 1.55; }\n.hbx .task-note { margin-top: 16px; padding: 10px 12px; background: var(--hbx-bg-inset); border-radius: 8px; }\n.hbx .task-note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }\n.hbx .task-note-text { margin-top: 4px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .task-note-text.error { color: var(--hbx-danger); }\n\n.hbx .empty-state { padding: 22px 0 24px; }\n.hbx .empty-title { margin: 0; font-size: 13px; font-weight: 600; }\n.hbx .empty-state .hint { margin-top: 4px; }\n\n.hbx .workbench { background: var(--hbx-bg-raise); border: 1px solid var(--hbx-line); border-radius: 12px; overflow: hidden; }\n.hbx .project-bar {\n  display: grid;\n  grid-template-columns: 40px minmax(0, 1fr) auto;\n  gap: 10px;\n  align-items: start;\n  padding: 14px 16px 12px;\n  border-bottom: 1px solid var(--hbx-line);\n  scroll-margin-top: 56px;\n}\n.hbx .project-bar .field-label { padding-top: 6px; margin: 0; }\n.hbx .project-picker { min-width: 0; }\n.hbx .project-path { margin-top: 4px; color: var(--hbx-text-3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.hbx .run-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--hbx-line); }\n.hbx .run-actions { display: flex; align-items: center; gap: 8px; }\n.hbx .run-actions .btn.primary { min-width: 104px; }\n.hbx .run-note { max-width: 238px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; text-align: right; }\n.hbx .import-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--hbx-line); }\n.hbx .import-bar input { min-width: 0; flex: 1; }\n.hbx .task-panel + .task-panel { margin-top: 0; }\n.hbx .workbench .task-panel { border: 0; border-radius: 0; }\n.hbx .workbench .task-panel .log { border-radius: 0; }\n.hbx .workbench .task-empty { padding-bottom: 16px; }\n\n.hbx .devices-section { margin-top: 30px; }\n.hbx .device-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hbx-line); border-bottom: 1px solid var(--hbx-line); }\n.hbx .device-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hbx-line); }\n.hbx .device-row:last-child { border-bottom: 0; }\n.hbx .device-main { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }\n.hbx .device-main .dot { margin-top: 7px; }\n.hbx .device-name { font-size: 13px; font-weight: 600; line-height: 1.45; }\n.hbx .device-meta { margin-top: 1px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }\n.hbx .device-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }\n.hbx .devlog { margin-top: 14px; }\n.hbx .shot { margin-top: 14px; }\n.hbx .shot-title { margin-bottom: 6px; color: var(--hbx-text-3); font-size: 12px; }\n.hbx .shot img { display: block; max-width: 100%; border: 1px solid var(--hbx-line); border-radius: 8px; }\n\n.hbx .delivery-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }\n.hbx .delivery-form { padding-right: 24px; min-width: 0; }\n.hbx .delivery-task { border-left: 1px solid var(--hbx-line); padding-left: 24px; min-width: 0; }\n.hbx .mode-switch { display: inline-flex; gap: 2px; padding: 2px; background: var(--hbx-bg-inset); border-radius: 9px; }\n.hbx .mode-btn { height: 30px; padding: 0 14px; color: var(--hbx-text-3); background: transparent; border: 0; border-radius: 7px; font-size: 12px; font-weight: 500; }\n.hbx .mode-btn[aria-pressed=\"true\"] { color: var(--hbx-text); background: var(--hbx-bg-raise); box-shadow: 0 0 0 1px var(--hbx-line); font-weight: 600; }\n.hbx .mode-btn:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: 1px; }\n.hbx .mode-desc { margin: 16px 0 14px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.65; max-width: 36ch; }\n.hbx .context-line { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-size: 12px; }\n.hbx .context-line .field-label { margin: 0; }\n.hbx .context-line strong { font-weight: 600; }\n.hbx .delivery-note { margin: 14px 0 0; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; }\n.hbx .submit-row { margin-top: 16px; }\n\n.hbx .market-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }\n.hbx .installed { padding-right: 24px; min-width: 0; }\n.hbx .install-side { padding-left: 24px; min-width: 0; border-left: 1px solid var(--hbx-line); }\n.hbx .plugin-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hbx-line); }\n.hbx .plugin-row { border-bottom: 1px solid var(--hbx-line); padding: 11px 0 12px; }\n.hbx .plugin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }\n.hbx .plugin-main { min-width: 0; }\n.hbx .plugin-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; font-size: 13px; font-weight: 600; line-height: 1.5; }\n.hbx .plugin-version { color: var(--hbx-text-3); font-size: 11.5px; font-weight: 400; }\n.hbx .plugin-id { margin-top: 2px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .plugin-confirm { margin-top: 10px; padding: 10px 12px; background: var(--hbx-danger-soft); border-left: 2px solid var(--hbx-danger); border-radius: 0 8px 8px 0; }\n.hbx .plugin-confirm p { margin: 0 0 9px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.55; }\n.hbx .confirm-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }\n.hbx .form-stack { display: flex; flex-direction: column; gap: 14px; }\n.hbx .input-row { display: flex; gap: 6px; }\n.hbx .input-row input { min-width: 0; }\n.hbx .plugin-info { padding: 9px 10px; background: var(--hbx-bg-inset); border-radius: 8px; }\n.hbx .plugin-info-name { font-size: 12.5px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .plugin-info-meta { margin-top: 1px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .market-task { margin-top: 28px; }\n\n.hbx .install-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }\n.hbx .install-main { padding-right: 24px; min-width: 0; }\n.hbx .install-current { padding-top: 2px; }\n.hbx .install-version { font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; }\n.hbx .install-facts { margin: 4px 0 0; }\n.hbx .install-facts div { display: flex; gap: 10px; margin-top: 2px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; }\n.hbx .install-facts dt { flex: 0 0 42px; }\n.hbx .install-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }\n.hbx .install-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }\n.hbx .update-row { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hbx-line); }\n.hbx .update-copy { min-width: 0; color: var(--hbx-text-2); font-size: 12px; line-height: 1.5; }\n.hbx .update-row .install-actions { margin-top: 10px; }\n.hbx .install-row { padding: 10px 0; border-top: 1px solid var(--hbx-line); }\n.hbx .install-row:last-child { border-bottom: 1px solid var(--hbx-line); }\n.hbx .install-row-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n.hbx .install-row-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; font-size: 12.5px; font-weight: 600; line-height: 1.5; min-width: 0; }\n.hbx .install-row-name > span { color: var(--hbx-text-3); font-size: 11.5px; font-weight: 400; overflow-wrap: anywhere; }\n.hbx .install-row-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }\n.hbx .detected-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; background: var(--hbx-warning-soft); border-radius: 8px; margin-bottom: 14px; }\n.hbx .detected-copy { min-width: 0; font-size: 12px; line-height: 1.5; }\n.hbx .detected-copy span { display: block; color: var(--hbx-text-3); font-size: 11.5px; overflow-wrap: anywhere; }\n.hbx .side-form { display: flex; flex-direction: column; gap: 12px; }\n.hbx .side-field .field-label { margin-bottom: 5px; }\n.hbx .check-line { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 9px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .check-line input { margin-top: 3px; flex: 0 0 auto; }\n.hbx .account-body { min-width: 0; }\n.hbx .account-form { max-width: 360px; }\n.hbx .account-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 2px; }\n.hbx .account-error { margin: 0; color: var(--hbx-danger); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .env-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }\n.hbx .env-two > section { min-width: 0; padding-right: 24px; scroll-margin-top: 56px; }\n.hbx .env-two > section + section { border-left: 1px solid var(--hbx-line); padding-left: 24px; padding-right: 0; }\n.hbx .env-two .section-head { margin-bottom: 8px; }\n.hbx .facts { margin: 0 0 10px; }\n.hbx .facts div { display: flex; gap: 10px; padding: 4px 0; font-size: 12px; line-height: 1.5; }\n.hbx .facts dt { flex: 0 0 82px; color: var(--hbx-text-3); }\n.hbx .facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }\n.hbx .checks-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 32px; }\n.hbx .check { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }\n.hbx .check .dot { margin-top: 7px; }\n.hbx .check-label { font-size: 12px; line-height: 1.55; }\n.hbx .check-detail { color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .about-note { margin: 14px 0 0; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; }\n\n.hbx .toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 100;\n  max-width: min(90vw, 420px);\n  padding: 9px 14px;\n  color: var(--hbx-primary-ink);\n  background: var(--hbx-brand);\n  border-radius: 8px;\n  font-size: 12px;\n  line-height: 1.5;\n  opacity: 0;\n  transform: translate(-50%, 8px);\n  pointer-events: none;\n  transition: opacity 160ms ease, transform 160ms ease;\n}\n.hbx .toast.show { opacity: 1; transform: translate(-50%, 0); }\n.hbx .toast.error { color: #fff; background: var(--hbx-danger); }\n.hbx .global-error {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 10px;\n  margin-top: 12px;\n  padding: 10px 12px;\n  color: var(--hbx-danger);\n  background: var(--hbx-danger-soft);\n  border-left: 2px solid var(--hbx-danger);\n  border-radius: 0 8px 8px 0;\n  font-size: 12px;\n  line-height: 1.55;\n}\n.hbx .global-error > span { min-width: 0; overflow-wrap: anywhere; }\n.hbx .error-dismiss { flex: 0 0 auto; padding: 0 2px; color: inherit; background: transparent; border: 0; font-size: 18px; line-height: 1; opacity: 0.7; }\n.hbx .error-dismiss:hover { opacity: 1; }\n.hbx .spin { animation: hbx-spin 700ms linear 1; }\n@keyframes hbx-spin { to { transform: rotate(360deg); } }\n\n@media (hover: hover) {\n  .hbx .rail-seg:hover { background: var(--hbx-bg-inset); }\n}\n@media (max-width: 900px) {\n  .hbx .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 16px; }\n  .hbx .status-rail { grid-column: 1 / -1; min-width: 0; }\n  .hbx .topbar > .btn { grid-column: 2; grid-row: 1; }\n  .hbx .delivery-grid, .hbx .market-grid { grid-template-columns: 1fr; }\n  .hbx .delivery-form, .hbx .installed { padding-right: 0; }\n  .hbx .delivery-task, .hbx .market-grid .install-side { border-left: 0; border-top: 1px solid var(--hbx-line); padding-left: 0; padding-top: 20px; margin-top: 20px; }\n  .hbx .task-panel .log { max-height: 240px; }\n}\n@media (max-width: 680px) {\n  .hbx .topbar { padding-top: 20px; gap: 12px; }\n  .hbx .topbar h1 { font-size: 20px; }\n  .hbx .status-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  .hbx .rail-seg:nth-child(3) { border-left: 0; border-top: 1px solid var(--hbx-line); }\n  .hbx .rail-seg:nth-child(4) { border-top: 1px solid var(--hbx-line); }\n  .hbx .rail-seg:nth-child(5) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hbx-line); }\n  .hbx .tabs { gap: 22px; }\n  .hbx .content { padding-top: 20px; }\n  .hbx .section + .section { margin-top: 28px; }\n  .hbx .project-bar { grid-template-columns: minmax(0, 1fr) auto; }\n  .hbx .project-bar .field-label { grid-column: 1 / -1; padding-top: 0; }\n  .hbx .project-picker { grid-column: 1; }\n  .hbx .project-bar > .btn { grid-column: 2; align-self: start; }\n  .hbx .run-bar { align-items: flex-start; flex-direction: column; gap: 9px; }\n  .hbx .run-actions { width: 100%; }\n  .hbx .run-actions .btn { flex: 1; }\n  .hbx .run-note { max-width: none; text-align: left; }\n  .hbx .device-row { align-items: flex-start; flex-direction: column; gap: 8px; }\n  .hbx .device-actions { width: 100%; justify-content: flex-start; }\n  .hbx .delivery-form, .hbx .install-main, .hbx .env-two > section { padding-right: 0; }\n  .hbx .mode-switch { width: 100%; }\n  .hbx .mode-btn { flex: 1; }\n  .hbx .install-grid, .hbx .env-two { grid-template-columns: 1fr; }\n  .hbx .install-grid > .install-side, .hbx .env-two > section + section {\n    border-left: 0;\n    border-top: 1px solid var(--hbx-line);\n    padding-left: 0;\n    padding-top: 20px;\n    margin-top: 20px;\n  }\n  .hbx .checks-grid { grid-template-columns: 1fr; }\n  .hbx .task-head { align-items: flex-start; flex-direction: column; gap: 6px; }\n  .hbx .task-title { flex-wrap: wrap; }\n  .hbx .task-panel-head { flex-direction: column; gap: 10px; }\n  .hbx input[type=\"text\"], .hbx input[type=\"password\"], .hbx select { font-size: 16px; }\n  .hbx .import-bar { flex-wrap: wrap; }\n  .hbx .import-bar input { flex-basis: 100%; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .hbx *, .hbx *::before, .hbx *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }\n}\n.hbx .task-panel > .task-empty:first-child { padding-top: 14px; }\n.hbx .update-copy.error { color: var(--hbx-danger); }\n\n.hbx .workspace-import {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 11px 16px;\n  background: color-mix(in srgb, var(--hbx-accent) 4%, transparent);\n  border-bottom: 1px solid var(--hbx-line);\n}\n.hbx .workspace-import-main {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 8px;\n  min-width: 0;\n}\n.hbx .workspace-import-label { color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; }\n.hbx .workspace-import-path { min-width: 0; color: var(--hbx-text-2); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .workspace-import .btn { flex: 0 0 auto; }\n@media (max-width: 680px) {\n  .hbx .workspace-import { align-items: stretch; flex-direction: column; gap: 8px; }\n  .hbx .workspace-import .btn { width: 100%; }\n}\n"
+    const CSS = ".hbx {\n  --hbx-sans: var(--dsh-font-family-text, \"IBM Plex Sans\", \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif);\n  --hbx-mono: var(--dsh-font-family-code, \"JetBrains Mono\", \"SFMono-Regular\", ui-monospace, Menlo, Consolas, \"Liberation Mono\", monospace);\n  --hbx-bg-base: var(--dsw-alias-bg-base, #ffffff);\n  --hbx-bg-raise: var(--dsw-alias-bg-layer-1, #ffffff);\n  --hbx-bg-inset: var(--dsw-alias-bg-layer-2, #f5f6f7);\n  --hbx-line: var(--dsw-alias-border-l1, rgba(0, 0, 0, 0.045));\n  --hbx-line-strong: var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.10));\n  --hbx-text: var(--dsw-alias-label-primary, #0f1115);\n  --hbx-text-2: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  --hbx-text-3: var(--dsw-alias-label-tertiary, rgb(129, 133, 140));\n  --hbx-brand: var(--dsw-alias-brand-primary, #0f1115);\n  --hbx-primary-ink: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-base, #ffffff));\n  --hbx-accent: var(--dsw-alias-state-business-primary, #4176e6);\n  --hbx-ok: var(--dsw-alias-state-success-primary, #22c55e);\n  --hbx-warning: var(--dsw-alias-state-warn-primary, #f59e0b);\n  --hbx-danger: var(--dsw-alias-state-error-primary, #ec1313);\n  --hbx-idle: var(--dsw-alias-state-idle-primary, rgb(162, 164, 166));\n  --hbx-danger-soft: color-mix(in srgb, var(--hbx-danger) 8%, transparent);\n  --hbx-warning-soft: color-mix(in srgb, var(--hbx-warning) 9%, transparent);\n  max-width: 960px;\n  margin: 0 auto;\n  color: var(--hbx-text);\n  font-family: var(--hbx-sans);\n  font-size: 13px;\n  line-height: 1.6;\n  -webkit-font-smoothing: antialiased;\n  text-rendering: optimizeLegibility;\n}\n.hbx, .hbx * { box-sizing: border-box; }\n.hbx [hidden] { display: none !important; }\n.hbx button, .hbx input, .hbx select { font: inherit; color: inherit; }\n.hbx button { cursor: pointer; }\n.hbx svg { display: block; }\n.hbx .mono { font-family: var(--hbx-mono); font-variant-numeric: tabular-nums; }\n\n.hbx.loading-page { padding: 28px 0 48px; }\n.hbx .loading-title { color: var(--hbx-text-2); font-size: 13px; }\n\n.hbx .topbar {\n  display: grid;\n  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) auto;\n  align-items: center;\n  gap: 20px;\n  padding: 26px 0 18px;\n}\n.hbx .topbar h1 { margin: 0; font-size: 21px; line-height: 1.3; font-weight: 650; letter-spacing: -0.015em; }\n.hbx .topbar-main { min-width: 0; }\n.hbx .topbar-sub { margin: 3px 0 0; color: var(--hbx-text-3); font-size: 12px; overflow-wrap: anywhere; }\n.hbx .status-rail {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  min-width: 0;\n  border: 1px solid var(--hbx-line);\n  border-radius: 10px;\n  overflow: hidden;\n}\n.hbx .rail-seg {\n  display: block;\n  min-width: 0;\n  padding: 9px 12px 10px;\n  text-align: left;\n  background: transparent;\n  border: 0;\n  border-left: 1px solid var(--hbx-line);\n  transition: background-color 140ms ease;\n}\n.hbx .rail-seg:first-child { border-left: 0; }\n.hbx .rail-seg:hover { background: var(--hbx-bg-inset); }\n.hbx .rail-seg:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -2px; }\n.hbx .rail-label { display: block; color: var(--hbx-text-3); font-size: 11px; line-height: 1.4; }\n.hbx .rail-value {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-top: 2px;\n  color: var(--hbx-text);\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.5;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.hbx .rail-meta {\n  display: block;\n  margin-top: 1px;\n  color: var(--hbx-text-3);\n  font-size: 11px;\n  line-height: 1.45;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.hbx .type-pill {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  padding: 0 6px;\n  color: var(--hbx-text-2);\n  background: var(--hbx-bg-inset);\n  border-radius: 5px;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  flex: 0 0 auto;\n}\n\n.hbx .tabs {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  display: flex;\n  align-items: flex-end;\n  gap: 28px;\n  padding-top: 6px;\n  background: var(--hbx-bg-base);\n  border-bottom: 1px solid var(--hbx-line);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.hbx .tabs::-webkit-scrollbar { display: none; }\n.hbx .tab {\n  position: relative;\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  height: 38px;\n  padding: 0 2px;\n  color: var(--hbx-text-3);\n  background: transparent;\n  border: 0;\n  font-size: 13px;\n  font-weight: 500;\n}\n.hbx .tab:hover { color: var(--hbx-text); }\n.hbx .tab[aria-selected=\"true\"] { color: var(--hbx-text); font-weight: 600; }\n.hbx .tab[aria-selected=\"true\"]::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: -1px;\n  height: 2px;\n  background: var(--hbx-accent);\n  border-radius: 2px 2px 0 0;\n}\n.hbx .tab:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -4px; border-radius: 4px; }\n.hbx .tab-count {\n  display: inline-grid;\n  place-items: center;\n  min-width: 17px;\n  height: 17px;\n  padding: 0 5px;\n  color: var(--hbx-text-3);\n  background: var(--hbx-bg-inset);\n  border-radius: 9px;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n}\n\n.hbx .content { padding-top: 24px; }\n.hbx .section { scroll-margin-top: 56px; }\n.hbx .section + .section { margin-top: 32px; }\n.hbx .section-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  margin-bottom: 12px;\n}\n.hbx .section-head-actions { display: flex; align-items: center; gap: 10px; }\n.hbx .section-head h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; letter-spacing: -0.005em; }\n.hbx .section-note { color: var(--hbx-text-3); font-size: 12px; line-height: 1.5; }\n.hbx .subhead { margin: 20px 0 8px; color: var(--hbx-text-3); font-size: 12px; line-height: 1.5; }\n.hbx .hint { margin: 6px 0 0; color: var(--hbx-text-3); font-size: 12px; line-height: 1.6; }\n.hbx .field-label { display: block; margin-bottom: 5px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.45; }\n.hbx .inline-warning { margin: 6px 0 0; color: var(--hbx-warning); font-size: 12px; line-height: 1.55; }\n.hbx .mono { font-family: var(--hbx-mono); font-variant-numeric: tabular-nums; }\n\n.hbx .btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 12px;\n  color: var(--hbx-text);\n  background: transparent;\n  border: 1px solid var(--hbx-line-strong);\n  border-radius: 8px;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;\n}\n.hbx .btn:hover:not(:disabled) { background: var(--hbx-bg-inset); }\n.hbx .btn:disabled { cursor: not-allowed; opacity: 0.42; }\n.hbx .btn:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: 2px; }\n.hbx .btn.primary { color: var(--hbx-primary-ink); background: var(--hbx-brand); border-color: var(--hbx-brand); }\n.hbx .btn.primary:hover:not(:disabled) { opacity: 0.86; background: var(--hbx-brand); }\n.hbx .btn.ghost { border-color: transparent; color: var(--hbx-text-2); }\n.hbx .btn.ghost:hover:not(:disabled) { color: var(--hbx-text); background: var(--hbx-bg-inset); }\n.hbx .btn.danger { color: var(--hbx-danger); border-color: color-mix(in srgb, var(--hbx-danger) 32%, transparent); }\n.hbx .btn.danger:hover:not(:disabled) { background: var(--hbx-danger-soft); }\n.hbx .btn.small { height: 28px; padding: 0 9px; border-radius: 7px; font-size: 11.5px; }\n.hbx .btn.block { width: 100%; }\n\n.hbx input[type=\"text\"], .hbx input[type=\"password\"], .hbx select {\n  width: 100%;\n  height: 34px;\n  padding: 0 10px;\n  color: var(--hbx-text);\n  background: var(--hbx-bg-base);\n  border: 1px solid var(--hbx-line-strong);\n  border-radius: 8px;\n  font-size: 12.5px;\n  line-height: normal;\n}\n.hbx input::placeholder { color: var(--hbx-text-3); opacity: 0.85; }\n.hbx input[type=\"text\"]:focus, .hbx input[type=\"password\"]:focus, .hbx select:focus { outline: 2px solid var(--hbx-accent); outline-offset: 1px; border-color: transparent; }\n.hbx select {\n  appearance: none;\n  padding-right: 28px;\n  background-image: linear-gradient(45deg, transparent 50%, var(--hbx-text-3) 50%), linear-gradient(135deg, var(--hbx-text-3) 50%, transparent 50%);\n  background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50%;\n  background-size: 4px 4px, 4px 4px;\n  background-repeat: no-repeat;\n}\n.hbx input[type=\"checkbox\"] { accent-color: var(--hbx-accent); }\n\n.hbx .dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--hbx-idle); }\n.hbx .dot.ok { background: var(--hbx-ok); }\n.hbx .dot.warn { background: var(--hbx-warning); }\n.hbx .dot.error { background: var(--hbx-danger); }\n.hbx .dot.idle { background: var(--hbx-idle); }\n.hbx .status-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 22px;\n  padding: 0 8px;\n  background: var(--hbx-bg-inset);\n  border-radius: 6px;\n  color: var(--hbx-text-2);\n  font-size: 11.5px;\n  font-weight: 500;\n  white-space: nowrap;\n}\n.hbx .status-pill.success { color: var(--hbx-ok); background: color-mix(in srgb, var(--hbx-ok) 9%, transparent); }\n.hbx .status-pill.warn { color: var(--hbx-warning); background: var(--hbx-warning-soft); }\n.hbx .status-pill.error { color: var(--hbx-danger); background: var(--hbx-danger-soft); }\n.hbx .status-pill.idle { color: var(--hbx-text-3); }\n\n.hbx .progress { height: 4px; margin-top: 8px; overflow: hidden; background: var(--hbx-line); border-radius: 99px; }\n.hbx .progress > span { display: block; height: 100%; width: 0; background: var(--hbx-accent); border-radius: 99px; }\n.hbx .progress > span.indeterminate { width: 35%; animation: hbx-progress 1.1s ease-in-out infinite; }\n@keyframes hbx-progress { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }\n\n.hbx .log {\n  margin: 0;\n  padding: 12px 16px 14px;\n  max-height: 220px;\n  overflow: auto;\n  color: var(--hbx-text);\n  background: var(--hbx-bg-inset);\n  border-top: 1px solid var(--hbx-line);\n  font-family: var(--hbx-mono);\n  font-size: 11.5px;\n  line-height: 1.65;\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n.hbx .log:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -2px; }\n.hbx .task-panel, .hbx .log-panel { background: var(--hbx-bg-raise); border: 1px solid var(--hbx-line); border-radius: 12px; overflow: hidden; }\n.hbx .task-panel .log { max-height: 290px; }\n.hbx .task-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }\n.hbx .task-title { display: flex; align-items: center; gap: 9px; min-width: 0; }\n.hbx .task-kind { color: var(--hbx-text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.hbx .task-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }\n.hbx .task-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px 12px; }\n.hbx .task-panel-head h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; }\n.hbx .task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; color: var(--hbx-text-3); font-size: 11.5px; }\n.hbx .task-empty { padding: 0 16px 16px; color: var(--hbx-text-3); font-size: 12px; line-height: 1.55; }\n.hbx .task-note { margin-top: 16px; padding: 10px 12px; background: var(--hbx-bg-inset); border-radius: 8px; }\n.hbx .task-note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }\n.hbx .task-note-text { margin-top: 4px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .task-note-text.error { color: var(--hbx-danger); }\n\n.hbx .empty-state { padding: 22px 0 24px; }\n.hbx .empty-title { margin: 0; font-size: 13px; font-weight: 600; }\n.hbx .empty-state .hint { margin-top: 4px; }\n\n.hbx .workbench { background: var(--hbx-bg-raise); border: 1px solid var(--hbx-line); border-radius: 12px; overflow: hidden; }\n.hbx .project-bar {\n  display: grid;\n  grid-template-columns: 40px minmax(0, 1fr) auto;\n  gap: 10px;\n  align-items: start;\n  padding: 14px 16px 12px;\n  border-bottom: 1px solid var(--hbx-line);\n  scroll-margin-top: 56px;\n}\n.hbx .project-bar .field-label { padding-top: 6px; margin: 0; }\n.hbx .project-picker { min-width: 0; }\n.hbx .project-path { margin-top: 4px; color: var(--hbx-text-3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.hbx .run-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--hbx-line); }\n.hbx .run-actions { display: flex; align-items: center; gap: 8px; }\n.hbx .run-actions .btn.primary { min-width: 104px; }\n.hbx .run-note { max-width: 238px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; text-align: right; }\n.hbx .run-settings { display: flex; align-items: flex-end; gap: 10px; flex: 0 0 auto; }\n.hbx .run-base-field { display: flex; align-items: center; gap: 8px; margin: 0; }\n.hbx .run-base-field .field-label { margin: 0; white-space: nowrap; }\n.hbx .run-base-field select { width: 112px; }\n.hbx .run-config { padding: 12px 16px 14px; border-bottom: 1px solid var(--hbx-line); }\n.hbx .run-config-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }\n.hbx .run-config-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }\n.hbx .run-config-title { font-size: 12.5px; font-weight: 600; }\n.hbx .run-config-note { color: var(--hbx-text-3); font-size: 11.5px; }\n.hbx .run-config-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px; }\n.hbx .run-field { display: flex; flex-direction: column; min-width: 0; }\n.hbx .run-config-devices { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--hbx-line); }\n.hbx .run-defaults { margin-top: 10px; padding: 8px 10px; background: var(--hbx-bg-inset); border-radius: 8px; }\n.hbx .run-default { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; padding: 2px 0; font-size: 11.5px; line-height: 1.5; }\n.hbx .run-default-label { color: var(--hbx-text-2); }\n.hbx .run-default-path { min-width: 0; color: var(--hbx-text-3); overflow-wrap: anywhere; }\n.hbx .run-default-state { color: var(--hbx-ok); }\n.hbx .run-default-state.run-missing, .hbx .run-default-path.run-missing { color: var(--hbx-warning); }\n.hbx .run-task-panel + .run-task-panel { border-top: 1px solid var(--hbx-line); }\n@media (max-width: 680px) {\n  .hbx .run-settings { width: 100%; }\n  .hbx .run-base-field { flex: 1; }\n  .hbx .run-base-field select { width: 100%; }\n  .hbx .run-config-grid { grid-template-columns: 1fr; }\n}\n.hbx .import-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--hbx-line); }\n.hbx .import-bar input { min-width: 0; flex: 1; }\n.hbx .task-panel + .task-panel { margin-top: 0; }\n.hbx .workbench .task-panel { border: 0; border-radius: 0; }\n.hbx .workbench .task-panel .log { border-radius: 0; }\n.hbx .workbench .task-empty { padding-bottom: 16px; }\n\n.hbx .devices-section { margin-top: 30px; }\n.hbx .device-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hbx-line); border-bottom: 1px solid var(--hbx-line); }\n.hbx .device-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hbx-line); }\n.hbx .device-row:last-child { border-bottom: 0; }\n.hbx .device-main { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }\n.hbx .device-main .dot { margin-top: 7px; }\n.hbx .device-name { font-size: 13px; font-weight: 600; line-height: 1.45; }\n.hbx .device-meta { margin-top: 1px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }\n.hbx .device-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }\n.hbx .devlog { margin-top: 14px; }\n.hbx .shot { margin-top: 14px; }\n.hbx .shot-title { margin-bottom: 6px; color: var(--hbx-text-3); font-size: 12px; }\n.hbx .shot img { display: block; max-width: 100%; border: 1px solid var(--hbx-line); border-radius: 8px; }\n\n.hbx .delivery-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }\n.hbx .delivery-form { padding-right: 24px; min-width: 0; }\n.hbx .delivery-task { border-left: 1px solid var(--hbx-line); padding-left: 24px; min-width: 0; }\n.hbx .mode-switch { display: inline-flex; gap: 2px; padding: 2px; background: var(--hbx-bg-inset); border-radius: 9px; }\n.hbx .mode-btn { height: 30px; padding: 0 14px; color: var(--hbx-text-3); background: transparent; border: 0; border-radius: 7px; font-size: 12px; font-weight: 500; }\n.hbx .mode-btn[aria-pressed=\"true\"] { color: var(--hbx-text); background: var(--hbx-bg-raise); box-shadow: 0 0 0 1px var(--hbx-line); font-weight: 600; }\n.hbx .mode-btn:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: 1px; }\n.hbx .mode-desc { margin: 16px 0 14px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.65; max-width: 36ch; }\n.hbx .context-line { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-size: 12px; }\n.hbx .context-line .field-label { margin: 0; }\n.hbx .context-line strong { font-weight: 600; }\n.hbx .delivery-note { margin: 14px 0 0; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; }\n.hbx .submit-row { margin-top: 16px; }\n\n.hbx .market-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }\n.hbx .installed { padding-right: 24px; min-width: 0; }\n.hbx .install-side { padding-left: 24px; min-width: 0; border-left: 1px solid var(--hbx-line); }\n.hbx .plugin-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hbx-line); }\n.hbx .plugin-row { border-bottom: 1px solid var(--hbx-line); padding: 11px 0 12px; }\n.hbx .plugin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }\n.hbx .plugin-main { min-width: 0; }\n.hbx .plugin-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; font-size: 13px; font-weight: 600; line-height: 1.5; }\n.hbx .plugin-version { color: var(--hbx-text-3); font-size: 11.5px; font-weight: 400; }\n.hbx .plugin-id { margin-top: 2px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .plugin-confirm { margin-top: 10px; padding: 10px 12px; background: var(--hbx-danger-soft); border-left: 2px solid var(--hbx-danger); border-radius: 0 8px 8px 0; }\n.hbx .plugin-confirm p { margin: 0 0 9px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.55; }\n.hbx .confirm-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }\n.hbx .form-stack { display: flex; flex-direction: column; gap: 14px; }\n.hbx .input-row { display: flex; gap: 6px; }\n.hbx .input-row input { min-width: 0; }\n.hbx .plugin-info { padding: 9px 10px; background: var(--hbx-bg-inset); border-radius: 8px; }\n.hbx .plugin-info-name { font-size: 12.5px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .plugin-info-meta { margin-top: 1px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .market-task { margin-top: 28px; }\n\n.hbx .install-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }\n.hbx .install-main { padding-right: 24px; min-width: 0; }\n.hbx .install-current { padding-top: 2px; }\n.hbx .install-version { font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; }\n.hbx .install-facts { margin: 4px 0 0; }\n.hbx .install-facts div { display: flex; gap: 10px; margin-top: 2px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; }\n.hbx .install-facts dt { flex: 0 0 42px; }\n.hbx .install-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }\n.hbx .install-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }\n.hbx .update-row { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hbx-line); }\n.hbx .update-copy { min-width: 0; color: var(--hbx-text-2); font-size: 12px; line-height: 1.5; }\n.hbx .update-row .install-actions { margin-top: 10px; }\n.hbx .install-row { padding: 10px 0; border-top: 1px solid var(--hbx-line); }\n.hbx .install-row:last-child { border-bottom: 1px solid var(--hbx-line); }\n.hbx .install-row-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n.hbx .install-row-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; font-size: 12.5px; font-weight: 600; line-height: 1.5; min-width: 0; }\n.hbx .install-row-name > span { color: var(--hbx-text-3); font-size: 11.5px; font-weight: 400; overflow-wrap: anywhere; }\n.hbx .install-row-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }\n.hbx .detected-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; background: var(--hbx-warning-soft); border-radius: 8px; margin-bottom: 14px; }\n.hbx .detected-copy { min-width: 0; font-size: 12px; line-height: 1.5; }\n.hbx .detected-copy span { display: block; color: var(--hbx-text-3); font-size: 11.5px; overflow-wrap: anywhere; }\n.hbx .side-form { display: flex; flex-direction: column; gap: 12px; }\n.hbx .side-field .field-label { margin-bottom: 5px; }\n.hbx .check-line { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 9px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .check-line input { margin-top: 3px; flex: 0 0 auto; }\n.hbx .account-body { min-width: 0; }\n.hbx .account-form { max-width: 360px; }\n.hbx .account-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 2px; }\n.hbx .account-error { margin: 0; color: var(--hbx-danger); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .env-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }\n.hbx .env-two > section { min-width: 0; padding-right: 24px; scroll-margin-top: 56px; }\n.hbx .env-two > section + section { border-left: 1px solid var(--hbx-line); padding-left: 24px; padding-right: 0; }\n.hbx .env-two .section-head { margin-bottom: 8px; }\n.hbx .facts { margin: 0 0 10px; }\n.hbx .facts div { display: flex; gap: 10px; padding: 4px 0; font-size: 12px; line-height: 1.5; }\n.hbx .facts dt { flex: 0 0 82px; color: var(--hbx-text-3); }\n.hbx .facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }\n.hbx .checks-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 32px; }\n.hbx .check { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }\n.hbx .check .dot { margin-top: 7px; }\n.hbx .check-label { font-size: 12px; line-height: 1.55; }\n.hbx .check-detail { color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .about-note { margin: 14px 0 0; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; }\n\n.hbx .toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 100;\n  max-width: min(90vw, 420px);\n  padding: 9px 14px;\n  color: var(--hbx-primary-ink);\n  background: var(--hbx-brand);\n  border-radius: 8px;\n  font-size: 12px;\n  line-height: 1.5;\n  opacity: 0;\n  transform: translate(-50%, 8px);\n  pointer-events: none;\n  transition: opacity 160ms ease, transform 160ms ease;\n}\n.hbx .toast.show { opacity: 1; transform: translate(-50%, 0); }\n.hbx .toast.error { color: #fff; background: var(--hbx-danger); }\n.hbx .global-error {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 10px;\n  margin-top: 12px;\n  padding: 10px 12px;\n  color: var(--hbx-danger);\n  background: var(--hbx-danger-soft);\n  border-left: 2px solid var(--hbx-danger);\n  border-radius: 0 8px 8px 0;\n  font-size: 12px;\n  line-height: 1.55;\n}\n.hbx .global-error > span { min-width: 0; overflow-wrap: anywhere; }\n.hbx .error-dismiss { flex: 0 0 auto; padding: 0 2px; color: inherit; background: transparent; border: 0; font-size: 18px; line-height: 1; opacity: 0.7; }\n.hbx .error-dismiss:hover { opacity: 1; }\n.hbx .spin { animation: hbx-spin 700ms linear 1; }\n@keyframes hbx-spin { to { transform: rotate(360deg); } }\n\n@media (hover: hover) {\n  .hbx .rail-seg:hover { background: var(--hbx-bg-inset); }\n}\n@media (max-width: 900px) {\n  .hbx .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 16px; }\n  .hbx .status-rail { grid-column: 1 / -1; min-width: 0; }\n  .hbx .topbar > .btn { grid-column: 2; grid-row: 1; }\n  .hbx .delivery-grid, .hbx .market-grid { grid-template-columns: 1fr; }\n  .hbx .delivery-form, .hbx .installed { padding-right: 0; }\n  .hbx .delivery-task, .hbx .market-grid .install-side { border-left: 0; border-top: 1px solid var(--hbx-line); padding-left: 0; padding-top: 20px; margin-top: 20px; }\n  .hbx .task-panel .log { max-height: 240px; }\n}\n@media (max-width: 680px) {\n  .hbx .topbar { padding-top: 20px; gap: 12px; }\n  .hbx .topbar h1 { font-size: 20px; }\n  .hbx .status-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  .hbx .rail-seg:nth-child(3) { border-left: 0; border-top: 1px solid var(--hbx-line); }\n  .hbx .rail-seg:nth-child(4) { border-top: 1px solid var(--hbx-line); }\n  .hbx .rail-seg:nth-child(5) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hbx-line); }\n  .hbx .tabs { gap: 22px; }\n  .hbx .content { padding-top: 20px; }\n  .hbx .section + .section { margin-top: 28px; }\n  .hbx .project-bar { grid-template-columns: minmax(0, 1fr) auto; }\n  .hbx .project-bar .field-label { grid-column: 1 / -1; padding-top: 0; }\n  .hbx .project-picker { grid-column: 1; }\n  .hbx .project-bar > .btn { grid-column: 2; align-self: start; }\n  .hbx .run-bar { align-items: flex-start; flex-direction: column; gap: 9px; }\n  .hbx .run-actions { width: 100%; }\n  .hbx .run-actions .btn { flex: 1; }\n  .hbx .run-note { max-width: none; text-align: left; }\n  .hbx .device-row { align-items: flex-start; flex-direction: column; gap: 8px; }\n  .hbx .device-actions { width: 100%; justify-content: flex-start; }\n  .hbx .delivery-form, .hbx .install-main, .hbx .env-two > section { padding-right: 0; }\n  .hbx .mode-switch { width: 100%; }\n  .hbx .mode-btn { flex: 1; }\n  .hbx .install-grid, .hbx .env-two { grid-template-columns: 1fr; }\n  .hbx .install-grid > .install-side, .hbx .env-two > section + section {\n    border-left: 0;\n    border-top: 1px solid var(--hbx-line);\n    padding-left: 0;\n    padding-top: 20px;\n    margin-top: 20px;\n  }\n  .hbx .checks-grid { grid-template-columns: 1fr; }\n  .hbx .task-head { align-items: flex-start; flex-direction: column; gap: 6px; }\n  .hbx .task-title { flex-wrap: wrap; }\n  .hbx .task-panel-head { flex-direction: column; gap: 10px; }\n  .hbx input[type=\"text\"], .hbx input[type=\"password\"], .hbx select { font-size: 16px; }\n  .hbx .import-bar { flex-wrap: wrap; }\n  .hbx .import-bar input { flex-basis: 100%; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .hbx *, .hbx *::before, .hbx *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }\n}\n.hbx .task-panel > .task-empty:first-child { padding-top: 14px; }\n.hbx .update-copy.error { color: var(--hbx-danger); }\n\n.hbx .workspace-import {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 11px 16px;\n  background: color-mix(in srgb, var(--hbx-accent) 4%, transparent);\n  border-bottom: 1px solid var(--hbx-line);\n}\n.hbx .workspace-import-main {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 8px;\n  min-width: 0;\n}\n.hbx .workspace-import-label { color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; }\n.hbx .workspace-import-path { min-width: 0; color: var(--hbx-text-2); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .workspace-import .btn { flex: 0 0 auto; }\n@media (max-width: 680px) {\n  .hbx .workspace-import { align-items: stretch; flex-direction: column; gap: 8px; }\n  .hbx .workspace-import .btn { width: 100%; }\n}\n"
+
+    const PACK_CSS = `
+.hbx .pack-platform-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 12px 0 14px; }
+.hbx .pack-option { display: inline-flex; align-items: center; gap: 6px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.5; cursor: pointer; }
+.hbx .pack-option input { margin: 0; flex: 0 0 auto; }
+.hbx .pack-option input[type="checkbox"], .hbx .pack-option input[type="radio"] { width: 14px; height: 14px; padding: 0; }
+.hbx .pack-tabs { display: flex; gap: 2px; margin-bottom: 16px; border-bottom: 1px solid var(--hbx-line); }
+.hbx .pack-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; color: var(--hbx-text-3); background: transparent; border: 0; font-size: 12px; font-weight: 500; }
+.hbx .pack-tab:hover { color: var(--hbx-text); }
+.hbx .pack-tab[aria-selected="true"] { color: var(--hbx-text); font-weight: 600; }
+.hbx .pack-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--hbx-accent); border-radius: 2px 2px 0 0; }
+.hbx .pack-tab:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -3px; border-radius: 4px; }
+.hbx .pack-panel { padding-bottom: 2px; }
+.hbx .pack-panel-dim { opacity: 0.68; }
+.hbx .pack-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; }
+.hbx .pack-meta strong { color: var(--hbx-text-2); font-weight: 600; }
+.hbx .pack-section-label { margin: 14px 0 7px; color: var(--hbx-text-2); font-size: 12px; font-weight: 600; line-height: 1.45; }
+.hbx .pack-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.hbx .pack-row .pack-field { min-width: 0; }
+.hbx .pack-radio-row { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.hbx .pack-check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 14px; }
+.hbx .pack-field { margin: 0 0 10px; }
+.hbx .pack-field .hint { margin-top: 4px; }
+.hbx .pack-status-block { margin-top: 16px; }
+.hbx .pack-status-block .log { max-height: 180px; }
+@media (max-width: 680px) {
+  .hbx .pack-row, .hbx .pack-check-grid { grid-template-columns: 1fr; }
+}
+.hbx .picker-backdrop { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 17, 21, 0.42); }
+.hbx .picker-dialog { display: flex; flex-direction: column; width: min(94vw, 720px); max-height: min(82vh, 640px); overflow: hidden; background: var(--hbx-bg-raise); border: 1px solid var(--hbx-line-strong); border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); }
+.hbx .picker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--hbx-line); }
+.hbx .picker-head h2 { margin: 0; font-size: 14px; line-height: 1.45; font-weight: 600; }
+.hbx .picker-path-row { display: flex; gap: 6px; padding: 12px 16px 8px; }
+.hbx .picker-path-row input { min-width: 0; flex: 1; }
+.hbx .picker-notice { margin: 0 16px 8px; color: var(--hbx-warning); font-size: 11.5px; line-height: 1.5; }
+.hbx .picker-list { flex: 1; min-height: 160px; overflow: auto; margin: 0 16px; background: var(--hbx-bg-inset); border: 1px solid var(--hbx-line); border-radius: 8px; }
+.hbx .picker-entry { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 6px 10px; color: var(--hbx-text); text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--hbx-line); font: inherit; cursor: pointer; }
+.hbx .picker-entry:last-child { border-bottom: 0; }
+.hbx .picker-entry:hover:not(:disabled) { background: var(--hbx-bg-raise); }
+.hbx .picker-entry:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--hbx-accent); }
+.hbx .picker-entry:disabled { cursor: default; opacity: 0.55; }
+.hbx .picker-entry.is-selected { background: color-mix(in srgb, var(--hbx-accent) 10%, transparent); }
+.hbx .picker-entry-icon { flex: 0 0 14px; color: var(--hbx-text-3); font-size: 11px; }
+.hbx .picker-entry.is-dir .picker-entry-icon { color: var(--hbx-accent); }
+.hbx .picker-entry-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.hbx .picker-entry-kind { flex: 0 0 auto; color: var(--hbx-text-3); font-size: 10.5px; }
+.hbx .picker-empty { padding: 22px 14px; color: var(--hbx-text-3); font-size: 12px; line-height: 1.55; text-align: center; }
+.hbx .picker-empty.picker-error { color: var(--hbx-danger); }
+.hbx .picker-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px 12px; }
+.hbx .picker-dir { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--hbx-text-3); font-size: 11.5px; }
+.hbx .picker-actions { display: flex; flex: 0 0 auto; gap: 6px; }
+@media (max-width: 680px) {
+  .hbx .picker-foot { align-items: stretch; flex-direction: column; }
+  .hbx .picker-actions .btn { flex: 1; }
+}
+`
 
     const TABS = [
       { id: 'dev', label: '开发' },
@@ -54,6 +110,103 @@ window.__ModuleLoader__.load({
       'ios-simulator': 'iOS 模拟器',
       'mp-harmony': '鸿蒙小程序',
       'app-harmony': 'HarmonyOS',
+    }
+
+    const PACK_ANDROID_DEFAULT = {
+      packagename: '',
+      androidpacktype: '0',
+      certalias: '',
+      certfile: '',
+      certpassword: '',
+      storepassword: '',
+      channels: [],
+      aabchannels: [],
+      antiResignAppid: false,
+      antiResignPackageName: false,
+      antiResignCertificate: false,
+    }
+
+    const PACK_IOS_DEFAULT = {
+      bundle: '',
+      iphone: true,
+      ipad: false,
+      profile: '',
+      certfile: '',
+      certpassword: '',
+    }
+
+    const PACK_ANDROID_CERT_TYPES = [
+      ['0', '使用自有证书'],
+      ['3', '使用云端证书'],
+      ['1', '使用公共测试证书'],
+      ['2', '使用老版 DCloud 证书'],
+    ]
+
+    const PACK_ANDROID_CHANNELS = [
+      ['yyb', '应用宝'],
+      ['360', '360 应用市场'],
+      ['huawei', '华为应用商店'],
+      ['xiaomi', '小米应用商店'],
+      ['oppo', 'OPPO'],
+      ['vivo', 'VIVO'],
+    ]
+
+    const PACK_STATUS_STAGES = {
+      'checking-status': '检查状态',
+      'checking-resources': '检查资源',
+      compiling: '编译',
+      compressing: '压缩',
+      submitting: '提交',
+      queued: '队列中',
+      completed: '完成',
+    }
+
+    function packStatusTime() {
+      const now = new Date()
+      const pad = (value) => String(value).padStart(2, '0')
+      return `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
+    }
+
+    function describePackStatus(status) {
+      if (!status) return ''
+      const stage = PACK_STATUS_STAGES[status.stage] || status.stage || '云打包'
+      const state = status.failed ? '失败' : status.done ? '完成' : ''
+      const tail = [state, status.message].filter(Boolean).join(' · ')
+      return tail ? `${stage} · ${tail}` : stage
+    }
+
+    function PackField({ id, label, hint, children }) {
+      return h(
+        'div',
+        { className: 'pack-field' },
+        label ? h('label', { className: 'field-label', htmlFor: id }, label) : null,
+        children,
+        hint ? h('p', { className: 'hint' }, hint) : null,
+      )
+    }
+
+    function PackStatusPanel({ log, running, onClear }) {
+      return h(
+        'section',
+        { className: 'log-panel pack-status-block', 'aria-label': '打包状态日志' },
+        h(
+          'div',
+          { className: 'task-head' },
+          h(
+            'div',
+            { className: 'task-title' },
+            h('span', { className: 'task-kind' }, running ? '打包状态 · 每 3 秒轮询' : '打包状态'),
+          ),
+          h(
+            'div',
+            { className: 'task-actions' },
+            onClear ? h(Btn, { tone: 'ghost', size: 'small', onClick: onClear }, '清空') : null,
+          ),
+        ),
+        log.length > 0
+          ? h('pre', { className: 'log', tabIndex: 0, 'aria-label': '打包状态日志' }, log.join('\n'))
+          : h('div', { className: 'task-empty' }, '暂无打包状态记录。'),
+      )
     }
 
     function HbxIcon() {
@@ -151,6 +304,162 @@ window.__ModuleLoader__.load({
         { className: 'empty-state' },
         h('p', { className: 'empty-title' }, title),
         hint ? h('p', { className: 'hint' }, hint) : null,
+      )
+    }
+
+    function FilePickerModal({ picker, onClose }) {
+      const title = picker?.title || '选择文件'
+      const mode = picker?.mode || 'file'
+      const initialPath = picker?.value || ''
+      const [data, setData] = useState(null)
+      const [pathInput, setPathInput] = useState(initialPath)
+      const [error, setError] = useState('')
+      const [loading, setLoading] = useState(true)
+      const requestRef = useRef(0)
+      const canPickDir = mode === 'dir' || mode === 'any'
+      const canPickFile = mode === 'file' || mode === 'any'
+
+      const load = useCallback(async (target) => {
+        const requestId = ++requestRef.current
+        setLoading(true)
+        setError('')
+        try {
+          const response = await fetch(`${API}/fs/list?path=${encodeURIComponent(target || '')}`, {
+            credentials: 'same-origin',
+            headers: { accept: 'application/json' },
+            cache: 'no-store',
+          })
+          const payload = await response.json().catch(() => null)
+          if (!response.ok || !payload?.ok) throw new Error(payload?.error || '无法读取目录')
+          if (requestId !== requestRef.current) return
+          setData(payload)
+          setPathInput(payload.dir || '')
+        } catch (err) {
+          if (requestId === requestRef.current) setError(String(err?.message || err))
+        } finally {
+          if (requestId === requestRef.current) setLoading(false)
+        }
+      }, [])
+
+      useEffect(() => {
+        void load(initialPath)
+        return () => {
+          requestRef.current += 1
+        }
+      }, [load, initialPath])
+
+      useEffect(() => {
+        const handleKey = (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            onClose()
+          }
+        }
+        window.addEventListener('keydown', handleKey)
+        return () => window.removeEventListener('keydown', handleKey)
+      }, [onClose])
+
+      const choose = (path) => {
+        if (!path) return
+        picker?.onPick?.(path)
+        onClose()
+      }
+      const go = () => {
+        void load(pathInput)
+      }
+      const entries = Array.isArray(data?.entries) ? data.entries : []
+      const parent = data?.parent || ''
+      const canSelectCurrent = canPickDir && Boolean(data?.dir) && !loading
+
+      return h(
+        'div',
+        {
+          className: 'picker-backdrop',
+          role: 'presentation',
+          onMouseDown: (event) => {
+            if (event.target === event.currentTarget) onClose()
+          },
+        },
+        h(
+          'div',
+          { className: 'picker-dialog', role: 'dialog', 'aria-modal': true, 'aria-label': title },
+          h(
+            'div',
+            { className: 'picker-head' },
+            h('h2', null, title),
+            h(Btn, { tone: 'ghost', size: 'small', onClick: onClose }, '关闭'),
+          ),
+          h(
+            'div',
+            { className: 'picker-path-row' },
+            h('input', {
+              type: 'text',
+              value: pathInput,
+              'aria-label': '目录路径',
+              placeholder: '输入目录路径后回车',
+              autoComplete: 'off',
+              spellCheck: false,
+              onChange: (event) => setPathInput(event.target.value),
+              onKeyDown: (event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  go()
+                }
+              },
+            }),
+            h(Btn, { size: 'small', onClick: go, disabled: loading }, '转到'),
+            h(Btn, { size: 'small', onClick: () => void load(data?.home || ''), disabled: loading }, '主目录'),
+          ),
+          data?.notice ? h('p', { className: 'picker-notice' }, data.notice) : null,
+          h(
+            'div',
+            { className: 'picker-list', role: 'listbox', 'aria-label': title },
+            loading && !data
+              ? h('div', { className: 'picker-empty' }, '正在读取目录…')
+              : error
+                ? h('div', { className: 'picker-empty picker-error', role: 'alert' }, error)
+                : !data
+                  ? h('div', { className: 'picker-empty' }, '尚未读取目录')
+                  : entries.length === 0
+                    ? h('div', { className: 'picker-empty' }, '此目录为空')
+                    : entries.map((entry) => {
+                        const selected = Boolean(data.file) && data.file === entry.path
+                        const usable = entry.isDir ? true : canPickFile
+                        return h(
+                          'button',
+                          {
+                            type: 'button',
+                            key: entry.path,
+                            role: 'option',
+                            'aria-selected': selected,
+                            className: `picker-entry${entry.isDir ? ' is-dir' : ''}${selected ? ' is-selected' : ''}`,
+                            disabled: loading || !usable,
+                            title: entry.path,
+                            onClick: () => {
+                              if (entry.isDir) void load(entry.path)
+                              else if (canPickFile) choose(entry.path)
+                            },
+                          },
+                          h('span', { className: 'picker-entry-icon', 'aria-hidden': true }, entry.isDir ? '▸' : '·'),
+                          h('span', { className: 'picker-entry-name' }, entry.name),
+                          entry.isDir ? h('span', { className: 'picker-entry-kind' }, '目录') : null,
+                        )
+                      }),
+          ),
+          h(
+            'div',
+            { className: 'picker-foot' },
+            h('span', { className: 'picker-dir mono', title: data?.dir || '' }, data?.dir || ''),
+            h(
+              'div',
+              { className: 'picker-actions' },
+              h(Btn, { onClick: () => void load(parent || data?.dir || ''), disabled: loading || !parent }, '上一级'),
+              canPickDir
+                ? h(Btn, { tone: 'primary', onClick: () => choose(data?.dir), disabled: !canSelectCurrent }, '选择此目录')
+                : null,
+            ),
+          ),
+        ),
       )
     }
 
@@ -342,6 +651,46 @@ window.__ModuleLoader__.load({
       return { log, setLog, snapshot }
     }
 
+    function RunTaskPanel({ platform, taskId, task, onEnd, onStop, busy }) {
+      const stream = useTaskStream(taskId, onEnd)
+      const current = stream.snapshot || task
+      if (!taskId && !current) return null
+      const label = platform === 'app-android' ? 'Android' : platform === 'app-ios' ? 'iOS' : 'Web'
+      const baseLabel =
+        current?.meta?.playground === 'custom'
+          ? ' · 自定义基座'
+          : current?.meta?.playground === 'standard'
+            ? ' · 标准基座'
+            : ''
+      const title = `${label} 运行日志${baseLabel}`
+      const active = current?.status === 'running'
+      const placeholder = { id: taskId, kind: 'run', status: 'running', meta: { platform } }
+      return h(
+        'div',
+        { className: 'run-task-panel' },
+        h(TaskPanel, {
+          panelTitle: title,
+          task: current || placeholder,
+          log: stream.log,
+          logLabel: title,
+          onClear: () => stream.setLog([]),
+          action: active
+            ? h(
+                Btn,
+                {
+                  tone: 'danger',
+                  size: 'small',
+                  onClick: () => void onStop(taskId),
+                  disabled: Boolean(busy),
+                },
+                busy === `run-stop:${taskId}` ? '停止中…' : '停止运行',
+              )
+            : null,
+          emptyText: '正在等待运行日志…',
+        }),
+      )
+    }
+
     function WorkspaceQuickImport({ useSessions, enabled, projects, projectPath, busy, onImport }) {
       const workspacePath = useSessions((sessions) => {
         if (!sessions || !sessions.byId) return ''
@@ -440,9 +789,25 @@ window.__ModuleLoader__.load({
       })
       const [importOpen, setImportOpen] = useState(false)
       const [importPath, setImportPath] = useState('')
+      const [filePicker, setFilePicker] = useState(null)
 
-      const [runTaskId, setRunTaskId] = useState('')
       const [runBase, setRunBase] = useState('standard')
+      const [runTaskIds, setRunTaskIds] = useState({})
+      const [runStandardBases, setRunStandardBases] = useState({
+        android: '',
+        iosDevice: '',
+        iosSimulator: '',
+      })
+      const [runIosTarget, setRunIosTarget] = useState('device')
+      const [runCustomPath, setRunCustomPath] = useState('')
+      const [runBases, setRunBases] = useState(null)
+      const [runBasesError, setRunBasesError] = useState('')
+      const [runBasesBusy, setRunBasesBusy] = useState(false)
+      const [runDeviceIds, setRunDeviceIds] = useState({
+        android: '',
+        iosDevice: '',
+        iosSimulator: '',
+      })
       const [devLogTaskId, setDevLogTaskId] = useState('')
       const [deliveryTaskId, setDeliveryTaskId] = useState('')
       const [pluginTaskId, setPluginTaskId] = useState('')
@@ -455,8 +820,17 @@ window.__ModuleLoader__.load({
       const [devLogDevice, setDevLogDevice] = useState(null)
 
       const [deliveryMode, setDeliveryMode] = useState('h5')
-      const [packPlatform, setPackPlatform] = useState('android')
+      const [packPlatforms, setPackPlatforms] = useState({ android: true, ios: false })
+      const [packTab, setPackTab] = useState('android')
+      const [packAndroid, setPackAndroid] = useState(PACK_ANDROID_DEFAULT)
+      const [packIos, setPackIos] = useState(PACK_IOS_DEFAULT)
+      const [packCustom, setPackCustom] = useState(false)
+      const [packSafemode, setPackSafemode] = useState(false)
+      const [packSourceMap, setPackSourceMap] = useState(false)
+      const [packDsyms, setPackDsyms] = useState(false)
+      const [packManifest, setPackManifest] = useState(null)
       const [packStatus, setPackStatus] = useState(null)
+      const [packStatusLog, setPackStatusLog] = useState([])
 
       const [marketId, setMarketId] = useState('')
       const [marketUrl, setMarketUrl] = useState('')
@@ -476,6 +850,8 @@ window.__ModuleLoader__.load({
 
       const importInputRef = useRef(null)
       const toastTimerRef = useRef(null)
+      const packStatusLineRef = useRef('')
+      const closeFilePicker = useCallback(() => setFilePicker(null), [])
 
       const showToast = useCallback((message, isError = false) => {
         if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
@@ -614,6 +990,33 @@ window.__ModuleLoader__.load({
         }
       }, [])
 
+      const fetchRunBases = useCallback(async (project) => {
+        const target = String(project || '').trim()
+        if (!target) {
+          setRunBases(null)
+          setRunBasesError('')
+          return null
+        }
+        setRunBasesBusy(true)
+        try {
+          const response = await fetch(`${API}/bases?project=${encodeURIComponent(target)}`, {
+            credentials: 'same-origin',
+            headers: { accept: 'application/json' },
+          })
+          const payload = await response.json().catch(() => null)
+          if (!response.ok || !payload?.ok) throw new Error(payload?.error || `HTTP ${response.status}`)
+          setRunBases(payload)
+          setRunBasesError('')
+          return payload
+        } catch (cause) {
+          setRunBases(null)
+          setRunBasesError(cause instanceof Error ? cause.message : String(cause))
+          return null
+        } finally {
+          setRunBasesBusy(false)
+        }
+      }, [])
+
       const onRunEnd = useCallback(() => {
         void loadState(true)
       }, [loadState])
@@ -622,7 +1025,24 @@ window.__ModuleLoader__.load({
         void loadState(true)
       }, [loadState])
 
-      const onDeliveryEnd = useCallback(() => {
+      const onDeliveryEnd = useCallback((snapshot) => {
+        if (snapshot && snapshot.kind === 'pack') {
+          const status = snapshot.status
+          const label =
+            status === 'succeeded'
+              ? '打包完成'
+              : status === 'cancelled'
+                ? '已取消'
+                : status === 'timeout'
+                  ? '打包超时'
+                  : '打包失败'
+          const reason = snapshot.receipt?.reason || snapshot.error || ''
+          const line = `${label}${reason ? ` · ${reason}` : ''}`
+          if (line !== packStatusLineRef.current) {
+            packStatusLineRef.current = line
+            setPackStatusLog((previous) => [...previous.slice(-499), `${packStatusTime()} ${line}`])
+          }
+        }
         void loadState(true)
       }, [loadState])
 
@@ -631,7 +1051,6 @@ window.__ModuleLoader__.load({
         void fetchPlugins()
       }, [loadState, fetchPlugins])
 
-      const runStream = useTaskStream(runTaskId, onRunEnd)
       const devStream = useTaskStream(devLogTaskId, onDevLogEnd)
       const deliveryStream = useTaskStream(deliveryTaskId, onDeliveryEnd)
       const pluginStream = useTaskStream(pluginTaskId, onPluginEnd)
@@ -662,12 +1081,59 @@ window.__ModuleLoader__.load({
 
       useEffect(() => {
         if (!state) return
-        if (state.runTaskId) setRunTaskId(state.runTaskId)
         if (state.logTaskId) setDevLogTaskId(state.logTaskId)
         if (state.pluginTaskId) setPluginTaskId(state.pluginTaskId)
         const deliveryId = state.publishTaskId || state.packTaskId
         if (deliveryId) setDeliveryTaskId(deliveryId)
-      }, [state?.runTaskId, state?.logTaskId, state?.pluginTaskId, state?.publishTaskId, state?.packTaskId])
+      }, [state?.logTaskId, state?.pluginTaskId, state?.publishTaskId, state?.packTaskId])
+
+      useEffect(() => {
+        if (!state) return
+        const tasks = Array.isArray(state.tasks) ? state.tasks : []
+        const runningIds = new Set(
+          Array.isArray(state.runTaskIds)
+            ? state.runTaskIds
+            : state.runTaskId
+              ? [state.runTaskId]
+              : [],
+        )
+        setRunTaskIds((previous) => {
+          const next = { ...previous }
+          let changed = false
+          for (const task of tasks) {
+            if (!runningIds.has(task.id) || task.kind !== 'run') continue
+            const platform = task.meta?.platform || 'web'
+            if (next[platform] !== task.id) {
+              next[platform] = task.id
+              changed = true
+            }
+          }
+          for (const platform of ['web', 'app-android', 'app-ios']) {
+            if (next[platform] && (tasks.some((task) => task.id === next[platform]) || runningIds.has(next[platform]))) {
+              continue
+            }
+            const latest = tasks.find(
+              (task) => task.kind === 'run' && (task.meta?.platform || 'web') === platform,
+            )
+            if (latest && next[platform] !== latest.id) {
+              next[platform] = latest.id
+              changed = true
+            }
+          }
+          return changed ? next : previous
+        })
+      }, [state])
+
+      useEffect(() => {
+        setRunCustomPath('')
+        setRunStandardBases({ android: '', iosDevice: '', iosSimulator: '' })
+        if (!state?.activeResolvedId || !projectPath.trim()) {
+          setRunBases(null)
+          setRunBasesError('')
+          return
+        }
+        void fetchRunBases(projectPath)
+      }, [state?.activeResolvedId, projectPath, fetchRunBases])
 
       useEffect(() => {
         if (!state?.update?.status || state.update.status !== 'running') {
@@ -738,7 +1204,48 @@ window.__ModuleLoader__.load({
 
       useEffect(() => {
         setPackStatus(null)
+        setPackStatusLog([])
+        packStatusLineRef.current = ''
       }, [deliveryTaskId])
+
+      useEffect(() => {
+        if (deliveryMode !== 'cloud' || !projectPath) {
+          setPackManifest(null)
+          return undefined
+        }
+        let cancelled = false
+        const load = async () => {
+          try {
+            const response = await fetch(`${API}/projects/detect?path=${encodeURIComponent(projectPath)}`, {
+              credentials: 'same-origin',
+              headers: { accept: 'application/json' },
+            })
+            const payload = await response.json().catch(() => null)
+            if (cancelled || !response.ok || !payload?.ok) return
+            setPackManifest({
+              appName: payload.appName || '',
+              versionName: payload.versionName || '',
+              versionCode: payload.versionCode || '',
+            })
+            if (payload.androidPackageName) {
+              setPackAndroid((previous) =>
+                previous.packagename ? previous : { ...previous, packagename: payload.androidPackageName },
+              )
+            }
+            if (payload.iosBundleId) {
+              setPackIos((previous) =>
+                previous.bundle ? previous : { ...previous, bundle: payload.iosBundleId },
+              )
+            }
+          } catch {
+            /* manifest defaults are optional */
+          }
+        }
+        void load()
+        return () => {
+          cancelled = true
+        }
+      }, [deliveryMode, projectPath])
 
       useEffect(() => {
         if (!deliveryTaskId) return undefined
@@ -754,7 +1261,17 @@ window.__ModuleLoader__.load({
               headers: { accept: 'application/json' },
             })
             const payload = await response.json().catch(() => null)
-            if (!cancelled && response.ok && payload?.ok) setPackStatus(payload.status || null)
+            if (cancelled || !response.ok || !payload?.ok) return
+            const status = payload.status || null
+            setPackStatus(status)
+            const line = describePackStatus(status)
+            if (line && line !== packStatusLineRef.current) {
+              packStatusLineRef.current = line
+              setPackStatusLog((previous) => [
+                ...previous.slice(-499),
+                `${packStatusTime()} ${line}`,
+              ])
+            }
           } catch {
             /* progress is best-effort */
           }
@@ -805,7 +1322,7 @@ window.__ModuleLoader__.load({
         return h(
           'div',
           { className: 'hbx loading-page' },
-          h('style', { dangerouslySetInnerHTML: { __html: CSS } }),
+          h('style', { dangerouslySetInnerHTML: { __html: CSS + PACK_CSS } }),
           h('div', { className: 'loading-title', role: 'status' }, loading ? '正在检测 HBuilderX…' : '无法读取 HBuilderX 状态'),
           error
             ? h(
@@ -848,17 +1365,54 @@ window.__ModuleLoader__.load({
       const selectedProject = selectedProjectRecord?.path || ''
       const selectedProjectName = selectedProjectRecord?.name || ''
 
-      const runTask = runStream.snapshot || stateTask(runTaskId)
-      const runActive = runTask?.status === 'running'
-      const runPlatform = runTask?.meta?.platform || 'web'
-      const runPlatformLabel = runPlatform === 'app-android' ? 'Android' : runPlatform === 'app-ios' ? 'iOS' : 'Web'
-      const runBaseLabel =
-        runTask?.meta?.playground === 'custom'
-          ? ' · 自定义基座'
-          : runTask?.meta?.playground === 'standard'
-            ? ' · 标准基座'
-            : ''
-      const runTitle = `${runPlatformLabel} 运行日志${runBaseLabel}`
+      const deviceList = Array.isArray(devices) ? devices : []
+      const androidDevices = deviceList.filter((device) => device.platform === 'android')
+      const iosDeviceDevices = deviceList.filter((device) => device.platform === 'ios-iPhone')
+      const iosSimulatorDevices = deviceList.filter((device) => device.platform === 'ios-simulator')
+      const selectedAndroidDevice =
+        (runDeviceIds.android && androidDevices.some((device) => device.id === runDeviceIds.android)
+          ? runDeviceIds.android
+          : '') ||
+        androidDevices[0]?.id ||
+        ''
+      const iosDevicePool = runIosTarget === 'simulator' ? iosSimulatorDevices : iosDeviceDevices
+      const iosDeviceKey = runIosTarget === 'simulator' ? 'iosSimulator' : 'iosDevice'
+      const selectedIosDevice =
+        (runDeviceIds[iosDeviceKey] && iosDevicePool.some((device) => device.id === runDeviceIds[iosDeviceKey])
+          ? runDeviceIds[iosDeviceKey]
+          : '') ||
+        iosDevicePool[0]?.id ||
+        ''
+      const projectBase = runBases?.project || null
+      const standardBaseList = Array.isArray(runBases?.standard) ? runBases.standard : []
+      const customBaseInfo = runBases?.custom || null
+      const customBaseFiles = Array.isArray(customBaseInfo?.files) ? customBaseInfo.files : []
+      const customBaseDefaults = Array.isArray(customBaseInfo?.defaults) ? customBaseInfo.defaults : []
+      const customEffectiveDir = customBaseInfo?.effectiveDir || ''
+      const standardBaseKey = (platform, target) =>
+        platform === 'android' ? 'android' : target === 'simulator' ? 'iosSimulator' : 'iosDevice'
+      const standardBaseCandidates = (platform, target) =>
+        standardBaseList.filter((base) => {
+          if (base.platform !== platform || base.target !== target) return false
+          if (!projectBase) return true
+          return base.appType === projectBase.appType && Boolean(base.vapor) === Boolean(projectBase.vapor)
+        })
+      const selectedStandardBaseId = (platform, target) => {
+        const key = standardBaseKey(platform, target)
+        const value = runStandardBases[key] || ''
+        if (!value) return ''
+        return standardBaseCandidates(platform, target).some((base) => base.id === value && base.ready) ? value : ''
+      }
+      const runPanelItems = [
+        { platform: 'web', label: 'Web' },
+        { platform: 'app-android', label: 'Android' },
+        { platform: 'app-ios', label: 'iOS' },
+      ]
+        .map((item) => {
+          const taskId = runTaskIds[item.platform] || ''
+          return { ...item, taskId, task: stateTask(taskId) }
+        })
+        .filter((item) => item.taskId || item.task)
       const devLogTask = devStream.snapshot || stateTask(devLogTaskId)
       const devLogActive = devLogTask?.status === 'running'
       const devLogTitle = devLogDevice?.name
@@ -919,25 +1473,277 @@ window.__ModuleLoader__.load({
           return
         }
         const native = platform !== 'web'
+        const options = {}
+        if (native) {
+          options.playground = runBase
+          if (platform === 'app-ios') options.iosTarget = runIosTarget
+          if (runBase === 'standard') {
+            const selectedBase =
+              platform === 'app-android'
+                ? selectedStandardBaseId('android', 'device')
+                : selectedStandardBaseId('ios', runIosTarget)
+            if (selectedBase) options.standardBase = selectedBase
+          } else if (runCustomPath.trim()) {
+            options.customBasePath = runCustomPath.trim()
+          }
+        }
+        const deviceId =
+          platform === 'app-android' ? selectedAndroidDevice : platform === 'app-ios' ? selectedIosDevice : ''
         const payload = await post(
           'run/start',
           {
             project: selectedProject,
             platform,
-            ...(native ? { options: { playground: runBase } } : {}),
+            ...(native ? { options } : {}),
+            ...(deviceId ? { deviceId } : {}),
           },
           `run-${platform}`,
         )
         if (!payload?.result?.task?.id) return
-        setRunTaskId(payload.result.task.id)
+        const taskId = payload.result.task.id
+        setRunTaskIds((previous) => ({ ...previous, [platform]: taskId }))
         const name = platform === 'web' ? 'Web' : platform === 'app-ios' ? 'iOS' : 'Android'
         const baseText = native ? (runBase === 'custom' ? '（自定义基座）' : '（标准基座）') : ''
         showToast(`已开始运行 ${name}${baseText}`)
       }
 
-      async function stopRun() {
-        const payload = await post('run/stop', {}, 'run-stop')
+      async function stopRun(taskId) {
+        const payload = await post(
+          'run/stop',
+          taskId ? { taskId } : {},
+          taskId ? `run-stop:${taskId}` : 'run-stop',
+        )
         if (payload) showToast('已请求停止运行')
+      }
+
+      function renderStandardSelect(platform, target, labelText) {
+        const candidates = standardBaseCandidates(platform, target)
+        const key = standardBaseKey(platform, target)
+        const value = selectedStandardBaseId(platform, target)
+        const options = [
+          h('option', { value: '' }, candidates.length > 0 ? '自动选择' : '未发现兼容基座'),
+        ]
+        for (const base of candidates) {
+          const version = base.version ? ` · ${base.version}` : ''
+          options.push(
+            h(
+              'option',
+              { key: base.id, value: base.id, disabled: !base.ready, title: base.reason || base.path },
+              `${base.label}${version}${base.ready ? '' : ' · 不可用'}`,
+            ),
+          )
+        }
+        return h(
+          'label',
+          { className: 'run-field' },
+          h('span', { className: 'field-label' }, labelText),
+          h(
+            'select',
+            {
+              value,
+              disabled: candidates.length === 0,
+              'aria-label': labelText,
+              onChange: (event) => setRunStandardBases((previous) => ({ ...previous, [key]: event.target.value })),
+            },
+            options,
+          ),
+        )
+      }
+
+      function renderDeviceSelect(platform) {
+        const isAndroid = platform === 'android'
+        const pool = isAndroid ? androidDevices : iosDevicePool
+        const selected = isAndroid ? selectedAndroidDevice : selectedIosDevice
+        const key = isAndroid ? 'android' : iosDeviceKey
+        const labelText = isAndroid
+          ? 'Android 设备'
+          : `iOS ${runIosTarget === 'simulator' ? '模拟器' : '真机'}`
+        const options =
+          pool.length > 0
+            ? pool.map((device) =>
+                h(
+                  'option',
+                  { key: device.id, value: device.id },
+                  `${device.name || device.id}${device.version ? ` · ${device.version}` : ''}`,
+                ),
+              )
+            : [h('option', { value: '' }, '未检测到设备')]
+        return h(
+          'label',
+          { className: 'run-field' },
+          h('span', { className: 'field-label' }, labelText),
+          h(
+            'select',
+            {
+              value: selected,
+              disabled: pool.length === 0,
+              'aria-label': labelText,
+              onChange: (event) => setRunDeviceIds((previous) => ({ ...previous, [key]: event.target.value })),
+            },
+            options,
+          ),
+        )
+      }
+
+      function renderRunConfig() {
+        if (!selectedProject) return null
+        const warnings = []
+        const projectNote = projectBase
+          ? `${projectBase.appTypeLabel || '未识别项目类型'}${projectBase.vapor ? ' · 蒸汽' : ''}${
+              projectBase.cliProject ? ' · CLI 项目' : ''
+            }`
+          : ''
+        if (runBasesError) warnings.push(h('p', { className: 'inline-warning', key: 'bases-error' }, runBasesError))
+        const body = []
+        if (runBases) {
+          if (runBase === 'standard') {
+            const unreadySeen = new Set()
+            for (const [platform, target] of [
+              ['android', 'device'],
+              ['ios', runIosTarget],
+            ]) {
+              for (const base of standardBaseCandidates(platform, target)) {
+                if (base.ready || !base.reason || unreadySeen.has(base.reason)) continue
+                unreadySeen.add(base.reason)
+                warnings.push(h('p', { className: 'inline-warning', key: base.id }, base.reason))
+              }
+            }
+            body.push(
+              h(
+                'div',
+                { className: 'run-config-grid', key: 'standard' },
+                renderStandardSelect('android', 'device', 'Android 标准基座'),
+                renderStandardSelect(
+                  'ios',
+                  runIosTarget,
+                  `iOS 标准基座（${runIosTarget === 'simulator' ? '模拟器' : '真机'}）`,
+                ),
+              ),
+            )
+            body.push(
+              h(
+                'p',
+                { className: 'hint', key: 'standard-root' },
+                `标准基座扫描自 HBuilderX 插件目录${runBases.installRoot ? `：${runBases.installRoot}/plugins` : ''}。修改基座或签名后点刷新基座。`,
+              ),
+            )
+          } else {
+            const customValue = customBaseFiles.some((file) => file.path === runCustomPath) ? runCustomPath : ''
+            const fileLabel = (file) => {
+              const platformLabel =
+                file.platform === 'android' ? 'Android' : file.target === 'simulator' ? 'iOS 模拟器' : 'iOS 真机'
+              return `${platformLabel} · ${file.relativePath || file.fileName}${file.default ? ' · 默认' : ''}`
+            }
+            const customOptions = [
+              h('option', { value: '' }, customBaseFiles.length > 0 ? '默认路径（未指定）' : '未扫描到自定义基座'),
+              ...customBaseFiles.map((file) => h('option', { key: file.id, value: file.path }, fileLabel(file))),
+            ]
+            if (runCustomPath && !customValue) {
+              customOptions.push(h('option', { value: runCustomPath }, `自定义：${runCustomPath}`))
+            }
+            body.push(
+              h(
+                'div',
+                { className: 'run-config-grid run-config-custom', key: 'custom' },
+                h(
+                  'label',
+                  { className: 'run-field' },
+                  h('span', { className: 'field-label' }, '扫描到的自定义基座'),
+                  h(
+                    'select',
+                    {
+                      value: customValue,
+                      'aria-label': '扫描到的自定义基座',
+                      onChange: (event) => setRunCustomPath(event.target.value),
+                    },
+                    customOptions,
+                  ),
+                ),
+                h(
+                  'div',
+                  { className: 'run-field' },
+                  h('span', { className: 'field-label' }, '自定义基座路径'),
+                  h(
+                    'div',
+                    { className: 'input-row' },
+                    h('input', {
+                      type: 'text',
+                      value: runCustomPath,
+                      placeholder: '留空使用默认路径，或填写 .apk / .ipa / .app 绝对路径',
+                      'aria-label': '自定义基座路径',
+                      autoComplete: 'off',
+                      spellCheck: false,
+                      onChange: (event) => setRunCustomPath(event.target.value),
+                    }),
+                    pathBrowseButton('自定义基座路径', 'any', runCustomPath, (path) =>
+                      setRunCustomPath(path),
+                    ),
+                  ),
+                ),
+              ),
+            )
+            if (customBaseDefaults.length > 0) {
+              body.push(
+                h(
+                  'div',
+                  { className: 'run-defaults', key: 'custom-defaults' },
+                  ...customBaseDefaults.map((item) =>
+                    h(
+                      'div',
+                      { className: 'run-default', key: `${item.platform}-${item.target}` },
+                      h('span', { className: 'run-default-label' }, item.name),
+                      h('span', { className: `mono run-default-path${item.exists ? '' : ' run-missing'}` }, item.path),
+                      h('span', { className: `run-default-state${item.exists ? '' : ' run-missing'}` }, item.exists ? '已找到' : '缺失'),
+                    ),
+                  ),
+                ),
+              )
+            }
+            body.push(
+              h(
+                'p',
+                { className: 'hint', key: 'custom-root' },
+                `默认扫描项目 ${customEffectiveDir || 'unpackage'} 目录；选择扫描结果或输入绝对路径可覆盖默认自定义基座。`,
+              ),
+            )
+          }
+          body.push(
+            h(
+              'div',
+              { className: 'run-config-grid run-config-devices', key: 'devices' },
+              renderDeviceSelect('android'),
+              renderDeviceSelect('ios'),
+            ),
+          )
+        } else if (runBasesBusy) {
+          body.push(h('p', { className: 'hint', key: 'scanning' }, '正在扫描标准基座与项目自定义基座…'))
+        }
+        return h(
+          'div',
+          { className: 'run-config' },
+          h(
+            'div',
+            { className: 'run-config-head' },
+            h(
+              'div',
+              { className: 'run-config-heading' },
+              h('span', { className: 'run-config-title' }, runBase === 'standard' ? '标准基座' : '自定义基座'),
+              h('span', { className: 'run-config-note' }, projectNote),
+            ),
+            h(
+              Btn,
+              {
+                tone: 'ghost',
+                size: 'small',
+                onClick: () => void fetchRunBases(selectedProject),
+                disabled: runBasesBusy || Boolean(busy),
+              },
+              runBasesBusy ? '扫描中…' : '刷新基座',
+            ),
+          ),
+          ...warnings,
+          ...body,
+        )
       }
 
       async function screenshotDevice(device) {
@@ -1173,34 +1979,172 @@ window.__ModuleLoader__.load({
         showToast('已开始发行 H5')
       }
 
+      function updateAndroid(patch) {
+        setPackAndroid((previous) => ({ ...previous, ...patch }))
+      }
+
+      function updateIos(patch) {
+        setPackIos((previous) => ({ ...previous, ...patch }))
+      }
+
+      function openPathPicker(options) {
+        setFilePicker(options)
+      }
+
+      function pathBrowseButton(title, mode, value, onPick) {
+        return h(
+          Btn,
+          {
+            title: `打开文件管理器选择${title}`,
+            onClick: () => openPathPicker({ title, mode, value, onPick }),
+          },
+          '浏览…',
+        )
+      }
+
+      function togglePackList(key, value) {
+        setPackAndroid((previous) => {
+          const current = Array.isArray(previous[key]) ? previous[key] : []
+          return {
+            ...previous,
+            [key]: current.includes(value)
+              ? current.filter((item) => item !== value)
+              : [...current, value],
+          }
+        })
+      }
+
       async function startPack() {
         if (!selectedProject) {
           setError('请先选择项目')
           return
         }
-        const platform = packPlatform.trim() || 'android'
+        const selected = []
+        if (packPlatforms.android) selected.push('android')
+        if (packPlatforms.ios) selected.push('ios')
+        if (selected.length === 0) {
+          setError('请至少选择一个打包平台')
+          return
+        }
+        const android = packAndroid
+        const ios = packIos
+        if (packPlatforms.android) {
+          if (!android.packagename.trim()) {
+            setError('请填写 Android 包名')
+            return
+          }
+          if (android.androidpacktype === '0') {
+            if (!android.certfile.trim()) {
+              setError('请填写 Android 证书文件')
+              return
+            }
+            if (!android.certalias.trim()) {
+              setError('请填写 Android 证书别名')
+              return
+            }
+            if (!android.storepassword) {
+              setError('请填写 Android 证书库密码')
+              return
+            }
+            if (!android.certpassword) {
+              setError('请填写 Android 证书私钥密码')
+              return
+            }
+          }
+        }
+        if (packPlatforms.ios) {
+          if (!ios.bundle.trim()) {
+            setError('请填写 iOS Bundle ID')
+            return
+          }
+          if (Boolean(ios.profile.trim()) !== Boolean(ios.certfile.trim())) {
+            setError('iOS 证书 profile 与私钥证书需要同时填写')
+            return
+          }
+        }
+        setError('')
+        const platform = selected.join(',')
+        const config = {
+          project: selectedProject,
+          platform,
+          iscustom: packCustom,
+          safemode: packSafemode,
+          sourceMap: packSourceMap,
+          dsyms: packDsyms,
+        }
+        if (packPlatforms.android) {
+          const entry = {
+            packagename: android.packagename.trim(),
+            androidpacktype: Number.parseInt(android.androidpacktype, 10) || 0,
+            channels: (android.channels || []).join(','),
+            aabchannels: (android.aabchannels || []).join(','),
+            antiResignAppid: Boolean(android.antiResignAppid),
+            antiResignPackageName: Boolean(android.antiResignPackageName),
+            antiResignCertificate: Boolean(android.antiResignCertificate),
+          }
+          if (entry.androidpacktype === 0) {
+            entry.certalias = android.certalias.trim()
+            entry.certfile = android.certfile.trim()
+            entry.certpassword = android.certpassword
+            entry.storepassword = android.storepassword
+          }
+          config.android = entry
+        }
+        if (packPlatforms.ios) {
+          const supported = []
+          if (ios.iphone) supported.push('iPhone')
+          if (ios.ipad) supported.push('iPad')
+          config.ios = {
+            bundle: ios.bundle.trim(),
+            supporteddevice: supported.join(',') || 'iPhone',
+            profile: ios.profile.trim(),
+            certfile: ios.certfile.trim(),
+            certpassword: ios.certpassword,
+          }
+        }
         const payload = await post(
           'pack/start',
-          { project: selectedProject, platform },
+          {
+            project: selectedProject,
+            platform,
+            config,
+            safemode: packSafemode,
+            iscustom: packCustom,
+            sourceMap: packSourceMap,
+            dsyms: packDsyms,
+          },
           'pack-start',
         )
         if (!payload?.result?.task?.id) return
         setDeliveryMode('cloud')
         setDeliveryTaskId(payload.result.task.id)
         setPackStatus(null)
+        setPackStatusLog([])
+        packStatusLineRef.current = ''
         showToast('云打包任务已提交')
       }
 
       async function cancelPack() {
         if (!deliveryTask) return
         const project = deliveryTask.meta?.project || selectedProject
-        const platform = deliveryTask.meta?.platform || packPlatform.trim() || 'android'
         if (!project) {
           setError('找不到该打包任务的项目')
           return
         }
-        const payload = await post('pack/cancel', { project, platform }, 'pack-cancel')
-        if (payload) showToast('已请求取消云端打包')
+        const raw = deliveryTask.meta?.platform || ''
+        const platforms = String(raw)
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean)
+        const targets = (platforms.length ? platforms : ['android']).map((item) =>
+          item === 'ios' || item === 'app-ios' ? 'app-ios' : 'app-android',
+        )
+        let cancelledAny = false
+        for (const platform of Array.from(new Set(targets))) {
+          const payload = await post('pack/cancel', { project, platform }, 'pack-cancel')
+          if (payload) cancelledAny = true
+        }
+        if (cancelledAny) showToast('已请求取消云端打包')
       }
 
       async function removePlugin(plugin) {
@@ -1385,6 +2329,7 @@ window.__ModuleLoader__.load({
                       }
                     },
                   }),
+                  pathBrowseButton('项目目录', 'dir', importPath, (path) => setImportPath(path)),
                   h(
                     Btn,
                     { onClick: () => void importProject(), disabled: Boolean(busy) || !importPath.trim() },
@@ -1425,39 +2370,59 @@ window.__ModuleLoader__.load({
                 ),
               ),
               h(
-                'label',
-                { className: 'run-base', style: { display: 'flex', alignItems: 'center', gap: 8, flex: '0 0 auto' } },
-                h('span', { className: 'field-label', style: { margin: 0, whiteSpace: 'nowrap' } }, '基座'),
+                'div',
+                { className: 'run-settings' },
                 h(
-                  'select',
-                  {
-                    value: runBase,
-                    style: { width: 128 },
-                    'aria-label': 'Android / iOS 运行基座',
-                    onChange: (event) => setRunBase(event.target.value),
-                  },
-                  h('option', { value: 'standard' }, '标准基座'),
-                  h('option', { value: 'custom' }, '自定义基座'),
+                  'label',
+                  { className: 'run-field run-base-field' },
+                  h('span', { className: 'field-label' }, '基座'),
+                  h(
+                    'select',
+                    {
+                      value: runBase,
+                      'aria-label': 'Android / iOS 运行基座',
+                      onChange: (event) => setRunBase(event.target.value),
+                    },
+                    h('option', { value: 'standard' }, '标准基座'),
+                    h('option', { value: 'custom' }, '自定义基座'),
+                  ),
+                ),
+                h(
+                  'label',
+                  { className: 'run-field run-base-field' },
+                  h('span', { className: 'field-label' }, 'iOS 目标'),
+                  h(
+                    'select',
+                    {
+                      value: runIosTarget,
+                      'aria-label': 'iOS 运行目标',
+                      onChange: (event) => setRunIosTarget(event.target.value),
+                    },
+                    h('option', { value: 'device' }, '真机'),
+                    h('option', { value: 'simulator' }, '模拟器'),
+                  ),
                 ),
               ),
             ),
-            h(TaskPanel, {
-              task: runTask,
-              kind: runTitle,
-              log: runStream.log,
-              logLabel: runTitle,
-              onClear: () => runStream.setLog([]),
-              action: runActive
-                ? h(
-                    Btn,
-                    { tone: 'danger', size: 'small', onClick: () => void stopRun(), disabled: Boolean(busy) },
-                    busy === 'run-stop' ? '停止中…' : '停止运行',
-                  )
-                : null,
-              emptyText: selectedProject
-                ? '还没有运行任务。运行 Web、Android 或 iOS 后，日志会显示在这里。'
-                : '先选择一个项目，再开始运行。',
-            }),
+            renderRunConfig(),
+            ...runPanelItems.map((item) =>
+              h(RunTaskPanel, {
+                key: `${item.platform}:${item.taskId}`,
+                platform: item.platform,
+                taskId: item.taskId,
+                task: item.task,
+                onEnd: onRunEnd,
+                onStop: stopRun,
+                busy,
+              }),
+            ),
+            runPanelItems.length === 0
+              ? h(TaskPanel, {
+                  emptyText: selectedProject
+                    ? '还没有运行任务。运行 Web、Android 或 iOS 后，日志会显示在这里。'
+                    : '先选择一个项目，再开始运行。',
+                })
+              : null,
           ),
           h(
             'section',
@@ -1592,6 +2557,328 @@ window.__ModuleLoader__.load({
         )
       }
 
+      function renderAndroidPackPanel() {
+        const android = packAndroid
+        const enabled = packPlatforms.android
+        const selfCert = android.androidpacktype === '0'
+        const channels = Array.isArray(android.channels) ? android.channels : []
+        const aabchannels = Array.isArray(android.aabchannels) ? android.aabchannels : []
+        const certInput = (id, key, label, type, placeholder, pickerMode) => {
+          const input = h('input', {
+            id,
+            type: type || 'text',
+            value: android[key],
+            onChange: (event) => updateAndroid({ [key]: event.target.value }),
+            placeholder: placeholder || '',
+            autoComplete: type === 'password' ? 'new-password' : 'off',
+            spellCheck: false,
+          })
+          return h(
+            PackField,
+            { id, label },
+            pickerMode
+              ? h(
+                  'div',
+                  { className: 'input-row' },
+                  input,
+                  pathBrowseButton(label, pickerMode, android[key], (path) => updateAndroid({ [key]: path })),
+                )
+              : input,
+          )
+        }
+        return h(
+          'div',
+          { className: `pack-panel${enabled ? '' : ' pack-panel-dim'}` },
+          packManifest && (packManifest.appName || packManifest.versionName)
+            ? h(
+                'div',
+                { className: 'pack-meta' },
+                packManifest.appName
+                  ? h('span', null, '应用名称 ', h('strong', null, packManifest.appName))
+                  : null,
+                packManifest.versionName
+                  ? h(
+                      'span',
+                      null,
+                      '应用版本号 ',
+                      h(
+                        'strong',
+                        null,
+                        `${packManifest.versionName}${packManifest.versionCode ? ` (${packManifest.versionCode})` : ''}`,
+                      ),
+                    )
+                  : null,
+              )
+            : null,
+          h(
+            PackField,
+            { id: 'hbx-pack-android-pkg', label: 'Android 包名' },
+            h('input', {
+              id: 'hbx-pack-android-pkg',
+              type: 'text',
+              value: android.packagename,
+              onChange: (event) => updateAndroid({ packagename: event.target.value }),
+              placeholder: 'com.example.app',
+              autoComplete: 'off',
+              spellCheck: false,
+            }),
+          ),
+          h('p', { className: 'pack-section-label' }, '证书类型'),
+          h(
+            'div',
+            { className: 'pack-radio-row', role: 'radiogroup', 'aria-label': 'Android 证书类型' },
+            PACK_ANDROID_CERT_TYPES.map(([value, label]) =>
+              h(
+                'label',
+                { className: 'pack-option', key: value },
+                h('input', {
+                  type: 'radio',
+                  name: 'hbx-pack-android-cert-type',
+                  value,
+                  checked: android.androidpacktype === value,
+                  onChange: () => updateAndroid({ androidpacktype: value }),
+                }),
+                label,
+              ),
+            ),
+          ),
+          selfCert
+            ? h(
+                'div',
+                { className: 'pack-row pack-cert-fields' },
+                certInput(
+                  'hbx-pack-android-certfile',
+                  'certfile',
+                  '证书文件',
+                  'text',
+                  '证书文件的绝对路径',
+                  'file',
+                ),
+                certInput('hbx-pack-android-storepassword', 'storepassword', '证书库密码', 'password'),
+                certInput('hbx-pack-android-certalias', 'certalias', '证书别名', 'text'),
+                certInput('hbx-pack-android-certpassword', 'certpassword', '证书私钥密码', 'password'),
+              )
+            : h(
+                'p',
+                { className: 'hint' },
+                android.androidpacktype === '3'
+                  ? '使用 DCloud 云端证书，无需填写本地证书信息。'
+                  : '使用公共测试证书，无需填写本地证书信息。',
+              ),
+          h('p', { className: 'pack-section-label' }, '渠道包'),
+          h(
+            'div',
+            { className: 'pack-check-grid' },
+            h(
+              'label',
+              { className: 'pack-option' },
+              h('input', {
+                type: 'checkbox',
+                checked: aabchannels.includes('google'),
+                onChange: () => togglePackList('aabchannels', 'google'),
+              }),
+              'GooglePlay(AAB)',
+            ),
+            PACK_ANDROID_CHANNELS.map(([value, label]) =>
+              h(
+                'label',
+                { className: 'pack-option', key: value },
+                h('input', {
+                  type: 'checkbox',
+                  checked: channels.includes(value),
+                  onChange: () => togglePackList('channels', value),
+                }),
+                label,
+              ),
+            ),
+          ),
+          h('p', { className: 'pack-section-label' }, '防重签'),
+          h(
+            'div',
+            { className: 'pack-radio-row' },
+            [
+              ['antiResignAppid', '绑定 appid'],
+              ['antiResignPackageName', '绑定包名'],
+              ['antiResignCertificate', '绑定签名证书'],
+            ].map(([key, label]) =>
+              h(
+                'label',
+                { className: 'pack-option', key },
+                h('input', {
+                  type: 'checkbox',
+                  checked: Boolean(android[key]),
+                  onChange: (event) => updateAndroid({ [key]: event.target.checked }),
+                }),
+                label,
+              ),
+            ),
+          ),
+          h(
+            'p',
+            { className: 'hint' },
+            '证书路径请填写绝对路径；密码只在本次打包请求中临时使用，不会保存。',
+          ),
+        )
+      }
+
+      function renderIosPackPanel() {
+        const ios = packIos
+        const enabled = packPlatforms.ios
+        const iosPathInput = (id, key, label, placeholder) =>
+          h(
+            PackField,
+            { id, label },
+            h(
+              'div',
+              { className: 'input-row' },
+              h('input', {
+                id,
+                type: 'text',
+                value: ios[key],
+                onChange: (event) => updateIos({ [key]: event.target.value }),
+                placeholder,
+                autoComplete: 'off',
+                spellCheck: false,
+              }),
+              pathBrowseButton(label, 'file', ios[key], (path) => updateIos({ [key]: path })),
+            ),
+          )
+        return h(
+          'div',
+          { className: `pack-panel${enabled ? '' : ' pack-panel-dim'}` },
+          h(
+            PackField,
+            { id: 'hbx-pack-ios-bundle', label: 'Bundle ID (AppID)' },
+            h('input', {
+              id: 'hbx-pack-ios-bundle',
+              type: 'text',
+              value: ios.bundle,
+              onChange: (event) => updateIos({ bundle: event.target.value }),
+              placeholder: 'com.example.app',
+              autoComplete: 'off',
+              spellCheck: false,
+            }),
+          ),
+          h('p', { className: 'pack-section-label' }, '支持的设备'),
+          h(
+            'div',
+            { className: 'pack-radio-row' },
+            h(
+              'label',
+              { className: 'pack-option' },
+              h('input', {
+                type: 'checkbox',
+                checked: ios.iphone,
+                onChange: (event) => updateIos({ iphone: event.target.checked }),
+              }),
+              '支持 iPhone',
+            ),
+            h(
+              'label',
+              { className: 'pack-option' },
+              h('input', {
+                type: 'checkbox',
+                checked: ios.ipad,
+                onChange: (event) => updateIos({ ipad: event.target.checked }),
+              }),
+              '支持 iPad',
+            ),
+          ),
+          h('p', { className: 'pack-section-label' }, 'iOS 证书'),
+          h(
+            'div',
+            { className: 'pack-row' },
+            iosPathInput('hbx-pack-ios-profile', 'profile', '证书 profile 文件', '证书 profile 文件的绝对路径'),
+            iosPathInput('hbx-pack-ios-certfile', 'certfile', '私钥证书 (.p12)', '私钥证书文件的绝对路径'),
+            h(
+              PackField,
+              { id: 'hbx-pack-ios-password', label: '证书私钥密码' },
+              h('input', {
+                id: 'hbx-pack-ios-password',
+                type: 'password',
+                value: ios.certpassword,
+                onChange: (event) => updateIos({ certpassword: event.target.value }),
+                autoComplete: 'new-password',
+              }),
+            ),
+          ),
+          h(
+            'p',
+            { className: 'hint' },
+            '使用 DCloud 云端证书时可留空；使用自有证书时 profile 与私钥证书需要同时填写。',
+          ),
+        )
+      }
+
+      function renderPackOptions() {
+        return h(
+          'div',
+          { className: 'pack-panel' },
+          h('p', { className: 'pack-section-label' }, '打包方式'),
+          h(
+            'div',
+            { className: 'pack-radio-row', role: 'radiogroup', 'aria-label': '打包方式' },
+            h(
+              'label',
+              { className: 'pack-option' },
+              h('input', {
+                type: 'radio',
+                name: 'hbx-pack-build-type',
+                checked: !packCustom,
+                onChange: () => setPackCustom(false),
+              }),
+              '打正式包',
+            ),
+            h(
+              'label',
+              { className: 'pack-option' },
+              h('input', {
+                type: 'radio',
+                name: 'hbx-pack-build-type',
+                checked: packCustom,
+                onChange: () => setPackCustom(true),
+              }),
+              '打自定义调试基座',
+            ),
+          ),
+          h('p', { className: 'pack-section-label' }, '其他选项'),
+          h(
+            'div',
+            { className: 'pack-check-grid' },
+            h(
+              'label',
+              { className: 'pack-option' },
+              h('input', {
+                type: 'checkbox',
+                checked: packSafemode,
+                onChange: (event) => setPackSafemode(event.target.checked),
+              }),
+              '安心打包 (safemode)',
+            ),
+            h(
+              'label',
+              { className: 'pack-option' },
+              h('input', {
+                type: 'checkbox',
+                checked: packSourceMap,
+                onChange: (event) => setPackSourceMap(event.target.checked),
+              }),
+              '生成 SourceMap',
+            ),
+            h(
+              'label',
+              { className: 'pack-option' },
+              h('input', {
+                type: 'checkbox',
+                checked: packDsyms,
+                onChange: (event) => setPackDsyms(event.target.checked),
+              }),
+              '生成 iOS 符号表 (dSYM)',
+            ),
+          ),
+        )
+      }
+
       function renderDelivery() {
         const packRunning = deliveryTask?.kind === 'pack' && deliveryTask?.status === 'running'
         const panelTitle = deliveryTask
@@ -1673,24 +2960,69 @@ window.__ModuleLoader__.load({
                 : h(
                     'div',
                     null,
-                    h('p', { className: 'mode-desc' }, '提交到 DCloud 云端打包。Android 与 iOS 使用同一份项目配置。'),
+                    h('p', { className: 'mode-desc' }, '提交到 DCloud 云端打包。可同时选择 Android 与 iOS，并分别配置各自的参数。'),
                     h(
                       'div',
                       { className: 'context-line' },
                       h('span', { className: 'field-label' }, '项目'),
                       h('strong', null, selectedProjectName || '未选择'),
                     ),
-                    h('label', { className: 'field-label', htmlFor: 'hbx-pack-platform' }, '平台'),
-                    h('input', {
-                      id: 'hbx-pack-platform',
-                      type: 'text',
-                      value: packPlatform,
-                      onChange: (event) => setPackPlatform(event.target.value),
-                      placeholder: 'android',
-                      autoComplete: 'off',
-                      spellCheck: false,
-                    }),
-                    h('p', { className: 'hint' }, '多个平台用逗号分隔，例如 android,ios。'),
+                    h(
+                      'div',
+                      { className: 'pack-platform-row', role: 'group', 'aria-label': '打包平台' },
+                      h(
+                        'label',
+                        { className: 'pack-option' },
+                        h('input', {
+                          type: 'checkbox',
+                          checked: packPlatforms.android,
+                          onChange: (event) =>
+                            setPackPlatforms((previous) => ({ ...previous, android: event.target.checked })),
+                        }),
+                        'Android (apk 包)',
+                      ),
+                      h(
+                        'label',
+                        { className: 'pack-option' },
+                        h('input', {
+                          type: 'checkbox',
+                          checked: packPlatforms.ios,
+                          onChange: (event) =>
+                            setPackPlatforms((previous) => ({ ...previous, ios: event.target.checked })),
+                        }),
+                        'iOS (ipa 包)',
+                      ),
+                    ),
+                    h(
+                      'div',
+                      { className: 'pack-tabs', role: 'tablist', 'aria-label': '打包平台参数' },
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'pack-tab',
+                          role: 'tab',
+                          'aria-selected': packTab === 'android',
+                          onClick: () => setPackTab('android'),
+                        },
+                        'Android 设置',
+                        packPlatforms.android ? null : h('span', { className: 'type-pill' }, '未选'),
+                      ),
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'pack-tab',
+                          role: 'tab',
+                          'aria-selected': packTab === 'ios',
+                          onClick: () => setPackTab('ios'),
+                        },
+                        'iOS 设置',
+                        packPlatforms.ios ? null : h('span', { className: 'type-pill' }, '未选'),
+                      ),
+                    ),
+                    packTab === 'android' ? renderAndroidPackPanel() : renderIosPackPanel(),
+                    renderPackOptions(),
                     h(
                       'div',
                       { className: 'submit-row' },
@@ -1708,7 +3040,7 @@ window.__ModuleLoader__.load({
               h(
                 'p',
                 { className: 'delivery-note' },
-                '一次只运行一个交付任务；运行中的任务会固定在右侧。',
+                '一次只运行一个交付任务；运行中的任务会固定在右侧。打包状态与输出日志分开显示。',
               ),
             ),
             h(
@@ -1719,7 +3051,8 @@ window.__ModuleLoader__.load({
                 task: deliveryTask,
                 statusText,
                 log: deliveryStream.log,
-                logLabel: '交付任务日志',
+                logLabel:
+                  deliveryTask?.kind === 'pack' || deliveryMode === 'cloud' ? '打包输出日志' : '交付任务日志',
                 onClear: () => deliveryStream.setLog([]),
                 action: packRunning
                   ? h(
@@ -1730,6 +3063,16 @@ window.__ModuleLoader__.load({
                   : null,
                 emptyText: '还没有交付任务。选择左侧方式开始。',
               }),
+              deliveryMode === 'cloud' || deliveryTask?.kind === 'pack'
+                ? h(PackStatusPanel, {
+                    log: packStatusLog,
+                    running: packRunning,
+                    onClear: () => {
+                      setPackStatusLog([])
+                      packStatusLineRef.current = ''
+                    },
+                  })
+                : null,
             ),
           ),
         )
@@ -2232,6 +3575,7 @@ window.__ModuleLoader__.load({
                         autoComplete: 'off',
                         spellCheck: false,
                       }),
+                      pathBrowseButton('已有安装目录', 'dir', draftPath, (path) => setDraftPath(path)),
                       h(
                         Btn,
                         {
@@ -2258,6 +3602,9 @@ window.__ModuleLoader__.load({
                         autoComplete: 'off',
                         spellCheck: false,
                       }),
+                      pathBrowseButton('下载安装目录', 'dir', downloadPath, (path) =>
+                        setDownloadPath(path),
+                      ),
                       h(
                         Btn,
                         {
@@ -2595,7 +3942,7 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { className: 'hbx' },
-        h('style', { dangerouslySetInnerHTML: { __html: CSS } }),
+          h('style', { dangerouslySetInnerHTML: { __html: CSS + PACK_CSS } }),
         renderHeader(),
         error
           ? h(
@@ -2627,6 +3974,7 @@ window.__ModuleLoader__.load({
               toast.message,
             )
           : null,
+        filePicker ? h(FilePickerModal, { picker: filePicker, onClose: closeFilePicker }) : null,
       )
     }
 

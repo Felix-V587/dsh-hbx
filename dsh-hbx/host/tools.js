@@ -190,7 +190,7 @@ function build(deps) {
   tools.push(
     tool(
       'hbx_run',
-      '运行项目：web 打开浏览器运行，app-android 运行到 Android 设备或模拟器，app-ios 运行到 iOS 设备或模拟器。可通过 options.playground 选择标准基座（standard）或自定义基座（custom）。返回任务 id 和早期日志，长任务用 hbx_stop 停止。',
+      '运行项目：web 打开浏览器运行，app-android 运行到 Android 设备或模拟器，app-ios 运行到 iOS 设备或模拟器（iosTarget 选 device 或 simulator）。可通过 options.playground 选择标准基座（standard）或自定义基座（custom）；标准基座可用 standardBase 指定扫描到的基座 id，自定义基座用 customBasePath 指定 .apk/.ipa/.app 绝对路径（缺省用项目 unpackage 默认基座）。各平台运行任务可共存。返回任务 id 和早期日志，长任务用 hbx_stop 停止。',
       {
         project: PROJECT,
         platform: { type: 'string', enum: ['web', 'app-android', 'app-ios'], description: '运行平台。' },
@@ -199,7 +199,7 @@ function build(deps) {
           type: 'object',
           additionalProperties: true,
           description:
-            '附加参数：browser、compile、pagePath、cleanCache、nativeLog、playground（standard / custom）、customType（local / device）、packageName、localRepoPath、iosTarget（device / simulator）、ipaPath。',
+            '附加参数：browser、compile、pagePath、cleanCache、nativeLog、playground（standard / custom）、standardBase（标准基座 id）、customBasePath（自定义基座绝对路径）、customType（local / device）、packageName、localRepoPath、iosTarget（device / simulator）、ipaPath。',
         },
       },
       ['project', 'platform'],
@@ -214,6 +214,8 @@ function build(deps) {
                 project: args.project,
                 deviceId: args.deviceId,
                 playground: options.playground,
+                standardBase: options.standardBase,
+                customBasePath: options.customBasePath,
                 customType: options.customType,
                 packageName: options.packageName,
                 localRepoPath: options.localRepoPath,

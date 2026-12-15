@@ -31,11 +31,13 @@ import { executeTask } from './host/runner.js'
 import { attachProjectPaths, parseDevices, parseLaunchStatus, parseProjects } from './host/parser.js'
 import { recentWarnings } from './host/serviceLog.js'
 import { readWorkspacePaths } from './host/prefs.js'
-import { parseCertAliases, parseJsonPayload, parsePackArtifact, parsePackStatus } from './host/pack.js'
+import { cancelPlatform, parseCertAliases, parseJsonPayload, parsePackArtifact, parsePackStatus } from './host/pack.js'
 import { fetchPluginMeta, installPluginTask, listInstalled, validPluginId } from './host/market.js'
 import { createHbxTools } from './host/tools.js'
 import { detectUniAppProject } from './host/projects.js'
+import { listPickerDirectory } from './host/files.js'
 import { detectAccount, runAccountAction } from './host/account.js'
+import { basesForProject, prepareRunInput } from './host/bases.js'
 
 export const name = 'dsh-hbx'
 export const inject = ['webServer', 'subprocess', 'tools']
@@ -129,7 +131,8 @@ async function collectState(ctx) {
     lastCheck: lastCheck ? { ...lastCheck } : null,
     backups: active ? listBackups(active.root) : [],
     tasks: tasks.list().slice(0, 12),
-    runTaskId: tasks.runningOf(['run'])?.id ?? null,
+    runTaskId: runningRunTasks()[0]?.id ?? null,
+    runTaskIds: runningRunTasks().map((task) => task.id),
     logTaskId: tasks.runningOf(['logcat'])?.id ?? null,
     packTaskId: tasks.runningOf(['pack'])?.id ?? null,
     publishTaskId: tasks.runningOf(['publish'])?.id ?? null,
@@ -193,9 +196,48 @@ function longRunning() {
   return tasks.runningOf(LONG_KINDS)
 }
 
+function runningRunTasks() {
+  return tasks.tasks.filter((task) => task.kind === 'run' && task.status === 'running')
+}
+
+function runPlatformFromName(name) {
+  if (name === 'launch app-ios') return 'app-ios'
+  if (name === 'launch app-android') return 'app-android'
+  return 'web'
+}
+
+function runPlatformLabel(platform) {
+  return platform === 'app-android' ? 'Android' : platform === 'app-ios' ? 'iOS' : 'Web'
+}
+
 function assertIdle() {
   const running = longRunning()
   if (running) throw new Error(`已有任务在运行（${running.id}），先停止再继续`)
+}
+
+/** Runs may coexist across platforms, but never with the other long tasks. */
+function assertRunStartAllowed(platform) {
+  const other = tasks
+    .list()
+    .find((task) => task.status === 'running' && LONG_KINDS.includes(task.kind) && task.kind !== 'run')
+  if (other) throw new Error(`已有任务在运行（${other.id}），先停止再继续`)
+  const same = runningRunTasks().find((task) => (task.meta?.platform || 'web') === platform)
+  if (same) throw new Error(`已有 ${runPlatformLabel(platform)} 运行任务（${same.id}）在运行，先停止再继续`)
+}
+
+function prepareRunTaskInput(name, input, record) {
+  if (name !== 'launch app-android' && name !== 'launch app-ios') return { input, meta: {} }
+  const platform = name === 'launch app-ios' ? 'app-ios' : 'app-android'
+  return prepareRunInput(input, { platform, installRoot: record.root })
+}
+
+function runTaskMeta(name, input, project, extra = {}) {
+  const platform = runPlatformFromName(name)
+  const meta = { name, project, platform, ...extra }
+  if (platform !== 'web') meta.playground = input.playground === 'custom' ? 'custom' : 'standard'
+  if (input.iosTarget) meta.iosTarget = input.iosTarget
+  if (input.deviceId) meta.deviceId = input.deviceId
+  return meta
 }
 
 async function stateResponse(ctx, extra = {}) {
@@ -468,14 +510,17 @@ export function apply(ctx) {
       return readWorkspacePaths(dataDirFor(record))
     },
     startTask: (kind, name, input, timeoutMs) => {
-      assertIdle()
+      if (kind === 'run') assertRunStartAllowed(runPlatformFromName(name))
+      else assertIdle()
       const record = activeOrThrow(loadRegistry())
-      const task = tasks.create(kind, { name })
+      const prepared = kind === 'run' ? prepareRunTaskInput(name, input, record) : { input, meta: {} }
+      const meta = kind === 'run' ? runTaskMeta(name, prepared.input, input.project, prepared.meta) : { name }
+      const task = tasks.create(kind, meta)
       void executeTask(ctx, {
         task,
         install: record,
         dataDir: dataDirFor(record),
-        argv: buildArgv(name, input),
+        argv: buildArgv(name, prepared.input),
         timeoutMs,
       })
       return task
@@ -667,6 +712,10 @@ export function apply(ctx) {
       ...detectUniAppProject(url.searchParams.get('path') || ''),
     })),
 
+    queryRoute(`${API}/fs/list`, (url) =>
+      listPickerDirectory(url.searchParams.get('path') || ''),
+    ),
+
     jsonRoute('POST', `${API}/projects/open`, async (body) => {
       const record = activeOrThrow(loadRegistry())
       const dataDir = dataDirFor(record)
@@ -675,24 +724,41 @@ export function apply(ctx) {
     }),
 
     jsonRoute('POST', `${API}/run/start`, async (body) => {
-      assertIdle()
+      const platform = ['app-android', 'app-ios', 'web'].includes(body.platform) ? body.platform : 'web'
+      assertRunStartAllowed(platform)
       const record = activeOrThrow(loadRegistry())
       const dataDir = dataDirFor(record)
-      const platform = ['app-android', 'app-ios', 'web'].includes(body.platform) ? body.platform : 'web'
       const name = platform === 'web' ? 'launch web' : platform === 'app-ios' ? 'launch app-ios' : 'launch app-android'
-      const input = { project: body.project, ...(body.options || {}) }
-      if (platform !== 'web' && body.deviceId) input.deviceId = body.deviceId
-      const argv = buildArgv(name, input)
-      const task = tasks.create('run', { name, project: body.project, platform, playground: input.playground })
+      const requested = { project: body.project, ...(body.options || {}) }
+      if (platform !== 'web' && body.deviceId) requested.deviceId = body.deviceId
+      const prepared = prepareRunTaskInput(name, requested, record)
+      const argv = buildArgv(name, prepared.input)
+      const task = tasks.create('run', runTaskMeta(name, prepared.input, body.project, prepared.meta))
       void executeTask(ctx, { task, install: record, dataDir, argv, timeoutMs: 30 * 60_000 })
       return stateResponse(ctx, { result: { task: task.snapshot() } })
     }),
 
-    jsonRoute('POST', `${API}/run/stop`, async () => {
-      const running = tasks.runningOf(['run'])
-      if (!running) throw new Error('当前没有运行任务')
-      running.cancel()
-      return stateResponse(ctx, { result: { cancelled: running.id } })
+    jsonRoute('POST', `${API}/run/stop`, async (body) => {
+      if (body.taskId) {
+        const task = tasks.get(String(body.taskId))
+        if (!task || task.kind !== 'run') throw new Error('运行任务不存在')
+        if (task.status !== 'running') throw new Error('运行任务已结束')
+        task.cancel()
+        return stateResponse(ctx, { result: { cancelled: task.id, cancelledIds: [task.id] } })
+      }
+      const running = runningRunTasks()
+      if (running.length === 0) throw new Error('当前没有运行任务')
+      for (const task of running) task.cancel()
+      return stateResponse(ctx, {
+        result: { cancelled: running[0].id, cancelledIds: running.map((task) => task.id) },
+      })
+    }),
+
+    queryRoute(`${API}/bases`, async (url) => {
+      const record = activeOrThrow(loadRegistry())
+      const project = url.searchParams.get('project') || ''
+      if (!project) throw new Error('缺少 project')
+      return { ok: true, ...basesForProject(project, record.root) }
     }),
 
     queryRoute(`${API}/run/status`, async (url) => {
@@ -823,24 +889,55 @@ export function apply(ctx) {
       assertIdle()
       const record = activeOrThrow(loadRegistry())
       const dataDir = dataDirFor(record)
+      const platforms = String(body.platform || 'android')
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean)
+      if (platforms.length === 0) throw new Error('请至少选择一个打包平台')
+      if (platforms.some((item) => item !== 'android' && item !== 'ios')) {
+        throw new Error('打包平台仅支持 android、ios')
+      }
+      const platform = platforms.join(',')
       let config = typeof body.config === 'string' ? body.config : ''
       let cleanup = null
       if (body.config && typeof body.config === 'object') {
         const tmp = join(dataRoot(), 'tmp')
         mkdirSync(tmp, { recursive: true })
         config = join(tmp, `pack-${Date.now()}.json`)
-        writeFileSync(config, JSON.stringify(body.config, null, 2), { mode: 0o600 })
+        writeFileSync(
+          config,
+          JSON.stringify(
+            {
+              ...body.config,
+              project: body.project,
+              platform,
+              iscustom: body.iscustom === true,
+              safemode: body.safemode === true,
+              sourceMap: body.sourceMap === true,
+              dsyms: body.dsyms === true,
+            },
+            null,
+            2,
+          ),
+          { mode: 0o600 },
+        )
         cleanup = () => rmSync(config, { force: true })
       }
-      const argv = buildArgv('pack', {
-        project: body.project,
-        platform: body.platform,
-        config,
-        safemode: body.safemode,
-        iscustom: body.iscustom,
-        async: body.async === true,
-      })
-      const task = tasks.create('pack', { name: 'pack', project: body.project, platform: body.platform || '' })
+      const argv = buildArgv(
+        'pack',
+        config
+          ? { config }
+          : {
+              project: body.project,
+              platform,
+              safemode: body.safemode,
+              iscustom: body.iscustom,
+              sourceMap: body.sourceMap,
+              dsyms: body.dsyms,
+              async: body.async === true,
+            },
+      )
+      const task = tasks.create('pack', { name: 'pack', project: body.project, platform })
       void (async () => {
         try {
           await executeTask(ctx, { task, install: record, dataDir, argv, timeoutMs: 60 * 60_000 })
@@ -856,7 +953,13 @@ export function apply(ctx) {
       const task = await runShort(ctx, record, dataDirFor(record), 'pack status', {
         project: url.searchParams.get('project') || '',
       })
-      return { ok: true, status: parsePackStatus(linesOf(task)), receipt: task.receipt }
+      return {
+        ok: true,
+        status: parsePackStatus(linesOf(task)),
+        lines: linesOf(task),
+        at: Date.now(),
+        receipt: task.receipt,
+      }
     }),
 
     jsonRoute('POST', `${API}/pack/artifact`, async (body) => {
@@ -876,7 +979,7 @@ export function apply(ctx) {
       const record = activeOrThrow(loadRegistry())
       const task = await runShort(ctx, record, dataDirFor(record), 'pack cancel', {
         project: body.project,
-        platform: body.platform,
+        platform: cancelPlatform(body.platform) || body.platform,
       })
       return stateResponse(ctx, { result: { receipt: task.receipt, lines: linesOf(task) } })
     }),
