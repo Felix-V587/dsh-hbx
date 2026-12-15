@@ -17,6 +17,25 @@ function text(argv, name, value) {
   return argv
 }
 
+function oneOf(value, allowed, field) {
+  if (value === undefined || value === null || value === '') return undefined
+  if (!allowed.includes(value)) throw new Error(`${field} 只支持 ${allowed.join(' / ')}`)
+  return value
+}
+
+function nativeBaseOptions(argv, input, platform) {
+  const playground = oneOf(input.playground, ['standard', 'custom'], 'playground')
+  const customType = oneOf(input.customType, ['local', 'device'], 'customType')
+  if (customType && playground !== 'custom') throw new Error('customType 仅在 playground=custom 时有效')
+  if (playground === 'custom' && customType === 'device') {
+    const required = platform === 'android' ? 'packageName' : 'ipaPath'
+    if (typeof input[required] !== 'string' || input[required].trim() === '') throw new Error(`缺少 ${required}`)
+  }
+  text(argv, 'playground', playground)
+  text(argv, 'customType', customType)
+  return argv
+}
+
 export const DEVICE_PLATFORMS = ['android', 'ios-iPhone', 'ios-simulator', 'mp-harmony', 'app-harmony']
 const PLATFORMS = new Set(DEVICE_PLATFORMS)
 
@@ -55,9 +74,24 @@ export const COMMANDS = {
     argv: (input) => {
       const argv = ['launch', 'app-android', '--project', absolute(input.project, 'project')]
       text(argv, 'deviceId', input.deviceId)
-      text(argv, 'playground', input.playground)
-      text(argv, 'customType', input.customType)
+      nativeBaseOptions(argv, input, 'android')
       text(argv, 'packageName', input.packageName)
+      text(argv, 'localRepoPath', input.localRepoPath)
+      bool(argv, 'native-log', input.nativeLog)
+      bool(argv, 'cleanCache', input.cleanCache)
+      bool(argv, 'compile', input.compile)
+      text(argv, 'pagePath', input.pagePath)
+      return argv
+    },
+  },
+  'launch app-ios': {
+    long: true,
+    argv: (input) => {
+      const argv = ['launch', 'app-ios', '--project', absolute(input.project, 'project')]
+      text(argv, 'deviceId', input.deviceId)
+      text(argv, 'iosTarget', oneOf(input.iosTarget, ['device', 'simulator'], 'iosTarget'))
+      nativeBaseOptions(argv, input, 'ios')
+      text(argv, 'ipaPath', input.ipaPath)
       bool(argv, 'native-log', input.nativeLog)
       bool(argv, 'cleanCache', input.cleanCache)
       bool(argv, 'compile', input.compile)

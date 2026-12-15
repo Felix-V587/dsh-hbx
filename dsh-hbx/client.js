@@ -1,7 +1,7 @@
 /**
  * Client half of the dsh-hbx bundle.
  *
- * Registers a sidebar entry and a main panel. All data comes from the host's
+ * Registers a sidebar entry, a main panel, and a conversation view tab. All data comes from the host's
  * `api/hbx-desktop/*` routes; the paths stay document-relative so the panel
  * also works when the harness is served from a sub-path.
  */
@@ -13,8 +13,7 @@ window.__ModuleLoader__.load({
     const { useCallback, useEffect, useRef, useState } = React
 
     const API = 'api/hbx-desktop'
-    const HEADER_CSS = ".hbx-session-entry { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; color: var(--dsw-alias-label-secondary, #61666b); background: transparent; border: 1px solid transparent; border-radius: 7px; font-family: var(--dsh-font-family-text, inherit); font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease, color 120ms ease; }\n.hbx-session-entry:hover { color: var(--dsw-alias-label-primary, #0f1115); background: var(--dsw-alias-bg-layer-2, #f5f6f7); }\n.hbx-session-entry:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #4176e6); outline-offset: 2px; }\n.hbx-session-entry-label { display: inline; }\n@media (max-width: 720px) { .hbx-session-entry-label { display: none; } .hbx-session-entry { width: 28px; padding: 0; justify-content: center; } }"
-    const CSS = ".hbx {\n  --hbx-sans: var(--dsh-font-family-text, \"IBM Plex Sans\", \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif);\n  --hbx-mono: var(--dsh-font-family-code, \"JetBrains Mono\", \"SFMono-Regular\", ui-monospace, Menlo, Consolas, \"Liberation Mono\", monospace);\n  --hbx-bg-base: var(--dsw-alias-bg-base, #ffffff);\n  --hbx-bg-raise: var(--dsw-alias-bg-layer-1, #ffffff);\n  --hbx-bg-inset: var(--dsw-alias-bg-layer-2, #f5f6f7);\n  --hbx-line: var(--dsw-alias-border-l1, rgba(0, 0, 0, 0.045));\n  --hbx-line-strong: var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.10));\n  --hbx-text: var(--dsw-alias-label-primary, #0f1115);\n  --hbx-text-2: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  --hbx-text-3: var(--dsw-alias-label-tertiary, rgb(129, 133, 140));\n  --hbx-brand: var(--dsw-alias-brand-primary, #0f1115);\n  --hbx-primary-ink: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-base, #ffffff));\n  --hbx-accent: var(--dsw-alias-state-business-primary, #4176e6);\n  --hbx-ok: var(--dsw-alias-state-success-primary, #22c55e);\n  --hbx-warning: var(--dsw-alias-state-warn-primary, #f59e0b);\n  --hbx-danger: var(--dsw-alias-state-error-primary, #ec1313);\n  --hbx-idle: var(--dsw-alias-state-idle-primary, rgb(162, 164, 166));\n  --hbx-danger-soft: color-mix(in srgb, var(--hbx-danger) 8%, transparent);\n  --hbx-warning-soft: color-mix(in srgb, var(--hbx-warning) 9%, transparent);\n  max-width: 960px;\n  margin: 0 auto;\n  color: var(--hbx-text);\n  font-family: var(--hbx-sans);\n  font-size: 13px;\n  line-height: 1.6;\n  -webkit-font-smoothing: antialiased;\n  text-rendering: optimizeLegibility;\n}\n.hbx, .hbx * { box-sizing: border-box; }\n.hbx [hidden] { display: none !important; }\n.hbx button, .hbx input, .hbx select { font: inherit; color: inherit; }\n.hbx button { cursor: pointer; }\n.hbx svg { display: block; }\n.hbx .mono { font-family: var(--hbx-mono); font-variant-numeric: tabular-nums; }\n\n.hbx.loading-page { padding: 28px 0 48px; }\n.hbx .loading-title { color: var(--hbx-text-2); font-size: 13px; }\n\n.hbx .topbar {\n  display: grid;\n  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) auto;\n  align-items: center;\n  gap: 20px;\n  padding: 26px 0 18px;\n}\n.hbx .topbar h1 { margin: 0; font-size: 21px; line-height: 1.3; font-weight: 650; letter-spacing: -0.015em; }\n.hbx .topbar-main { min-width: 0; }\n.hbx .topbar-sub { margin: 3px 0 0; color: var(--hbx-text-3); font-size: 12px; overflow-wrap: anywhere; }\n.hbx .status-rail {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  min-width: 0;\n  border: 1px solid var(--hbx-line);\n  border-radius: 10px;\n  overflow: hidden;\n}\n.hbx .rail-seg {\n  display: block;\n  min-width: 0;\n  padding: 9px 12px 10px;\n  text-align: left;\n  background: transparent;\n  border: 0;\n  border-left: 1px solid var(--hbx-line);\n  transition: background-color 140ms ease;\n}\n.hbx .rail-seg:first-child { border-left: 0; }\n.hbx .rail-seg:hover { background: var(--hbx-bg-inset); }\n.hbx .rail-seg:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -2px; }\n.hbx .rail-label { display: block; color: var(--hbx-text-3); font-size: 11px; line-height: 1.4; }\n.hbx .rail-value {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-top: 2px;\n  color: var(--hbx-text);\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.5;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.hbx .rail-meta {\n  display: block;\n  margin-top: 1px;\n  color: var(--hbx-text-3);\n  font-size: 11px;\n  line-height: 1.45;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.hbx .type-pill {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  padding: 0 6px;\n  color: var(--hbx-text-2);\n  background: var(--hbx-bg-inset);\n  border-radius: 5px;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  flex: 0 0 auto;\n}\n\n.hbx .tabs {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  display: flex;\n  align-items: flex-end;\n  gap: 28px;\n  padding-top: 6px;\n  background: var(--hbx-bg-base);\n  border-bottom: 1px solid var(--hbx-line);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.hbx .tabs::-webkit-scrollbar { display: none; }\n.hbx .tab {\n  position: relative;\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  height: 38px;\n  padding: 0 2px;\n  color: var(--hbx-text-3);\n  background: transparent;\n  border: 0;\n  font-size: 13px;\n  font-weight: 500;\n}\n.hbx .tab:hover { color: var(--hbx-text); }\n.hbx .tab[aria-selected=\"true\"] { color: var(--hbx-text); font-weight: 600; }\n.hbx .tab[aria-selected=\"true\"]::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: -1px;\n  height: 2px;\n  background: var(--hbx-accent);\n  border-radius: 2px 2px 0 0;\n}\n.hbx .tab:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -4px; border-radius: 4px; }\n.hbx .tab-count {\n  display: inline-grid;\n  place-items: center;\n  min-width: 17px;\n  height: 17px;\n  padding: 0 5px;\n  color: var(--hbx-text-3);\n  background: var(--hbx-bg-inset);\n  border-radius: 9px;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n}\n\n.hbx .content { padding-top: 24px; }\n.hbx .section { scroll-margin-top: 56px; }\n.hbx .section + .section { margin-top: 32px; }\n.hbx .section-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  margin-bottom: 12px;\n}\n.hbx .section-head-actions { display: flex; align-items: center; gap: 10px; }\n.hbx .section-head h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; letter-spacing: -0.005em; }\n.hbx .section-note { color: var(--hbx-text-3); font-size: 12px; line-height: 1.5; }\n.hbx .subhead { margin: 20px 0 8px; color: var(--hbx-text-3); font-size: 12px; line-height: 1.5; }\n.hbx .hint { margin: 6px 0 0; color: var(--hbx-text-3); font-size: 12px; line-height: 1.6; }\n.hbx .field-label { display: block; margin-bottom: 5px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.45; }\n.hbx .inline-warning { margin: 6px 0 0; color: var(--hbx-warning); font-size: 12px; line-height: 1.55; }\n.hbx .mono { font-family: var(--hbx-mono); font-variant-numeric: tabular-nums; }\n\n.hbx .btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 12px;\n  color: var(--hbx-text);\n  background: transparent;\n  border: 1px solid var(--hbx-line-strong);\n  border-radius: 8px;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;\n}\n.hbx .btn:hover:not(:disabled) { background: var(--hbx-bg-inset); }\n.hbx .btn:disabled { cursor: not-allowed; opacity: 0.42; }\n.hbx .btn:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: 2px; }\n.hbx .btn.primary { color: var(--hbx-primary-ink); background: var(--hbx-brand); border-color: var(--hbx-brand); }\n.hbx .btn.primary:hover:not(:disabled) { opacity: 0.86; background: var(--hbx-brand); }\n.hbx .btn.ghost { border-color: transparent; color: var(--hbx-text-2); }\n.hbx .btn.ghost:hover:not(:disabled) { color: var(--hbx-text); background: var(--hbx-bg-inset); }\n.hbx .btn.danger { color: var(--hbx-danger); border-color: color-mix(in srgb, var(--hbx-danger) 32%, transparent); }\n.hbx .btn.danger:hover:not(:disabled) { background: var(--hbx-danger-soft); }\n.hbx .btn.small { height: 28px; padding: 0 9px; border-radius: 7px; font-size: 11.5px; }\n.hbx .btn.block { width: 100%; }\n\n.hbx input[type=\"text\"], .hbx select {\n  width: 100%;\n  height: 34px;\n  padding: 0 10px;\n  color: var(--hbx-text);\n  background: var(--hbx-bg-base);\n  border: 1px solid var(--hbx-line-strong);\n  border-radius: 8px;\n  font-size: 12.5px;\n  line-height: normal;\n}\n.hbx input::placeholder { color: var(--hbx-text-3); opacity: 0.85; }\n.hbx input[type=\"text\"]:focus, .hbx select:focus { outline: 2px solid var(--hbx-accent); outline-offset: 1px; border-color: transparent; }\n.hbx select {\n  appearance: none;\n  padding-right: 28px;\n  background-image: linear-gradient(45deg, transparent 50%, var(--hbx-text-3) 50%), linear-gradient(135deg, var(--hbx-text-3) 50%, transparent 50%);\n  background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50%;\n  background-size: 4px 4px, 4px 4px;\n  background-repeat: no-repeat;\n}\n.hbx input[type=\"checkbox\"] { accent-color: var(--hbx-accent); }\n\n.hbx .dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--hbx-idle); }\n.hbx .dot.ok { background: var(--hbx-ok); }\n.hbx .dot.warn { background: var(--hbx-warning); }\n.hbx .dot.error { background: var(--hbx-danger); }\n.hbx .dot.idle { background: var(--hbx-idle); }\n.hbx .status-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 22px;\n  padding: 0 8px;\n  background: var(--hbx-bg-inset);\n  border-radius: 6px;\n  color: var(--hbx-text-2);\n  font-size: 11.5px;\n  font-weight: 500;\n  white-space: nowrap;\n}\n.hbx .status-pill.success { color: var(--hbx-ok); background: color-mix(in srgb, var(--hbx-ok) 9%, transparent); }\n.hbx .status-pill.warn { color: var(--hbx-warning); background: var(--hbx-warning-soft); }\n.hbx .status-pill.error { color: var(--hbx-danger); background: var(--hbx-danger-soft); }\n.hbx .status-pill.idle { color: var(--hbx-text-3); }\n\n.hbx .progress { height: 4px; margin-top: 8px; overflow: hidden; background: var(--hbx-line); border-radius: 99px; }\n.hbx .progress > span { display: block; height: 100%; width: 0; background: var(--hbx-accent); border-radius: 99px; }\n.hbx .progress > span.indeterminate { width: 35%; animation: hbx-progress 1.1s ease-in-out infinite; }\n@keyframes hbx-progress { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }\n\n.hbx .log {\n  margin: 0;\n  padding: 12px 16px 14px;\n  max-height: 220px;\n  overflow: auto;\n  color: var(--hbx-text);\n  background: var(--hbx-bg-inset);\n  border-top: 1px solid var(--hbx-line);\n  font-family: var(--hbx-mono);\n  font-size: 11.5px;\n  line-height: 1.65;\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n.hbx .log:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -2px; }\n.hbx .task-panel, .hbx .log-panel { background: var(--hbx-bg-raise); border: 1px solid var(--hbx-line); border-radius: 12px; overflow: hidden; }\n.hbx .task-panel .log { max-height: 290px; }\n.hbx .task-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }\n.hbx .task-title { display: flex; align-items: center; gap: 9px; min-width: 0; }\n.hbx .task-kind { color: var(--hbx-text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.hbx .task-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }\n.hbx .task-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px 12px; }\n.hbx .task-panel-head h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; }\n.hbx .task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; color: var(--hbx-text-3); font-size: 11.5px; }\n.hbx .task-empty { padding: 0 16px 16px; color: var(--hbx-text-3); font-size: 12px; line-height: 1.55; }\n.hbx .task-note { margin-top: 16px; padding: 10px 12px; background: var(--hbx-bg-inset); border-radius: 8px; }\n.hbx .task-note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }\n.hbx .task-note-text { margin-top: 4px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .task-note-text.error { color: var(--hbx-danger); }\n\n.hbx .empty-state { padding: 22px 0 24px; }\n.hbx .empty-title { margin: 0; font-size: 13px; font-weight: 600; }\n.hbx .empty-state .hint { margin-top: 4px; }\n\n.hbx .workbench { background: var(--hbx-bg-raise); border: 1px solid var(--hbx-line); border-radius: 12px; overflow: hidden; }\n.hbx .project-bar {\n  display: grid;\n  grid-template-columns: 40px minmax(0, 1fr) auto;\n  gap: 10px;\n  align-items: start;\n  padding: 14px 16px 12px;\n  border-bottom: 1px solid var(--hbx-line);\n  scroll-margin-top: 56px;\n}\n.hbx .project-bar .field-label { padding-top: 6px; margin: 0; }\n.hbx .project-picker { min-width: 0; }\n.hbx .project-path { margin-top: 4px; color: var(--hbx-text-3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.hbx .run-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--hbx-line); }\n.hbx .run-actions { display: flex; align-items: center; gap: 8px; }\n.hbx .run-actions .btn.primary { min-width: 104px; }\n.hbx .run-note { max-width: 238px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; text-align: right; }\n.hbx .import-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--hbx-line); }\n.hbx .import-bar input { min-width: 0; flex: 1; }\n.hbx .task-panel + .task-panel { margin-top: 0; }\n.hbx .workbench .task-panel { border: 0; border-radius: 0; }\n.hbx .workbench .task-panel .log { border-radius: 0; }\n.hbx .workbench .task-empty { padding-bottom: 16px; }\n\n.hbx .devices-section { margin-top: 30px; }\n.hbx .device-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hbx-line); border-bottom: 1px solid var(--hbx-line); }\n.hbx .device-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hbx-line); }\n.hbx .device-row:last-child { border-bottom: 0; }\n.hbx .device-main { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }\n.hbx .device-main .dot { margin-top: 7px; }\n.hbx .device-name { font-size: 13px; font-weight: 600; line-height: 1.45; }\n.hbx .device-meta { margin-top: 1px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }\n.hbx .device-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }\n.hbx .devlog { margin-top: 14px; }\n.hbx .shot { margin-top: 14px; }\n.hbx .shot-title { margin-bottom: 6px; color: var(--hbx-text-3); font-size: 12px; }\n.hbx .shot img { display: block; max-width: 100%; border: 1px solid var(--hbx-line); border-radius: 8px; }\n\n.hbx .delivery-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }\n.hbx .delivery-form { padding-right: 24px; min-width: 0; }\n.hbx .delivery-task { border-left: 1px solid var(--hbx-line); padding-left: 24px; min-width: 0; }\n.hbx .mode-switch { display: inline-flex; gap: 2px; padding: 2px; background: var(--hbx-bg-inset); border-radius: 9px; }\n.hbx .mode-btn { height: 30px; padding: 0 14px; color: var(--hbx-text-3); background: transparent; border: 0; border-radius: 7px; font-size: 12px; font-weight: 500; }\n.hbx .mode-btn[aria-pressed=\"true\"] { color: var(--hbx-text); background: var(--hbx-bg-raise); box-shadow: 0 0 0 1px var(--hbx-line); font-weight: 600; }\n.hbx .mode-btn:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: 1px; }\n.hbx .mode-desc { margin: 16px 0 14px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.65; max-width: 36ch; }\n.hbx .context-line { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-size: 12px; }\n.hbx .context-line .field-label { margin: 0; }\n.hbx .context-line strong { font-weight: 600; }\n.hbx .delivery-note { margin: 14px 0 0; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; }\n.hbx .submit-row { margin-top: 16px; }\n\n.hbx .market-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }\n.hbx .installed { padding-right: 24px; min-width: 0; }\n.hbx .install-side { padding-left: 24px; min-width: 0; border-left: 1px solid var(--hbx-line); }\n.hbx .plugin-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hbx-line); }\n.hbx .plugin-row { border-bottom: 1px solid var(--hbx-line); padding: 11px 0 12px; }\n.hbx .plugin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }\n.hbx .plugin-main { min-width: 0; }\n.hbx .plugin-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; font-size: 13px; font-weight: 600; line-height: 1.5; }\n.hbx .plugin-version { color: var(--hbx-text-3); font-size: 11.5px; font-weight: 400; }\n.hbx .plugin-id { margin-top: 2px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .plugin-confirm { margin-top: 10px; padding: 10px 12px; background: var(--hbx-danger-soft); border-left: 2px solid var(--hbx-danger); border-radius: 0 8px 8px 0; }\n.hbx .plugin-confirm p { margin: 0 0 9px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.55; }\n.hbx .confirm-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }\n.hbx .form-stack { display: flex; flex-direction: column; gap: 14px; }\n.hbx .input-row { display: flex; gap: 6px; }\n.hbx .input-row input { min-width: 0; }\n.hbx .plugin-info { padding: 9px 10px; background: var(--hbx-bg-inset); border-radius: 8px; }\n.hbx .plugin-info-name { font-size: 12.5px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .plugin-info-meta { margin-top: 1px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .market-task { margin-top: 28px; }\n\n.hbx .install-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }\n.hbx .install-main { padding-right: 24px; min-width: 0; }\n.hbx .install-current { padding-top: 2px; }\n.hbx .install-version { font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; }\n.hbx .install-facts { margin: 4px 0 0; }\n.hbx .install-facts div { display: flex; gap: 10px; margin-top: 2px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; }\n.hbx .install-facts dt { flex: 0 0 42px; }\n.hbx .install-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }\n.hbx .install-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }\n.hbx .update-row { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hbx-line); }\n.hbx .update-copy { min-width: 0; color: var(--hbx-text-2); font-size: 12px; line-height: 1.5; }\n.hbx .update-row .install-actions { margin-top: 10px; }\n.hbx .install-row { padding: 10px 0; border-top: 1px solid var(--hbx-line); }\n.hbx .install-row:last-child { border-bottom: 1px solid var(--hbx-line); }\n.hbx .install-row-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n.hbx .install-row-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; font-size: 12.5px; font-weight: 600; line-height: 1.5; min-width: 0; }\n.hbx .install-row-name > span { color: var(--hbx-text-3); font-size: 11.5px; font-weight: 400; overflow-wrap: anywhere; }\n.hbx .install-row-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }\n.hbx .detected-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; background: var(--hbx-warning-soft); border-radius: 8px; margin-bottom: 14px; }\n.hbx .detected-copy { min-width: 0; font-size: 12px; line-height: 1.5; }\n.hbx .detected-copy span { display: block; color: var(--hbx-text-3); font-size: 11.5px; overflow-wrap: anywhere; }\n.hbx .side-form { display: flex; flex-direction: column; gap: 12px; }\n.hbx .side-field .field-label { margin-bottom: 5px; }\n.hbx .check-line { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 9px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .check-line input { margin-top: 3px; flex: 0 0 auto; }\n.hbx .env-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }\n.hbx .env-two > section { min-width: 0; padding-right: 24px; scroll-margin-top: 56px; }\n.hbx .env-two > section + section { border-left: 1px solid var(--hbx-line); padding-left: 24px; padding-right: 0; }\n.hbx .env-two .section-head { margin-bottom: 8px; }\n.hbx .facts { margin: 0 0 10px; }\n.hbx .facts div { display: flex; gap: 10px; padding: 4px 0; font-size: 12px; line-height: 1.5; }\n.hbx .facts dt { flex: 0 0 82px; color: var(--hbx-text-3); }\n.hbx .facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }\n.hbx .checks-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 32px; }\n.hbx .check { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }\n.hbx .check .dot { margin-top: 7px; }\n.hbx .check-label { font-size: 12px; line-height: 1.55; }\n.hbx .check-detail { color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .about-note { margin: 14px 0 0; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; }\n\n.hbx .toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 100;\n  max-width: min(90vw, 420px);\n  padding: 9px 14px;\n  color: var(--hbx-primary-ink);\n  background: var(--hbx-brand);\n  border-radius: 8px;\n  font-size: 12px;\n  line-height: 1.5;\n  opacity: 0;\n  transform: translate(-50%, 8px);\n  pointer-events: none;\n  transition: opacity 160ms ease, transform 160ms ease;\n}\n.hbx .toast.show { opacity: 1; transform: translate(-50%, 0); }\n.hbx .toast.error { color: #fff; background: var(--hbx-danger); }\n.hbx .global-error {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 10px;\n  margin-top: 12px;\n  padding: 10px 12px;\n  color: var(--hbx-danger);\n  background: var(--hbx-danger-soft);\n  border-left: 2px solid var(--hbx-danger);\n  border-radius: 0 8px 8px 0;\n  font-size: 12px;\n  line-height: 1.55;\n}\n.hbx .global-error > span { min-width: 0; overflow-wrap: anywhere; }\n.hbx .error-dismiss { flex: 0 0 auto; padding: 0 2px; color: inherit; background: transparent; border: 0; font-size: 18px; line-height: 1; opacity: 0.7; }\n.hbx .error-dismiss:hover { opacity: 1; }\n.hbx .spin { animation: hbx-spin 700ms linear 1; }\n@keyframes hbx-spin { to { transform: rotate(360deg); } }\n\n@media (hover: hover) {\n  .hbx .rail-seg:hover { background: var(--hbx-bg-inset); }\n}\n@media (max-width: 900px) {\n  .hbx .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 16px; }\n  .hbx .status-rail { grid-column: 1 / -1; min-width: 0; }\n  .hbx .topbar > .btn { grid-column: 2; grid-row: 1; }\n  .hbx .delivery-grid, .hbx .market-grid { grid-template-columns: 1fr; }\n  .hbx .delivery-form, .hbx .installed { padding-right: 0; }\n  .hbx .delivery-task, .hbx .market-grid .install-side { border-left: 0; border-top: 1px solid var(--hbx-line); padding-left: 0; padding-top: 20px; margin-top: 20px; }\n  .hbx .task-panel .log { max-height: 240px; }\n}\n@media (max-width: 680px) {\n  .hbx .topbar { padding-top: 20px; gap: 12px; }\n  .hbx .topbar h1 { font-size: 20px; }\n  .hbx .status-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  .hbx .rail-seg:nth-child(3) { border-left: 0; border-top: 1px solid var(--hbx-line); }\n  .hbx .rail-seg:nth-child(4) { border-top: 1px solid var(--hbx-line); }\n  .hbx .rail-seg:nth-child(5) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hbx-line); }\n  .hbx .tabs { gap: 22px; }\n  .hbx .content { padding-top: 20px; }\n  .hbx .section + .section { margin-top: 28px; }\n  .hbx .project-bar { grid-template-columns: minmax(0, 1fr) auto; }\n  .hbx .project-bar .field-label { grid-column: 1 / -1; padding-top: 0; }\n  .hbx .project-picker { grid-column: 1; }\n  .hbx .project-bar > .btn { grid-column: 2; align-self: start; }\n  .hbx .run-bar { align-items: flex-start; flex-direction: column; gap: 9px; }\n  .hbx .run-actions { width: 100%; }\n  .hbx .run-actions .btn { flex: 1; }\n  .hbx .run-note { max-width: none; text-align: left; }\n  .hbx .device-row { align-items: flex-start; flex-direction: column; gap: 8px; }\n  .hbx .device-actions { width: 100%; justify-content: flex-start; }\n  .hbx .delivery-form, .hbx .install-main, .hbx .env-two > section { padding-right: 0; }\n  .hbx .mode-switch { width: 100%; }\n  .hbx .mode-btn { flex: 1; }\n  .hbx .install-grid, .hbx .env-two { grid-template-columns: 1fr; }\n  .hbx .install-grid > .install-side, .hbx .env-two > section + section {\n    border-left: 0;\n    border-top: 1px solid var(--hbx-line);\n    padding-left: 0;\n    padding-top: 20px;\n    margin-top: 20px;\n  }\n  .hbx .checks-grid { grid-template-columns: 1fr; }\n  .hbx .task-head { align-items: flex-start; flex-direction: column; gap: 6px; }\n  .hbx .task-title { flex-wrap: wrap; }\n  .hbx .task-panel-head { flex-direction: column; gap: 10px; }\n  .hbx input[type=\"text\"], .hbx select { font-size: 16px; }\n  .hbx .import-bar { flex-wrap: wrap; }\n  .hbx .import-bar input { flex-basis: 100%; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .hbx *, .hbx *::before, .hbx *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }\n}\n.hbx .task-panel > .task-empty:first-child { padding-top: 14px; }\n.hbx .update-copy.error { color: var(--hbx-danger); }\n\n.hbx .workspace-import {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 11px 16px;\n  background: color-mix(in srgb, var(--hbx-accent) 4%, transparent);\n  border-bottom: 1px solid var(--hbx-line);\n}\n.hbx .workspace-import-main {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 8px;\n  min-width: 0;\n}\n.hbx .workspace-import-label { color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; }\n.hbx .workspace-import-path { min-width: 0; color: var(--hbx-text-2); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .workspace-import .btn { flex: 0 0 auto; }\n@media (max-width: 680px) {\n  .hbx .workspace-import { align-items: stretch; flex-direction: column; gap: 8px; }\n  .hbx .workspace-import .btn { width: 100%; }\n}\n"
+    const CSS = ".hbx {\n  --hbx-sans: var(--dsh-font-family-text, \"IBM Plex Sans\", \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif);\n  --hbx-mono: var(--dsh-font-family-code, \"JetBrains Mono\", \"SFMono-Regular\", ui-monospace, Menlo, Consolas, \"Liberation Mono\", monospace);\n  --hbx-bg-base: var(--dsw-alias-bg-base, #ffffff);\n  --hbx-bg-raise: var(--dsw-alias-bg-layer-1, #ffffff);\n  --hbx-bg-inset: var(--dsw-alias-bg-layer-2, #f5f6f7);\n  --hbx-line: var(--dsw-alias-border-l1, rgba(0, 0, 0, 0.045));\n  --hbx-line-strong: var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.10));\n  --hbx-text: var(--dsw-alias-label-primary, #0f1115);\n  --hbx-text-2: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  --hbx-text-3: var(--dsw-alias-label-tertiary, rgb(129, 133, 140));\n  --hbx-brand: var(--dsw-alias-brand-primary, #0f1115);\n  --hbx-primary-ink: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-base, #ffffff));\n  --hbx-accent: var(--dsw-alias-state-business-primary, #4176e6);\n  --hbx-ok: var(--dsw-alias-state-success-primary, #22c55e);\n  --hbx-warning: var(--dsw-alias-state-warn-primary, #f59e0b);\n  --hbx-danger: var(--dsw-alias-state-error-primary, #ec1313);\n  --hbx-idle: var(--dsw-alias-state-idle-primary, rgb(162, 164, 166));\n  --hbx-danger-soft: color-mix(in srgb, var(--hbx-danger) 8%, transparent);\n  --hbx-warning-soft: color-mix(in srgb, var(--hbx-warning) 9%, transparent);\n  max-width: 960px;\n  margin: 0 auto;\n  color: var(--hbx-text);\n  font-family: var(--hbx-sans);\n  font-size: 13px;\n  line-height: 1.6;\n  -webkit-font-smoothing: antialiased;\n  text-rendering: optimizeLegibility;\n}\n.hbx, .hbx * { box-sizing: border-box; }\n.hbx [hidden] { display: none !important; }\n.hbx button, .hbx input, .hbx select { font: inherit; color: inherit; }\n.hbx button { cursor: pointer; }\n.hbx svg { display: block; }\n.hbx .mono { font-family: var(--hbx-mono); font-variant-numeric: tabular-nums; }\n\n.hbx.loading-page { padding: 28px 0 48px; }\n.hbx .loading-title { color: var(--hbx-text-2); font-size: 13px; }\n\n.hbx .topbar {\n  display: grid;\n  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) auto;\n  align-items: center;\n  gap: 20px;\n  padding: 26px 0 18px;\n}\n.hbx .topbar h1 { margin: 0; font-size: 21px; line-height: 1.3; font-weight: 650; letter-spacing: -0.015em; }\n.hbx .topbar-main { min-width: 0; }\n.hbx .topbar-sub { margin: 3px 0 0; color: var(--hbx-text-3); font-size: 12px; overflow-wrap: anywhere; }\n.hbx .status-rail {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  min-width: 0;\n  border: 1px solid var(--hbx-line);\n  border-radius: 10px;\n  overflow: hidden;\n}\n.hbx .rail-seg {\n  display: block;\n  min-width: 0;\n  padding: 9px 12px 10px;\n  text-align: left;\n  background: transparent;\n  border: 0;\n  border-left: 1px solid var(--hbx-line);\n  transition: background-color 140ms ease;\n}\n.hbx .rail-seg:first-child { border-left: 0; }\n.hbx .rail-seg:hover { background: var(--hbx-bg-inset); }\n.hbx .rail-seg:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -2px; }\n.hbx .rail-label { display: block; color: var(--hbx-text-3); font-size: 11px; line-height: 1.4; }\n.hbx .rail-value {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-top: 2px;\n  color: var(--hbx-text);\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.5;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.hbx .rail-meta {\n  display: block;\n  margin-top: 1px;\n  color: var(--hbx-text-3);\n  font-size: 11px;\n  line-height: 1.45;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.hbx .type-pill {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  padding: 0 6px;\n  color: var(--hbx-text-2);\n  background: var(--hbx-bg-inset);\n  border-radius: 5px;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  flex: 0 0 auto;\n}\n\n.hbx .tabs {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  display: flex;\n  align-items: flex-end;\n  gap: 28px;\n  padding-top: 6px;\n  background: var(--hbx-bg-base);\n  border-bottom: 1px solid var(--hbx-line);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.hbx .tabs::-webkit-scrollbar { display: none; }\n.hbx .tab {\n  position: relative;\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  height: 38px;\n  padding: 0 2px;\n  color: var(--hbx-text-3);\n  background: transparent;\n  border: 0;\n  font-size: 13px;\n  font-weight: 500;\n}\n.hbx .tab:hover { color: var(--hbx-text); }\n.hbx .tab[aria-selected=\"true\"] { color: var(--hbx-text); font-weight: 600; }\n.hbx .tab[aria-selected=\"true\"]::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: -1px;\n  height: 2px;\n  background: var(--hbx-accent);\n  border-radius: 2px 2px 0 0;\n}\n.hbx .tab:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -4px; border-radius: 4px; }\n.hbx .tab-count {\n  display: inline-grid;\n  place-items: center;\n  min-width: 17px;\n  height: 17px;\n  padding: 0 5px;\n  color: var(--hbx-text-3);\n  background: var(--hbx-bg-inset);\n  border-radius: 9px;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n}\n\n.hbx .content { padding-top: 24px; }\n.hbx .section { scroll-margin-top: 56px; }\n.hbx .section + .section { margin-top: 32px; }\n.hbx .section-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  margin-bottom: 12px;\n}\n.hbx .section-head-actions { display: flex; align-items: center; gap: 10px; }\n.hbx .section-head h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; letter-spacing: -0.005em; }\n.hbx .section-note { color: var(--hbx-text-3); font-size: 12px; line-height: 1.5; }\n.hbx .subhead { margin: 20px 0 8px; color: var(--hbx-text-3); font-size: 12px; line-height: 1.5; }\n.hbx .hint { margin: 6px 0 0; color: var(--hbx-text-3); font-size: 12px; line-height: 1.6; }\n.hbx .field-label { display: block; margin-bottom: 5px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.45; }\n.hbx .inline-warning { margin: 6px 0 0; color: var(--hbx-warning); font-size: 12px; line-height: 1.55; }\n.hbx .mono { font-family: var(--hbx-mono); font-variant-numeric: tabular-nums; }\n\n.hbx .btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 12px;\n  color: var(--hbx-text);\n  background: transparent;\n  border: 1px solid var(--hbx-line-strong);\n  border-radius: 8px;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;\n}\n.hbx .btn:hover:not(:disabled) { background: var(--hbx-bg-inset); }\n.hbx .btn:disabled { cursor: not-allowed; opacity: 0.42; }\n.hbx .btn:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: 2px; }\n.hbx .btn.primary { color: var(--hbx-primary-ink); background: var(--hbx-brand); border-color: var(--hbx-brand); }\n.hbx .btn.primary:hover:not(:disabled) { opacity: 0.86; background: var(--hbx-brand); }\n.hbx .btn.ghost { border-color: transparent; color: var(--hbx-text-2); }\n.hbx .btn.ghost:hover:not(:disabled) { color: var(--hbx-text); background: var(--hbx-bg-inset); }\n.hbx .btn.danger { color: var(--hbx-danger); border-color: color-mix(in srgb, var(--hbx-danger) 32%, transparent); }\n.hbx .btn.danger:hover:not(:disabled) { background: var(--hbx-danger-soft); }\n.hbx .btn.small { height: 28px; padding: 0 9px; border-radius: 7px; font-size: 11.5px; }\n.hbx .btn.block { width: 100%; }\n\n.hbx input[type=\"text\"], .hbx input[type=\"password\"], .hbx select {\n  width: 100%;\n  height: 34px;\n  padding: 0 10px;\n  color: var(--hbx-text);\n  background: var(--hbx-bg-base);\n  border: 1px solid var(--hbx-line-strong);\n  border-radius: 8px;\n  font-size: 12.5px;\n  line-height: normal;\n}\n.hbx input::placeholder { color: var(--hbx-text-3); opacity: 0.85; }\n.hbx input[type=\"text\"]:focus, .hbx input[type=\"password\"]:focus, .hbx select:focus { outline: 2px solid var(--hbx-accent); outline-offset: 1px; border-color: transparent; }\n.hbx select {\n  appearance: none;\n  padding-right: 28px;\n  background-image: linear-gradient(45deg, transparent 50%, var(--hbx-text-3) 50%), linear-gradient(135deg, var(--hbx-text-3) 50%, transparent 50%);\n  background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50%;\n  background-size: 4px 4px, 4px 4px;\n  background-repeat: no-repeat;\n}\n.hbx input[type=\"checkbox\"] { accent-color: var(--hbx-accent); }\n\n.hbx .dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--hbx-idle); }\n.hbx .dot.ok { background: var(--hbx-ok); }\n.hbx .dot.warn { background: var(--hbx-warning); }\n.hbx .dot.error { background: var(--hbx-danger); }\n.hbx .dot.idle { background: var(--hbx-idle); }\n.hbx .status-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 22px;\n  padding: 0 8px;\n  background: var(--hbx-bg-inset);\n  border-radius: 6px;\n  color: var(--hbx-text-2);\n  font-size: 11.5px;\n  font-weight: 500;\n  white-space: nowrap;\n}\n.hbx .status-pill.success { color: var(--hbx-ok); background: color-mix(in srgb, var(--hbx-ok) 9%, transparent); }\n.hbx .status-pill.warn { color: var(--hbx-warning); background: var(--hbx-warning-soft); }\n.hbx .status-pill.error { color: var(--hbx-danger); background: var(--hbx-danger-soft); }\n.hbx .status-pill.idle { color: var(--hbx-text-3); }\n\n.hbx .progress { height: 4px; margin-top: 8px; overflow: hidden; background: var(--hbx-line); border-radius: 99px; }\n.hbx .progress > span { display: block; height: 100%; width: 0; background: var(--hbx-accent); border-radius: 99px; }\n.hbx .progress > span.indeterminate { width: 35%; animation: hbx-progress 1.1s ease-in-out infinite; }\n@keyframes hbx-progress { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }\n\n.hbx .log {\n  margin: 0;\n  padding: 12px 16px 14px;\n  max-height: 220px;\n  overflow: auto;\n  color: var(--hbx-text);\n  background: var(--hbx-bg-inset);\n  border-top: 1px solid var(--hbx-line);\n  font-family: var(--hbx-mono);\n  font-size: 11.5px;\n  line-height: 1.65;\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n.hbx .log:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -2px; }\n.hbx .task-panel, .hbx .log-panel { background: var(--hbx-bg-raise); border: 1px solid var(--hbx-line); border-radius: 12px; overflow: hidden; }\n.hbx .task-panel .log { max-height: 290px; }\n.hbx .task-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }\n.hbx .task-title { display: flex; align-items: center; gap: 9px; min-width: 0; }\n.hbx .task-kind { color: var(--hbx-text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.hbx .task-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }\n.hbx .task-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px 12px; }\n.hbx .task-panel-head h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; }\n.hbx .task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; color: var(--hbx-text-3); font-size: 11.5px; }\n.hbx .task-empty { padding: 0 16px 16px; color: var(--hbx-text-3); font-size: 12px; line-height: 1.55; }\n.hbx .task-note { margin-top: 16px; padding: 10px 12px; background: var(--hbx-bg-inset); border-radius: 8px; }\n.hbx .task-note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }\n.hbx .task-note-text { margin-top: 4px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .task-note-text.error { color: var(--hbx-danger); }\n\n.hbx .empty-state { padding: 22px 0 24px; }\n.hbx .empty-title { margin: 0; font-size: 13px; font-weight: 600; }\n.hbx .empty-state .hint { margin-top: 4px; }\n\n.hbx .workbench { background: var(--hbx-bg-raise); border: 1px solid var(--hbx-line); border-radius: 12px; overflow: hidden; }\n.hbx .project-bar {\n  display: grid;\n  grid-template-columns: 40px minmax(0, 1fr) auto;\n  gap: 10px;\n  align-items: start;\n  padding: 14px 16px 12px;\n  border-bottom: 1px solid var(--hbx-line);\n  scroll-margin-top: 56px;\n}\n.hbx .project-bar .field-label { padding-top: 6px; margin: 0; }\n.hbx .project-picker { min-width: 0; }\n.hbx .project-path { margin-top: 4px; color: var(--hbx-text-3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.hbx .run-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--hbx-line); }\n.hbx .run-actions { display: flex; align-items: center; gap: 8px; }\n.hbx .run-actions .btn.primary { min-width: 104px; }\n.hbx .run-note { max-width: 238px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; text-align: right; }\n.hbx .import-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--hbx-line); }\n.hbx .import-bar input { min-width: 0; flex: 1; }\n.hbx .task-panel + .task-panel { margin-top: 0; }\n.hbx .workbench .task-panel { border: 0; border-radius: 0; }\n.hbx .workbench .task-panel .log { border-radius: 0; }\n.hbx .workbench .task-empty { padding-bottom: 16px; }\n\n.hbx .devices-section { margin-top: 30px; }\n.hbx .device-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hbx-line); border-bottom: 1px solid var(--hbx-line); }\n.hbx .device-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hbx-line); }\n.hbx .device-row:last-child { border-bottom: 0; }\n.hbx .device-main { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }\n.hbx .device-main .dot { margin-top: 7px; }\n.hbx .device-name { font-size: 13px; font-weight: 600; line-height: 1.45; }\n.hbx .device-meta { margin-top: 1px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }\n.hbx .device-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }\n.hbx .devlog { margin-top: 14px; }\n.hbx .shot { margin-top: 14px; }\n.hbx .shot-title { margin-bottom: 6px; color: var(--hbx-text-3); font-size: 12px; }\n.hbx .shot img { display: block; max-width: 100%; border: 1px solid var(--hbx-line); border-radius: 8px; }\n\n.hbx .delivery-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }\n.hbx .delivery-form { padding-right: 24px; min-width: 0; }\n.hbx .delivery-task { border-left: 1px solid var(--hbx-line); padding-left: 24px; min-width: 0; }\n.hbx .mode-switch { display: inline-flex; gap: 2px; padding: 2px; background: var(--hbx-bg-inset); border-radius: 9px; }\n.hbx .mode-btn { height: 30px; padding: 0 14px; color: var(--hbx-text-3); background: transparent; border: 0; border-radius: 7px; font-size: 12px; font-weight: 500; }\n.hbx .mode-btn[aria-pressed=\"true\"] { color: var(--hbx-text); background: var(--hbx-bg-raise); box-shadow: 0 0 0 1px var(--hbx-line); font-weight: 600; }\n.hbx .mode-btn:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: 1px; }\n.hbx .mode-desc { margin: 16px 0 14px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.65; max-width: 36ch; }\n.hbx .context-line { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-size: 12px; }\n.hbx .context-line .field-label { margin: 0; }\n.hbx .context-line strong { font-weight: 600; }\n.hbx .delivery-note { margin: 14px 0 0; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; }\n.hbx .submit-row { margin-top: 16px; }\n\n.hbx .market-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }\n.hbx .installed { padding-right: 24px; min-width: 0; }\n.hbx .install-side { padding-left: 24px; min-width: 0; border-left: 1px solid var(--hbx-line); }\n.hbx .plugin-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hbx-line); }\n.hbx .plugin-row { border-bottom: 1px solid var(--hbx-line); padding: 11px 0 12px; }\n.hbx .plugin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }\n.hbx .plugin-main { min-width: 0; }\n.hbx .plugin-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; font-size: 13px; font-weight: 600; line-height: 1.5; }\n.hbx .plugin-version { color: var(--hbx-text-3); font-size: 11.5px; font-weight: 400; }\n.hbx .plugin-id { margin-top: 2px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .plugin-confirm { margin-top: 10px; padding: 10px 12px; background: var(--hbx-danger-soft); border-left: 2px solid var(--hbx-danger); border-radius: 0 8px 8px 0; }\n.hbx .plugin-confirm p { margin: 0 0 9px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.55; }\n.hbx .confirm-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }\n.hbx .form-stack { display: flex; flex-direction: column; gap: 14px; }\n.hbx .input-row { display: flex; gap: 6px; }\n.hbx .input-row input { min-width: 0; }\n.hbx .plugin-info { padding: 9px 10px; background: var(--hbx-bg-inset); border-radius: 8px; }\n.hbx .plugin-info-name { font-size: 12.5px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .plugin-info-meta { margin-top: 1px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .market-task { margin-top: 28px; }\n\n.hbx .install-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }\n.hbx .install-main { padding-right: 24px; min-width: 0; }\n.hbx .install-current { padding-top: 2px; }\n.hbx .install-version { font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; }\n.hbx .install-facts { margin: 4px 0 0; }\n.hbx .install-facts div { display: flex; gap: 10px; margin-top: 2px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; }\n.hbx .install-facts dt { flex: 0 0 42px; }\n.hbx .install-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }\n.hbx .install-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }\n.hbx .update-row { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hbx-line); }\n.hbx .update-copy { min-width: 0; color: var(--hbx-text-2); font-size: 12px; line-height: 1.5; }\n.hbx .update-row .install-actions { margin-top: 10px; }\n.hbx .install-row { padding: 10px 0; border-top: 1px solid var(--hbx-line); }\n.hbx .install-row:last-child { border-bottom: 1px solid var(--hbx-line); }\n.hbx .install-row-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n.hbx .install-row-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; font-size: 12.5px; font-weight: 600; line-height: 1.5; min-width: 0; }\n.hbx .install-row-name > span { color: var(--hbx-text-3); font-size: 11.5px; font-weight: 400; overflow-wrap: anywhere; }\n.hbx .install-row-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }\n.hbx .detected-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; background: var(--hbx-warning-soft); border-radius: 8px; margin-bottom: 14px; }\n.hbx .detected-copy { min-width: 0; font-size: 12px; line-height: 1.5; }\n.hbx .detected-copy span { display: block; color: var(--hbx-text-3); font-size: 11.5px; overflow-wrap: anywhere; }\n.hbx .side-form { display: flex; flex-direction: column; gap: 12px; }\n.hbx .side-field .field-label { margin-bottom: 5px; }\n.hbx .check-line { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 9px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .check-line input { margin-top: 3px; flex: 0 0 auto; }\n.hbx .account-body { min-width: 0; }\n.hbx .account-form { max-width: 360px; }\n.hbx .account-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 2px; }\n.hbx .account-error { margin: 0; color: var(--hbx-danger); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .env-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }\n.hbx .env-two > section { min-width: 0; padding-right: 24px; scroll-margin-top: 56px; }\n.hbx .env-two > section + section { border-left: 1px solid var(--hbx-line); padding-left: 24px; padding-right: 0; }\n.hbx .env-two .section-head { margin-bottom: 8px; }\n.hbx .facts { margin: 0 0 10px; }\n.hbx .facts div { display: flex; gap: 10px; padding: 4px 0; font-size: 12px; line-height: 1.5; }\n.hbx .facts dt { flex: 0 0 82px; color: var(--hbx-text-3); }\n.hbx .facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }\n.hbx .checks-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 32px; }\n.hbx .check { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }\n.hbx .check .dot { margin-top: 7px; }\n.hbx .check-label { font-size: 12px; line-height: 1.55; }\n.hbx .check-detail { color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .about-note { margin: 14px 0 0; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; }\n\n.hbx .toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 100;\n  max-width: min(90vw, 420px);\n  padding: 9px 14px;\n  color: var(--hbx-primary-ink);\n  background: var(--hbx-brand);\n  border-radius: 8px;\n  font-size: 12px;\n  line-height: 1.5;\n  opacity: 0;\n  transform: translate(-50%, 8px);\n  pointer-events: none;\n  transition: opacity 160ms ease, transform 160ms ease;\n}\n.hbx .toast.show { opacity: 1; transform: translate(-50%, 0); }\n.hbx .toast.error { color: #fff; background: var(--hbx-danger); }\n.hbx .global-error {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 10px;\n  margin-top: 12px;\n  padding: 10px 12px;\n  color: var(--hbx-danger);\n  background: var(--hbx-danger-soft);\n  border-left: 2px solid var(--hbx-danger);\n  border-radius: 0 8px 8px 0;\n  font-size: 12px;\n  line-height: 1.55;\n}\n.hbx .global-error > span { min-width: 0; overflow-wrap: anywhere; }\n.hbx .error-dismiss { flex: 0 0 auto; padding: 0 2px; color: inherit; background: transparent; border: 0; font-size: 18px; line-height: 1; opacity: 0.7; }\n.hbx .error-dismiss:hover { opacity: 1; }\n.hbx .spin { animation: hbx-spin 700ms linear 1; }\n@keyframes hbx-spin { to { transform: rotate(360deg); } }\n\n@media (hover: hover) {\n  .hbx .rail-seg:hover { background: var(--hbx-bg-inset); }\n}\n@media (max-width: 900px) {\n  .hbx .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 16px; }\n  .hbx .status-rail { grid-column: 1 / -1; min-width: 0; }\n  .hbx .topbar > .btn { grid-column: 2; grid-row: 1; }\n  .hbx .delivery-grid, .hbx .market-grid { grid-template-columns: 1fr; }\n  .hbx .delivery-form, .hbx .installed { padding-right: 0; }\n  .hbx .delivery-task, .hbx .market-grid .install-side { border-left: 0; border-top: 1px solid var(--hbx-line); padding-left: 0; padding-top: 20px; margin-top: 20px; }\n  .hbx .task-panel .log { max-height: 240px; }\n}\n@media (max-width: 680px) {\n  .hbx .topbar { padding-top: 20px; gap: 12px; }\n  .hbx .topbar h1 { font-size: 20px; }\n  .hbx .status-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  .hbx .rail-seg:nth-child(3) { border-left: 0; border-top: 1px solid var(--hbx-line); }\n  .hbx .rail-seg:nth-child(4) { border-top: 1px solid var(--hbx-line); }\n  .hbx .rail-seg:nth-child(5) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hbx-line); }\n  .hbx .tabs { gap: 22px; }\n  .hbx .content { padding-top: 20px; }\n  .hbx .section + .section { margin-top: 28px; }\n  .hbx .project-bar { grid-template-columns: minmax(0, 1fr) auto; }\n  .hbx .project-bar .field-label { grid-column: 1 / -1; padding-top: 0; }\n  .hbx .project-picker { grid-column: 1; }\n  .hbx .project-bar > .btn { grid-column: 2; align-self: start; }\n  .hbx .run-bar { align-items: flex-start; flex-direction: column; gap: 9px; }\n  .hbx .run-actions { width: 100%; }\n  .hbx .run-actions .btn { flex: 1; }\n  .hbx .run-note { max-width: none; text-align: left; }\n  .hbx .device-row { align-items: flex-start; flex-direction: column; gap: 8px; }\n  .hbx .device-actions { width: 100%; justify-content: flex-start; }\n  .hbx .delivery-form, .hbx .install-main, .hbx .env-two > section { padding-right: 0; }\n  .hbx .mode-switch { width: 100%; }\n  .hbx .mode-btn { flex: 1; }\n  .hbx .install-grid, .hbx .env-two { grid-template-columns: 1fr; }\n  .hbx .install-grid > .install-side, .hbx .env-two > section + section {\n    border-left: 0;\n    border-top: 1px solid var(--hbx-line);\n    padding-left: 0;\n    padding-top: 20px;\n    margin-top: 20px;\n  }\n  .hbx .checks-grid { grid-template-columns: 1fr; }\n  .hbx .task-head { align-items: flex-start; flex-direction: column; gap: 6px; }\n  .hbx .task-title { flex-wrap: wrap; }\n  .hbx .task-panel-head { flex-direction: column; gap: 10px; }\n  .hbx input[type=\"text\"], .hbx input[type=\"password\"], .hbx select { font-size: 16px; }\n  .hbx .import-bar { flex-wrap: wrap; }\n  .hbx .import-bar input { flex-basis: 100%; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .hbx *, .hbx *::before, .hbx *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }\n}\n.hbx .task-panel > .task-empty:first-child { padding-top: 14px; }\n.hbx .update-copy.error { color: var(--hbx-danger); }\n\n.hbx .workspace-import {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 11px 16px;\n  background: color-mix(in srgb, var(--hbx-accent) 4%, transparent);\n  border-bottom: 1px solid var(--hbx-line);\n}\n.hbx .workspace-import-main {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 8px;\n  min-width: 0;\n}\n.hbx .workspace-import-label { color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; }\n.hbx .workspace-import-path { min-width: 0; color: var(--hbx-text-2); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .workspace-import .btn { flex: 0 0 auto; }\n@media (max-width: 680px) {\n  .hbx .workspace-import { align-items: stretch; flex-direction: column; gap: 8px; }\n  .hbx .workspace-import .btn { width: 100%; }\n}\n"
 
     const TABS = [
       { id: 'dev', label: '开发' },
@@ -68,23 +67,13 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function HbxHeaderEntry({ onOpen }) {
+    // The conversation-view tab shows the plugin page in place.
+    // Forwarding the slot's standard props keeps useSessions available.
+    function HbxConversationView(props) {
       return h(
-        React.Fragment,
-        null,
-        h('style', { dangerouslySetInnerHTML: { __html: HEADER_CSS } }),
-        h(
-          'button',
-          {
-            type: 'button',
-            className: 'hbx-session-entry',
-            onClick: onOpen,
-            title: '在 HBuilderX 中打开',
-            'aria-label': '在 HBuilderX 中打开',
-          },
-          h(HbxIcon),
-          h('span', { className: 'hbx-session-entry-label' }, 'HBuilderX'),
-        ),
+        'div',
+        { className: 'hbx-tab-root', style: { isolation: 'isolate', minWidth: 0 } },
+        h(Overview, props),
       )
     }
 
@@ -453,6 +442,7 @@ window.__ModuleLoader__.load({
       const [importPath, setImportPath] = useState('')
 
       const [runTaskId, setRunTaskId] = useState('')
+      const [runBase, setRunBase] = useState('standard')
       const [devLogTaskId, setDevLogTaskId] = useState('')
       const [deliveryTaskId, setDeliveryTaskId] = useState('')
       const [pluginTaskId, setPluginTaskId] = useState('')
@@ -478,6 +468,11 @@ window.__ModuleLoader__.load({
 
       const [removeInstallId, setRemoveInstallId] = useState('')
       const [deleteFiles, setDeleteFiles] = useState(false)
+
+      const [loginUsername, setLoginUsername] = useState('')
+      const [loginPassword, setLoginPassword] = useState('')
+      const [loginGlobal, setLoginGlobal] = useState(false)
+      const [accountError, setAccountError] = useState('')
 
       const importInputRef = useRef(null)
       const toastTimerRef = useRef(null)
@@ -507,7 +502,7 @@ window.__ModuleLoader__.load({
         }
       }, [])
 
-      const post = useCallback(async (path, body, label) => {
+      const post = useCallback(async (path, body, label, onError) => {
         setBusy(label)
         setError('')
         try {
@@ -522,12 +517,48 @@ window.__ModuleLoader__.load({
           if (payload.state) setState(payload.state)
           return payload
         } catch (cause) {
-          setError(cause instanceof Error ? cause.message : String(cause))
+          const message = cause instanceof Error ? cause.message : String(cause)
+          if (typeof onError === 'function') onError(message)
+          else setError(message)
           return null
         } finally {
           setBusy('')
         }
       }, [])
+
+      async function loginAccount(event) {
+        event.preventDefault()
+        if (busy) return
+        const username = loginUsername.trim()
+        setAccountError('')
+        if (!username) {
+          setAccountError('请输入 DCloud 账号')
+          return
+        }
+        if (!loginPassword) {
+          setAccountError('请输入密码')
+          return
+        }
+        const payload = await post(
+          'account/login',
+          { username, password: loginPassword, global: loginGlobal },
+          'account-login',
+          setAccountError,
+        )
+        if (!payload) return
+        setLoginPassword('')
+        setLoginGlobal(false)
+        showToast('登录成功')
+      }
+
+      async function logoutAccount() {
+        if (busy) return
+        setAccountError('')
+        const payload = await post('account/logout', {}, 'account-logout', setAccountError)
+        if (!payload) return
+        setLoginPassword('')
+        showToast('已退出登录')
+      }
 
       const fetchProjects = useCallback(async () => {
         try {
@@ -820,7 +851,14 @@ window.__ModuleLoader__.load({
       const runTask = runStream.snapshot || stateTask(runTaskId)
       const runActive = runTask?.status === 'running'
       const runPlatform = runTask?.meta?.platform || 'web'
-      const runTitle = runPlatform === 'app-android' ? 'Android 运行日志' : 'Web 运行日志'
+      const runPlatformLabel = runPlatform === 'app-android' ? 'Android' : runPlatform === 'app-ios' ? 'iOS' : 'Web'
+      const runBaseLabel =
+        runTask?.meta?.playground === 'custom'
+          ? ' · 自定义基座'
+          : runTask?.meta?.playground === 'standard'
+            ? ' · 标准基座'
+            : ''
+      const runTitle = `${runPlatformLabel} 运行日志${runBaseLabel}`
       const devLogTask = devStream.snapshot || stateTask(devLogTaskId)
       const devLogActive = devLogTask?.status === 'running'
       const devLogTitle = devLogDevice?.name
@@ -880,14 +918,21 @@ window.__ModuleLoader__.load({
           setError('请先选择项目')
           return
         }
+        const native = platform !== 'web'
         const payload = await post(
           'run/start',
-          { project: selectedProject, platform },
-          platform === 'web' ? 'run-web' : 'run-android',
+          {
+            project: selectedProject,
+            platform,
+            ...(native ? { options: { playground: runBase } } : {}),
+          },
+          `run-${platform}`,
         )
         if (!payload?.result?.task?.id) return
         setRunTaskId(payload.result.task.id)
-        showToast(platform === 'web' ? '已开始运行 Web' : '已开始运行 Android')
+        const name = platform === 'web' ? 'Web' : platform === 'app-ios' ? 'iOS' : 'Android'
+        const baseText = native ? (runBase === 'custom' ? '（自定义基座）' : '（标准基座）') : ''
+        showToast(`已开始运行 ${name}${baseText}`)
       }
 
       async function stopRun() {
@@ -1368,10 +1413,33 @@ window.__ModuleLoader__.load({
                     onClick: () => void startRun('app-android'),
                     disabled: Boolean(busy) || !selectedProject,
                   },
-                  busy === 'run-android' ? '启动中…' : '运行 Android',
+                  busy === 'run-app-android' ? '启动中…' : '运行 Android',
+                ),
+                h(
+                  Btn,
+                  {
+                    onClick: () => void startRun('app-ios'),
+                    disabled: Boolean(busy) || !selectedProject,
+                  },
+                  busy === 'run-app-ios' ? '启动中…' : '运行 iOS',
                 ),
               ),
-              h('span', { className: 'run-note' }, 'Android 由 HBuilderX 决定目标设备'),
+              h(
+                'label',
+                { className: 'run-base', style: { display: 'flex', alignItems: 'center', gap: 8, flex: '0 0 auto' } },
+                h('span', { className: 'field-label', style: { margin: 0, whiteSpace: 'nowrap' } }, '基座'),
+                h(
+                  'select',
+                  {
+                    value: runBase,
+                    style: { width: 128 },
+                    'aria-label': 'Android / iOS 运行基座',
+                    onChange: (event) => setRunBase(event.target.value),
+                  },
+                  h('option', { value: 'standard' }, '标准基座'),
+                  h('option', { value: 'custom' }, '自定义基座'),
+                ),
+              ),
             ),
             h(TaskPanel, {
               task: runTask,
@@ -1387,7 +1455,7 @@ window.__ModuleLoader__.load({
                   )
                 : null,
               emptyText: selectedProject
-                ? '还没有运行任务。运行 Web 或 Android 后，日志会显示在这里。'
+                ? '还没有运行任务。运行 Web、Android 或 iOS 后，日志会显示在这里。'
                 : '先选择一个项目，再开始运行。',
             }),
           ),
@@ -2321,17 +2389,118 @@ window.__ModuleLoader__.load({
                     account.loggedIn ? '已登录' : '未登录',
                   ),
                 ),
-                h(
-                  'dl',
-                  { className: 'facts' },
-                  h(
-                    'div',
-                    null,
-                    h('dt', null, '账号'),
-                    h('dd', null, account.account || '—'),
-                  ),
-                ),
-                h('p', { className: 'hint' }, '云打包与发行需要登录 DCloud 账号。'),
+                account.loggedIn
+                  ? h(
+                      'div',
+                      { className: 'account-body' },
+                      h(
+                        'dl',
+                        { className: 'facts' },
+                        h(
+                          'div',
+                          null,
+                          h('dt', null, '账号'),
+                          h('dd', null, account.account || '—'),
+                        ),
+                      ),
+                      h(
+                        'div',
+                        { className: 'account-actions' },
+                        h(
+                          Btn,
+                          {
+                            onClick: () => void logoutAccount(),
+                            disabled: Boolean(busy),
+                          },
+                          busy === 'account-logout' ? '退出中…' : '退出登录',
+                        ),
+                      ),
+                      accountError
+                        ? h('p', { className: 'account-error', role: 'alert' }, accountError)
+                        : null,
+                      h('p', { className: 'hint' }, '云打包与发行需要登录 DCloud 账号。'),
+                    )
+                  : h(
+                      'div',
+                      { className: 'account-body' },
+                      h(
+                        'form',
+                        { className: 'side-form account-form', onSubmit: loginAccount },
+                        h(
+                          'div',
+                          { className: 'side-field' },
+                          h(
+                            'label',
+                            { className: 'field-label', htmlFor: 'hbx-account-username' },
+                            'DCloud 账号',
+                          ),
+                          h('input', {
+                            id: 'hbx-account-username',
+                            type: 'text',
+                            value: loginUsername,
+                            onChange: (event) => {
+                              setLoginUsername(event.target.value)
+                              if (accountError) setAccountError('')
+                            },
+                            placeholder: '邮箱 / 手机号',
+                            autoComplete: 'username',
+                            spellCheck: false,
+                            disabled: Boolean(busy),
+                          }),
+                        ),
+                        h(
+                          'div',
+                          { className: 'side-field' },
+                          h(
+                            'label',
+                            { className: 'field-label', htmlFor: 'hbx-account-password' },
+                            '密码',
+                          ),
+                          h('input', {
+                            id: 'hbx-account-password',
+                            type: 'password',
+                            value: loginPassword,
+                            onChange: (event) => {
+                              setLoginPassword(event.target.value)
+                              if (accountError) setAccountError('')
+                            },
+                            placeholder: '密码',
+                            autoComplete: 'current-password',
+                            spellCheck: false,
+                            disabled: Boolean(busy),
+                          }),
+                        ),
+                        h(
+                          'label',
+                          { className: 'check-line' },
+                          h('input', {
+                            type: 'checkbox',
+                            checked: loginGlobal,
+                            onChange: (event) => setLoginGlobal(event.target.checked),
+                            disabled: Boolean(busy),
+                          }),
+                          '国际区账号',
+                        ),
+                        accountError
+                          ? h(
+                              'p',
+                              { className: 'account-error', id: 'hbx-account-error', role: 'alert' },
+                              accountError,
+                            )
+                          : null,
+                        h(
+                          Btn,
+                          {
+                            type: 'submit',
+                            tone: 'primary',
+                            block: true,
+                            disabled: Boolean(busy),
+                          },
+                          busy === 'account-login' ? '登录中…' : '登录',
+                        ),
+                      ),
+                      h('p', { className: 'hint' }, '云打包与发行需要登录 DCloud 账号。'),
+                    ),
               ),
             ),
           ),
@@ -2462,18 +2631,21 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'layout'],
+      inject: ['slots'],
       apply(ctx) {
         ctx.slots.inject('sidebar.panellist', () =>
           ctx.slots.register({ name: 'sidebar.panellist', id: 'hbx', order: 90, label: () => 'HBuilderX' }, HbxIcon),
         )
         ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'hbx' }, Overview))
-        ctx.slots.inject('conversation.session.header.actions', () =>
+        ctx.slots.inject('conversation.view', () =>
           ctx.slots.register(
-            { name: 'conversation.session.header.actions', id: 'hbx-open', order: 20 },
-            function SessionHeaderHbxEntry() {
-              return h(HbxHeaderEntry, { onOpen: () => ctx.layout.selectPanel('hbx') })
+            {
+              name: 'conversation.view',
+              id: 'hbx',
+              order: 50,
+              label: () => 'HBuilderX',
             },
+            HbxConversationView,
           ),
         )
       },

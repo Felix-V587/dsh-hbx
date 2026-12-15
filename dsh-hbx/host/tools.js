@@ -190,33 +190,41 @@ function build(deps) {
   tools.push(
     tool(
       'hbx_run',
-      '运行项目：web 打开浏览器运行，app-android 运行到 Android 设备或模拟器。返回任务 id 和早期日志，长任务用 hbx_stop 停止。',
+      '运行项目：web 打开浏览器运行，app-android 运行到 Android 设备或模拟器，app-ios 运行到 iOS 设备或模拟器。可通过 options.playground 选择标准基座（standard）或自定义基座（custom）。返回任务 id 和早期日志，长任务用 hbx_stop 停止。',
       {
         project: PROJECT,
-        platform: { type: 'string', enum: ['web', 'app-android'], description: '运行平台。' },
-        deviceId: { type: 'string', description: '设备 id，app-android 可省略。' },
+        platform: { type: 'string', enum: ['web', 'app-android', 'app-ios'], description: '运行平台。' },
+        deviceId: { type: 'string', description: '设备 id，app-android / app-ios 可省略。' },
         options: {
           type: 'object',
           additionalProperties: true,
-          description: '附加参数：browser、compile、pagePath、playground、cleanCache、nativeLog。',
+          description:
+            '附加参数：browser、compile、pagePath、cleanCache、nativeLog、playground（standard / custom）、customType（local / device）、packageName、localRepoPath、iosTarget（device / simulator）、ipaPath。',
         },
       },
       ['project', 'platform'],
       async (args) => {
         const options = args.options || {}
+        const platform = args.platform === 'app-ios' ? 'app-ios' : args.platform === 'app-android' ? 'app-android' : 'web'
+        const name = platform === 'web' ? 'launch web' : platform === 'app-ios' ? 'launch app-ios' : 'launch app-android'
         const input =
-          args.platform === 'web'
+          platform === 'web'
             ? { project: args.project, browser: options.browser, compile: options.compile, pagePath: options.pagePath }
             : {
                 project: args.project,
                 deviceId: args.deviceId,
                 playground: options.playground,
+                customType: options.customType,
+                packageName: options.packageName,
+                localRepoPath: options.localRepoPath,
+                iosTarget: options.iosTarget,
+                ipaPath: options.ipaPath,
                 nativeLog: options.nativeLog,
                 cleanCache: options.cleanCache,
                 compile: options.compile,
                 pagePath: options.pagePath,
               }
-        const task = deps.startTask('run', args.platform === 'web' ? 'launch web' : 'launch app-android', input, 30 * 60_000)
+        const task = deps.startTask('run', name, input, 30 * 60_000)
         const early = await waitLines(task, 6_000)
         return { ok: true, receipt: `已启动运行任务 ${task.id}`, data: early }
       },

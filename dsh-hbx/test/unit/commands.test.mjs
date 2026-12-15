@@ -20,6 +20,76 @@ test('boolean flags are always explicit', () => {
   assert.equal(argv[argv.indexOf('--compile') + 1], 'false')
 })
 
+test('launch app-android passes the selected base and custom base options', () => {
+  const standard = buildArgv('launch app-android', { project: '/tmp/p', playground: 'standard' })
+  assert.deepEqual(standard, ['launch', 'app-android', '--project', '/tmp/p', '--playground', 'standard'])
+
+  const custom = buildArgv('launch app-android', {
+    project: '/tmp/p',
+    deviceId: 'abc123',
+    playground: 'custom',
+    customType: 'device',
+    packageName: 'com.example.app',
+    localRepoPath: '/tmp/repo',
+  })
+  assert.deepEqual(custom, [
+    'launch',
+    'app-android',
+    '--project',
+    '/tmp/p',
+    '--deviceId',
+    'abc123',
+    '--playground',
+    'custom',
+    '--customType',
+    'device',
+    '--packageName',
+    'com.example.app',
+    '--localRepoPath',
+    '/tmp/repo',
+  ])
+})
+
+test('launch app-ios supports standard and custom bases', () => {
+  const standard = buildArgv('launch app-ios', { project: '/tmp/p', playground: 'standard' })
+  assert.deepEqual(standard, ['launch', 'app-ios', '--project', '/tmp/p', '--playground', 'standard'])
+
+  const custom = buildArgv('launch app-ios', {
+    project: '/tmp/p',
+    deviceId: 'ios-1',
+    playground: 'custom',
+    customType: 'device',
+    ipaPath: '/tmp/app.ipa',
+  })
+  assert.deepEqual(custom, [
+    'launch',
+    'app-ios',
+    '--project',
+    '/tmp/p',
+    '--deviceId',
+    'ios-1',
+    '--playground',
+    'custom',
+    '--customType',
+    'device',
+    '--ipaPath',
+    '/tmp/app.ipa',
+  ])
+})
+
+test('custom base options are validated', () => {
+  assert.throws(
+    () => buildArgv('launch app-android', { project: '/tmp/p', playground: 'custom', customType: 'device' }),
+    /缺少 packageName/,
+  )
+  assert.throws(
+    () => buildArgv('launch app-ios', { project: '/tmp/p', playground: 'custom', customType: 'device' }),
+    /缺少 ipaPath/,
+  )
+  assert.throws(() => buildArgv('launch app-ios', { project: '/tmp/p', playground: 'nope' }), /playground/)
+  assert.throws(() => buildArgv('launch app-android', { project: '/tmp/p', customType: 'local' }), /customType/)
+})
+
 test('device and platform validation', () => {
   assert.deepEqual(buildArgv('devices list', { platform: 'ios-iPhone' }), ['devices', 'list', '--platform', 'ios-iPhone'])
   assert.throws(() => buildArgv('devices list', { platform: 'windows' }), /不支持的平台/)

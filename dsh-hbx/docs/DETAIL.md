@@ -4,7 +4,7 @@
 
 ## 当前版本（M8）
 
-只做**只读检测**，不改动任何文件：
+检测项如下：
 
 | 检测项 | 内容 |
 |---|---|
@@ -23,13 +23,14 @@
 | 检查更新 | 解析官方 Linux CLI 页面，比对 release / alpha |
 | 下载安装 | 下载 tarball（支持断点续传、MD5 校验），解压到新目录并启动校验 |
 | 更新安装 | 解压到暂存目录 → 停服务 → 备份旧版 → 替换 → 补回 `compile-typescript` → 启动校验；失败自动回滚 |
-| 项目与运行 | `project list` 解析 + 从 HBuilderX prefs 补全绝对路径；`launch web` / `launch app-android` 长任务，SSE 实时日志 |
+| 项目与运行 | `project list` 解析 + 从 `HBuilder X.ini` 的 `[workspace]` 补全绝对路径（兼容旧 `prefs`）；`launch web` / `launch app-android` / `launch app-ios` 长任务，SSE 实时日志 |
 | 设备与调试 | `devices list`、`logcat` 跟随、`screencap` 截图（面板内预览）、`restart app` |
-| 项目列表 / 导入 | `project list` 解析为名称+类型，并用 `prefs` 里的 workspace 路径补全绝对路径；导入走 `project open` |
-| 运行 Web / Android | `launch web`（Linux 默认 Chrome）、`launch app-android`，日志经 SSE 实时推送，可停止 |
+| 项目列表 / 导入 | `project list` 解析为名称+类型，并用 `HBuilder X.ini` 的 `[workspace]` 路径补全绝对路径（兼容旧 `prefs`）；导入走 `project open` |
+| 运行 Web / Android / iOS | `launch web`（Linux 默认 Chrome）、`launch app-android`、`launch app-ios`；Android / iOS 可选标准基座或自定义基座（`--playground standard|custom`，自定义基座可指定 `customType` 等基座参数），日志经 SSE 实时推送，可停止 |
 | 回执 | 每条命令给出 `✔ / ✘`、耗时、退出码；空输出按命令解释；失败附 5 分钟内服务日志告警 |
 | H5 发行 / 云打包 | `publish web`、`pack`（安心打包、自定义基座、证书别名、原生混淆），状态轮询、产物查询、按平台取消 |
 | 插件市场 | 列出已装插件；从 `https` 直链 zip 安装/更新（解压 → 依赖 → `reloadExtensions`）；暂存 + 备份 + 回滚；卸载 |
+| 账号登录 / 退出 | 环境页用 DCloud 账号、密码调用 `cli user login`（可选国际区账号）；已登录时可 `cli user logout`。密码只传给本次命令，不保存、不写回执；失败文案不含密码 |
 | Agent 工具 | 12 个 `hbx_*` 工具经 `ctx.tools.register` 注册，与页面共用解析器与任务管理器 |
 | 自检 | 安装 / CLI / 服务 / 账号 / DISPLAY / 数据目录可写 / 磁盘空间，状态汇总为通过 / 提醒 / 阻塞 |
 
@@ -45,9 +46,8 @@
 ## 明确限制
 
 - 仅支持 Linux；不管理 Windows/macOS 的 HBuilderX；
-- 运行覆盖 Web 与 Android，iOS 真机联调不在范围内；
-- iOS 真机联调不在本插件范围内（由其他方案承担）；
-- 账号密码不读取、不保存；`user login` 表单不提供。
+- 运行覆盖 Web、Android 与 iOS（含标准基座 / 自定义基座选择）；iOS 真机联调依赖本机签名证书与 HBuilderX 的 iOS 运行环境；
+- 账号密码不在插件内保存；登录时密码作为 `cli user login` 的 argv 参数传递，并仅在本次命令中使用；回执与错误信息不含密码。
 
 ## 里程碑
 

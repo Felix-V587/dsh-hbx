@@ -47,7 +47,7 @@
 - **开发** = 现状 `project/run/devices/devlog` 卡片合并。项目下拉下方直接显示路径；运行按钮两个（Web / Android）；运行日志收在「任务区」里（状态 pill + 类型 + 清空）；设备列表每行：名称、平台徽标（Android / iOS…）、`deviceId · 版本`、截图/重启/跟随日志，「跟随日志」从此**带 deviceId**（后端 `log/start` 已支持 `deviceId`，`index.js:714-736`，现状只取第一台设备）。
 - **交付** = 现状「H5 发行 / 云打包」两张卡片合一。左侧模式切换（分段控件）+ 对应表单；右侧是**唯一**的任务面板：打包任务存在时固定显示（状态、阶段文案 `stage · message`、取消按钮、日志），H5 与云打包共用，不再互相污染。空态文案「还没有交付任务。选择左侧方式开始」。
 - **插件** = 市场/安装卡片重组。左列表（名称、版本、插件 ID、卸载），右表单（插件 ID + 查询回显信息卡、下载地址可选、安装或更新）。市场安装产生的任务日志收在本视图底部「安装任务」面板，状态/类型/备注三件套与交付一致。卸载行内确认。空态引导去右侧装第一个。
-- **环境** = 安装管理、服务、账号、自检、关于。安装管理左「当前在用」（版本大字 + 通道/目录 + 检查更新）右「其他来源」（检测未登记条、添加目录、下载安装——**两个输入框拆开**，各有标签）；服务/账号并排两栏；自检用圆点网格（保留 summary 文案）。
+- **环境** = 安装管理、服务、账号、自检、关于。安装管理左「当前在用」（版本大字 + 通道/目录 + 检查更新）右「其他来源」（检测未登记条、添加目录、下载安装——**两个输入框拆开**，各有标签）；服务/账号并排两栏；账号未登录显示表单、已登录显示账号与「退出登录」；自检用圆点网格（保留 summary 文案）。
 
 ## 4. 顶部状态栏（Preflight Rail）
 
@@ -96,6 +96,7 @@
 | 全局错误 | 顶部红色横幅（role=alert），替换现状零散 alert |
 | 移除其他安装（审查新增） | 「其他安装」行加「移除」→ 行内两步确认：说明「从注册表移除」，附勾选项「同时删除安装目录」显示完整路径；勾选才删文件（已实现的 host 能力，见 §8） |
 | 当前工作空间快捷导入（审查新增） | 开发视图在项目栏上方读取 DSH 当前 main session 的 `cwd`；仅当 host 判定该目录确实是 uni-app / uni-app x 项目且尚未导入时，显示「当前工作空间」与「快捷导入」。识别规则：`manifest.json` 与 `pages.json` 同目录存在且 `pages.json` 含 `pages` 数组；`manifest.json` 含 `uni-app-x` 节点判为 uni-app x，否则含经典平台键或 `__UNI__` appid 判为 uni-app；兼容 JSONC 注释与 CLI 工程的 `src/` 布局。点击复用 `/projects/open`；导入后项目路径从 `HBuilder X.ini` 的反向解析结果中补齐，项目即变为可选 |
+| 账号登录 / 退出（新增） | 环境页账号区按 `state.account.loggedIn` 分支。未登录：DCloud 账号（trim）、密码（原样）、可选国际区账号，提交 `POST /account/login`；空值在客户端预校验，失败只在区块内显示（`role=alert`），不污染全局错误。已登录：显示账号与「退出登录」，调用 `POST /account/logout`；退出失败保留登录态。密码只传给当次 `cli user login`，不写入注册表、任务元数据、日志或回执 |
 
 ## 7. 无障碍与质量底线
 
@@ -119,7 +120,8 @@
 | 任务日志 | 运行、设备日志、交付、市场安装各自独立 SSE 流与任务 ID；任务结束后刷新状态；云打包在交付任务运行期间轮询 `/pack/status` |
 | 当前工作空间快捷导入（审查新增） | 新增只读 host 路由 `GET /projects/detect?path=`（不要求活跃安装），返回 `{ok, appType, manifestPath, projectPath, reason}`；`host/projects.js` 实现 JSONC 解析与 uni-app / uni-app x 判定；客户端通过 slot 标准 prop `useSessions` 取 `retainedBy.mainView > 0` 的会话 `cwd`。无活跃安装、无当前会话路径、未识别或已导入/已选中时入口隐藏 |
 | 项目列表路径（修复） | `/projects` 与 `hbx_project` 的 `list` 共用 `attachProjectPaths(projects, paths)`，按目录名将 CLI 项目名关联到 `HBuilder X.ini` 的 `[workspace]` `projects\N\path`；旧 `prefs` 文件作为兼容回退。修复后快捷导入的项目在列表中具有绝对 `path`，可自动选中并运行 |
-| 会话标题栏入口（新增） | 在 `conversation.session.header.actions` 注册 `id: 'hbx-open'`、`order: 20` 的紧凑按钮，显示 `HbxIcon` 与「HBuilderX」文案（≤720px 只留图标）；点击调用 `ctx.layout.selectPanel('hbx')` 打开主面板，侧栏入口保留 |
+| 会话视图 tab 入口（调整） | DSH 没有在视图 tabs 后插入独立按钮的官方 slot；注册 `conversation.view` 的 `id: 'hbx'`、`order: 50`（内置顺序为 chat 0 / trajectory 10 / bili-context 30 / stats 40），label 为「HBuilderX」。该视图直接渲染插件页面（`HbxConversationView` 把 slot 标准 props 透传给 `Overview`，其中 `useSessions` 可供工作空间快捷导入使用），点击 tab 后内容原位展示，不再切回 chat 或打开主面板；窄宽度折叠进 More 菜单时同样原位展示。侧栏入口保留 |
+| 账号登录 / 退出（新增） | 新增 `host/account.js`：检测 `.user.json` 的 `account` 键，构造 `user login/logout` 参数，登录/退出后等待并确认账号状态；错误与回执对密码脱敏。`index.js` 新增 `POST /account/login` 与 `POST /account/logout`（成功返回最新 state，失败返回错误）。客户端环境页据登录态在表单与退出按钮间切换 |
 | 其余 | 重排 + 换皮；除上述 host 补充外，接口路径与载荷保持兼容 |
 
 ## 9. 决策点（已审查确认）
@@ -137,10 +139,11 @@
 - 设备：`/devices` 默认查询全部支持平台，设备行带平台徽标与对应截图/日志平台参数；部分平台失败时保留成功平台结果并在页面内展示失败原因。
 - 安装与插件：移除安装和环境卸载均改为行内两步确认；移除安装可选择同时删除目录，市场卸载沿用原有备份语义。
 - 工作空间快捷导入：开发视图读取当前 main session 的 `cwd`，host 识别为 uni-app / uni-app x 且未导入时显示快捷导入入口；识别失败静默隐藏，不影响手动导入。
-- 会话入口：在会话标题栏注册 HBuilderX 按钮，调用布局服务打开主面板；保留侧栏入口。
+- 会话入口：DSH 的视图 tabs 后没有独立的 action slot，因此把入口注册为 `conversation.view`（id `hbx`、order 50）排在「对话/轨迹/上下文/统计」之后；该视图直接渲染插件页面，点击后内容原位展示，不会切回 chat 或打开主面板；保留侧栏入口。
 - 项目路径：`/projects` 和 `hbx_project` 从 `HBuilder X.ini` 的 `[workspace]` 反推项目绝对路径，兼容旧 `prefs`；修复快捷导入后项目仍不可选的问题。
-- Host：`index.js`（多平台设备、删除目录护栏、`/projects/detect`、项目路径映射）、`host/installs.js`（trash/删除选项）、`host/parser.js`（platform 透传、`attachProjectPaths`）、`host/prefs.js`（`HBuilder X.ini` 合并旧 `prefs`）、`host/commands.js`（平台清单）、`host/tools.js`（设备工具平台参数、项目路径）、`host/projects.js`（uni-app / uni-app x 识别）。
-- 测试：`node --test dsh-hbx/test/unit/*.test.mjs`，108 项全部通过（2026-12-15）。
+- 账号登录 / 退出：环境页在未登录时显示 DCloud 账号表单（可选国际区账号），已登录时显示账号与「退出登录」；主机通过 `host/account.js` 调用 `cli user login/logout` 并回读 `.user.json`，密码不进入任务元数据、日志或回执。
+- Host：`index.js`（多平台设备、删除目录护栏、`/projects/detect`、项目路径映射、`account/login|logout` 路由）、`host/account.js`（账号状态检测、登录/退出命令与密码脱敏）、`host/installs.js`（trash/删除选项）、`host/parser.js`（platform 透传、`attachProjectPaths`）、`host/prefs.js`（`HBuilder X.ini` 合并旧 `prefs`）、`host/commands.js`（平台清单）、`host/tools.js`（设备工具平台参数、项目路径）、`host/projects.js`（uni-app / uni-app x 识别）。
+- 测试：`node --test dsh-hbx/test/unit/*.test.mjs`，117 项全部通过（2026-12-15）。
 
 ## 11. 实现验收截图（2026-12-15）
 
@@ -152,4 +155,4 @@
 - [环境视图 - 浅色](./assets/impl-env-light.png)
 - [环境视图 - 深色](./assets/impl-env-dark.png)
 
-Host/API 契约由 108 项单元测试覆盖；客户端布局与交互由 harness 人工验收。工作空间快捷导入组件已通过临时 jsdom 测试验证入口显示/隐藏与点击导入；会话标题栏入口也通过临时 jsdom 测试验证注册、渲染与点击打开主面板；完整 DSH 页面视觉验收仍需在已登录 GUI 中确认。
+Host/API 契约由 117 项单元测试覆盖；客户端布局与交互由 harness 人工验收。工作空间快捷导入组件已通过临时 jsdom 测试验证入口显示/隐藏与点击导入；会话视图 tab 入口通过临时 jsdom 测试验证了注册顺序（50）、原位渲染插件页面并向 `Overview` 透传 `useSessions`；账号区通过临时 jsdom 测试验证了未登录表单、失败提示、成功登录后的已登录态与退出按钮、退出后表单恢复；完整 DSH 页面视觉验收仍需在已登录 GUI 中确认。

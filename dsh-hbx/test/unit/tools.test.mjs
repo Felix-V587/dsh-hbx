@@ -201,6 +201,19 @@ test('hbx_run starts a run task and hbx_stop cancels by id', async () => {
   assert.equal(started.input.project, '/p')
   assert.equal(started.input.browser, 'Firefox')
 
+  await box.hbx_run.execute(
+    {
+      project: '/p',
+      platform: 'app-ios',
+      options: { playground: 'custom', customType: 'device', ipaPath: '/tmp/app.ipa' },
+    },
+    {},
+  )
+  const startedIos = calls.find((call) => call.name === 'launch app-ios')
+  assert.equal(startedIos.input.playground, 'custom')
+  assert.equal(startedIos.input.customType, 'device')
+  assert.equal(startedIos.input.ipaPath, '/tmp/app.ipa')
+
   const stop = await box.hbx_stop.execute({ taskId: 't1' }, {})
   assert.equal(stop.ok, true)
   assert.ok(calls.some((call) => call.name === 'cancel' && call.id === 't1'))

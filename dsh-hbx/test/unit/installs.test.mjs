@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
-import test, { beforeEach } from 'node:test'
+import test, { after, beforeEach } from 'node:test'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   activateInstall,
@@ -13,12 +14,20 @@ import {
 } from '../../host/installs.js'
 import { dataRoot } from '../../host/paths.js'
 
+const TEST_BASE = process.env.HBX_TEST_TMP || tmpdir()
+const TEST_ROOT = mkdtempSync(join(TEST_BASE, 'installs-'))
+process.env.HBX_DATA_ROOT = join(TEST_ROOT, 'plugin')
+
+after(() => {
+  rmSync(TEST_ROOT, { recursive: true, force: true })
+})
+
 beforeEach(() => {
   rmSync(join(dataRoot(), 'installs.json'), { force: true })
 })
 
 function fixtureRoot(name) {
-  const base = process.env.HBX_TEST_TMP
+  const base = TEST_BASE
   const root = join(base, name, 'HBuilderX')
   mkdirSync(root, { recursive: true })
   writeFileSync(join(root, 'cli'), '#!/bin/sh\nexit 0\n')
@@ -41,7 +50,7 @@ test('addInstall registers a real directory and activates it', () => {
 })
 
 test('addInstall rejects a directory without cli', () => {
-  const base = mkdtempSync(join(process.env.HBX_TEST_TMP, 'empty-'))
+  const base = mkdtempSync(join(TEST_ROOT, 'empty-'))
   assert.throws(() => addInstall(base), /缺少 cli/)
 })
 
@@ -72,7 +81,7 @@ test('removeInstall deletes only when asked and never deletes the active root', 
 
 test('readVersion prefers the data directory', () => {
   const root = fixtureRoot('d')
-  const dataDir = mkdtempSync(join(process.env.HBX_TEST_TMP, 'data-'))
+  const dataDir = mkdtempSync(join(TEST_ROOT, 'data-'))
   writeFileSync(join(dataDir, '.inst'), '5.38.2026112503-alpha\n')
   assert.equal(readVersion(root, dataDir), '5.38.2026112503-alpha')
 })

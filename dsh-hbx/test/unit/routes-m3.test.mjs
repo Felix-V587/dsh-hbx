@@ -36,6 +36,37 @@ case "$1" in
   version)
     echo "5.39.2026120809"
     exit 0 ;;
+  user)
+    case "$2" in
+      login)
+        prev=""
+        user=""
+        pass=""
+        for arg in "$@"; do
+          case "$prev" in
+            --username) user="$arg" ;;
+            --password) pass="$arg" ;;
+          esac
+          prev="$arg"
+        done
+        if [ "$pass" = "wrong-password" ]; then
+          echo "登录失败：密码 $pass 错误"
+          exit 0
+        fi
+        mkdir -p "$HBUILDERX_CLI_APPDATA_DIR"
+        printf '{"%s":{"token":"test"}}' "$user" > "$HBUILDERX_CLI_APPDATA_DIR/.user.json"
+        echo "登录成功"
+        exit 0 ;;
+      logout)
+        if [ -f "$HBUILDERX_CLI_APPDATA_DIR/.logout-fail" ]; then
+          echo "退出失败"
+          exit 0
+        fi
+        rm -f "$HBUILDERX_CLI_APPDATA_DIR/.user.json"
+        echo "退出成功"
+        exit 0 ;;
+    esac
+    exit 0 ;;
 esac
 exit 0
 `
@@ -245,4 +276,61 @@ test('projects/detect rejects a workspace that is not a uni-app project', async 
   assert.equal(result.status, 200)
   assert.equal(result.json.appType, null)
   assert.equal(result.json.reason, 'not-uniapp')
+})
+
+test('account login route reports the signed-in state', async () => {
+  rmSync(join(work, 'data', '.user.json'), { force: true })
+  const result = await call('POST', '/api/hbx-desktop/account/login', {
+    username: ' demo@example.com ',
+    password: 'secret',
+    global: true,
+  })
+  assert.equal(result.status, 200)
+  assert.equal(result.json.ok, true)
+  assert.equal(result.json.state.account.loggedIn, true)
+  assert.equal(result.json.state.account.account, 'demo@example.com')
+  assert.equal(result.json.result.account.account, 'demo@example.com')
+})
+
+test('account login failure hides the submitted password', async () => {
+  rmSync(join(work, 'data', '.user.json'), { force: true })
+  const result = await call('POST', '/api/hbx-desktop/account/login', {
+    username: 'demo@example.com',
+    password: 'wrong-password',
+  })
+  assert.equal(result.status, 400)
+  assert.equal(result.json.ok, false)
+  assert.match(result.json.error, /\*\*\*/)
+  assert.equal(result.json.error.includes('wrong-password'), false)
+  const state = await call('GET', '/api/hbx-desktop/state')
+  assert.equal(state.json.account.loggedIn, false)
+})
+
+test('account login validates credentials before calling the CLI', async () => {
+  const result = await call('POST', '/api/hbx-desktop/account/login', {
+    username: '   ',
+    password: 'secret',
+  })
+  assert.equal(result.status, 400)
+  assert.match(result.json.error, /请输入 DCloud 账号/)
+})
+
+test('account logout route clears and preserves the account on failure', async () => {
+  await call('POST', '/api/hbx-desktop/account/login', {
+    username: 'demo@example.com',
+    password: 'secret',
+  })
+  const marker = join(work, 'data', '.logout-fail')
+  writeFileSync(marker, '')
+  const failed = await call('POST', '/api/hbx-desktop/account/logout')
+  assert.equal(failed.status, 400)
+  assert.equal(failed.json.ok, false)
+  assert.match(failed.json.error, /退出失败/)
+  const still = await call('GET', '/api/hbx-desktop/state')
+  assert.equal(still.json.account.loggedIn, true)
+  rmSync(marker, { force: true })
+  const result = await call('POST', '/api/hbx-desktop/account/logout')
+  assert.equal(result.status, 200)
+  assert.equal(result.json.state.account.loggedIn, false)
+  assert.equal(result.json.result.account.loggedIn, false)
 })

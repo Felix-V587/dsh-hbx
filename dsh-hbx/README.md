@@ -12,7 +12,7 @@ DeepSeek Harness plugin that brings the HBuilderX Linux CLI into the harness.
 - install into a new custom directory, or replace an existing installation with
   a staged extraction, a timestamped backup, plugin restoration and rollback
 - run the HBuilderX command surface (version, project list/open, launch web /
-  app-android, config, service log) with streamed output and receipts
+  app-android / app-ios, config, service log) with streamed output and receipts
 - project list with absolute paths (from HBuilderX's `HBuilder X.ini`, with a
   legacy `prefs` fallback) and one-click run
 - device list, `logcat` follow (SSE), on-device screenshot preview and app
@@ -29,14 +29,18 @@ DeepSeek Harness plugin that brings the HBuilderX Linux CLI into the harness.
 - current workspace quick import: when the active DSH session's working
   directory is a real uni-app or uni-app x project (manifest + pages), the dev
   view offers a one-click import
-- the session title bar also has an HBuilderX entry that opens the main panel
-  and keeps the sidebar entry available
-- run Web or Android with a live log stream (SSE), stop, and receipts with
-  empty-output semantics
+- the conversation view tabs also include an HBuilderX tab after the built-in
+  views; selecting it renders the plugin page in place, and the sidebar entry
+  stays available
+- run Web, Android or iOS with a live log stream (SSE), stop, and receipts with
+  empty-output semantics; Android/iOS can use the standard base or a custom base
 - every command is classified from text, not the exit code, and failures
   attach recent service-log warnings
 - self-check card: install/CLI, service, account, DISPLAY, data-dir writability,
   disk space
+- account sign-in on the environment tab: signed-out users get a DCloud account
+  form (optional international/global flag) and signed-in users get a sign-out
+  button; the password is only sent to the single CLI login call
 - twelve agent tools (`hbx_status`, `hbx_install`, `hbx_update`, `hbx_project`,
   `hbx_run`, `hbx_stop`, `hbx_devices`, `hbx_screenshot`, `hbx_pack`,
   `hbx_pack_query`, `hbx_publish_web`, `hbx_plugin`) registered through
@@ -47,20 +51,23 @@ DeepSeek Harness plugin that brings the HBuilderX Linux CLI into the harness.
 `ext.dcloud.net.cn` requires a DCloud login (and sometimes a captcha) before it
 hands out a plugin zip URL; the page itself no longer embeds one. Installing by
 market id therefore reports a clear "需要登录 DCloud 账号" error unless the page
-exposes a direct URL. Until an authenticated session is wired up, use the
-**从 URL 安装** field with an `https` zip address (the same path the market
-install takes after download: unzip → dependencies → `reloadExtensions`).
+exposes a direct URL. The environment tab can establish the CLI's DCloud session
+via `user login`, but the market page may still require a captcha or browser
+interaction. If a market-id install fails, use the **从 URL 安装** field with an
+`https` zip address (the same path the market install takes after download:
+unzip → dependencies → `reloadExtensions`).
 
-Credentials: the certificate password for `pack certAlias` is only passed in the
-request body and argv of that single call; it is never stored in the registry,
-task metadata or logs. Inline `pack` config objects are written to a `0600`
+Credentials: the account password for `user login` and the certificate password
+for `pack certAlias` are only passed in the request body and argv of that single
+call; they are never stored in the registry, task metadata or logs. Login errors
+redact the password. Inline `pack` config objects are written to a `0600`
 temporary file under the plugin data directory and deleted when the task ends.
 
 ## Install (local bundle)
 
 Plugins → Add plugin → choose this directory → enable. The panel appears as
-**HBuilderX** in the sidebar, and an HBuilderX button is added next to the
-session title.
+**HBuilderX** in the sidebar and as an in-place tab after the conversation
+view tabs.
 
 ## Requirements
 
@@ -73,3 +80,5 @@ session title.
 
 Host: `index.js`. Client: `client.js` (loaded by the harness module loader).
 The state route is `GET /api/hbx-desktop/state`.
+Account actions use `POST /api/hbx-desktop/account/login` and
+`POST /api/hbx-desktop/account/logout`.

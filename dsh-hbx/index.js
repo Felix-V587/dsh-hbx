@@ -35,6 +35,7 @@ import { parseCertAliases, parseJsonPayload, parsePackArtifact, parsePackStatus 
 import { fetchPluginMeta, installPluginTask, listInstalled, validPluginId } from './host/market.js'
 import { createHbxTools } from './host/tools.js'
 import { detectUniAppProject } from './host/projects.js'
+import { detectAccount, runAccountAction } from './host/account.js'
 
 export const name = 'dsh-hbx'
 export const inject = ['webServer', 'subprocess', 'tools']
@@ -49,18 +50,6 @@ let updateTask = null
 let updateAbort = null
 let installTask = null
 let installAbort = null
-
-/** Only key names are read from `.user.json`; values are account tokens. */
-function detectAccount(dataDir) {
-  try {
-    const raw = readFileSync(join(dataDir, '.user.json'), 'utf8')
-    const keys = Object.keys(JSON.parse(raw))
-    if (keys.length === 0) return { loggedIn: false, account: '' }
-    return { loggedIn: true, account: keys[0] }
-  } catch {
-    return { loggedIn: false, account: '' }
-  }
-}
 
 function dataDirFor(record) {
   return record?.dataDir || defaultDataDir()
@@ -149,6 +138,7 @@ async function collectState(ctx) {
       'state',
       'installs',
       'service',
+      'account',
       'update',
       'commands',
       'run',
@@ -608,6 +598,18 @@ export function apply(ctx) {
       return stateResponse(ctx, { result: { stopped: result.stopped } })
     }),
 
+    jsonRoute('POST', `${API}/account/login`, async (body) => {
+      const record = activeOrThrow(loadRegistry())
+      const result = await runAccountAction(ctx, record, dataDirFor(record), 'login', body)
+      return stateResponse(ctx, { result })
+    }),
+
+    jsonRoute('POST', `${API}/account/logout`, async () => {
+      const record = activeOrThrow(loadRegistry())
+      const result = await runAccountAction(ctx, record, dataDirFor(record), 'logout')
+      return stateResponse(ctx, { result })
+    }),
+
     jsonRoute('POST', `${API}/update/check`, async (body) => {
       const record = pickInstall(loadRegistry(), body.id)
       const channel = body.channel === 'alpha' ? 'alpha' : 'release'
@@ -676,12 +678,12 @@ export function apply(ctx) {
       assertIdle()
       const record = activeOrThrow(loadRegistry())
       const dataDir = dataDirFor(record)
-      const platform = body.platform === 'app-android' ? 'app-android' : 'web'
-      const name = platform === 'web' ? 'launch web' : 'launch app-android'
+      const platform = ['app-android', 'app-ios', 'web'].includes(body.platform) ? body.platform : 'web'
+      const name = platform === 'web' ? 'launch web' : platform === 'app-ios' ? 'launch app-ios' : 'launch app-android'
       const input = { project: body.project, ...(body.options || {}) }
-      if (platform === 'app-android' && body.deviceId) input.deviceId = body.deviceId
+      if (platform !== 'web' && body.deviceId) input.deviceId = body.deviceId
       const argv = buildArgv(name, input)
-      const task = tasks.create('run', { name, project: body.project, platform })
+      const task = tasks.create('run', { name, project: body.project, platform, playground: input.playground })
       void executeTask(ctx, { task, install: record, dataDir, argv, timeoutMs: 30 * 60_000 })
       return stateResponse(ctx, { result: { task: task.snapshot() } })
     }),
