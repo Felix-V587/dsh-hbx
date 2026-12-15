@@ -180,6 +180,7 @@ test('hbx_devices parses tab separated device rows', async () => {
   const result = await box.hbx_devices.execute({ platform: 'android' }, {})
   assert.equal(result.data.devices[0].id, 'abc123')
   assert.equal(result.data.devices[0].name, 'Pixel 7')
+  assert.equal(result.data.devices[0].platform, 'android')
 })
 
 test('hbx_run starts a run task and hbx_stop cancels by id', async () => {

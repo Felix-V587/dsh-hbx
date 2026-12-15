@@ -239,8 +239,9 @@ function build(deps) {
       { platform: { type: 'string', description: '设备平台，默认 android。' } },
       [],
       async (args) => {
-        const task = await deps.runShort('devices list', { platform: args.platform || 'android' })
-        const devices = parseDevices(task.lines.map((entry) => entry.line))
+        const platform = args.platform || 'android'
+        const task = await deps.runShort('devices list', { platform })
+        const devices = parseDevices(task.lines.map((entry) => entry.line), platform)
         return { ok: true, receipt: `发现 ${devices.length} 台设备`, data: { devices, task: snapshot(task) } }
       },
     ),

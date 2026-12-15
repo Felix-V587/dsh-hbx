@@ -1,0 +1,1326 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HBuilderX 插件页 · 布局设计稿</title>
+  <style>
+    :root {
+      --preview-h: 44px;
+      --sans: "IBM Plex Sans", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    [data-theme="light"] {
+      --dsw-alias-bg-base: #ffffff;
+      --dsw-alias-bg-layer-1: #ffffff;
+      --dsw-alias-bg-layer-2: #f5f6f7;
+      --dsw-alias-border-l1: rgba(0, 0, 0, 0.045);
+      --dsw-alias-border-l2: rgba(0, 0, 0, 0.10);
+      --dsw-alias-label-primary: #0f1115;
+      --dsw-alias-label-secondary: rgb(97, 102, 107);
+      --dsw-alias-label-tertiary: rgb(129, 133, 140);
+      --dsw-alias-brand-primary: rgb(15, 17, 21);
+      --dsw-alias-label-primary-foreground: #ffffff;
+      --dsw-alias-state-business-primary: rgb(65, 118, 230);
+      --dsw-alias-state-success-primary: #22c55e;
+      --dsw-alias-state-warn-primary: #f59e0b;
+      --dsw-alias-state-error-primary: #ec1313;
+      --dsw-alias-state-idle-primary: rgb(162, 164, 166);
+      --mock-bg: #f1f2f4;
+      --line: var(--dsw-alias-border-l1);
+      --line-strong: var(--dsw-alias-border-l2);
+      --bg-base: var(--dsw-alias-bg-base);
+      --bg-raise: #ffffff;
+      --bg-inset: #f5f6f7;
+      --text: var(--dsw-alias-label-primary);
+      --text-2: var(--dsw-alias-label-secondary);
+      --text-3: var(--dsw-alias-label-tertiary);
+      --accent: var(--dsw-alias-state-business-primary);
+      --accent-ink: var(--dsw-alias-state-business-primary);
+      --accent-soft: rgba(65, 118, 230, 0.10);
+      --ok: var(--dsw-alias-state-success-primary);
+      --warning: var(--dsw-alias-state-warn-primary);
+      --danger: var(--dsw-alias-state-error-primary);
+      --idle: var(--dsw-alias-state-idle-primary);
+      --danger-soft: rgba(236, 19, 19, 0.07);
+      --warning-soft: rgba(245, 158, 11, 0.09);
+      --primary: var(--dsw-alias-brand-primary);
+      --primary-ink: var(--dsw-alias-label-primary-foreground);
+    }
+
+    [data-theme="dark"] {
+      --dsw-alias-bg-base: rgb(21, 21, 23);
+      --dsw-alias-bg-layer-1: rgb(35, 35, 36);
+      --dsw-alias-bg-layer-2: rgb(44, 44, 46);
+      --dsw-alias-border-l1: rgba(255, 255, 255, 0.06);
+      --dsw-alias-border-l2: rgba(255, 255, 255, 0.12);
+      --dsw-alias-label-primary: #f9fafb;
+      --dsw-alias-label-secondary: rgb(207, 211, 214);
+      --dsw-alias-label-tertiary: rgb(129, 133, 140);
+      --dsw-alias-brand-primary: #f9fafb;
+      --dsw-alias-label-primary-foreground: #0f1115;
+      --dsw-alias-state-business-primary: rgb(122, 170, 255);
+      --dsw-alias-state-success-primary: #22c55e;
+      --dsw-alias-state-warn-primary: #f59e0b;
+      --dsw-alias-state-error-primary: #f25a5a;
+      --dsw-alias-state-idle-primary: rgb(129, 133, 140);
+      --mock-bg: #0b0b0c;
+      --line: var(--dsw-alias-border-l1);
+      --line-strong: var(--dsw-alias-border-l2);
+      --bg-base: var(--dsw-alias-bg-base);
+      --bg-raise: var(--dsw-alias-bg-layer-1);
+      --bg-inset: var(--dsw-alias-bg-layer-2);
+      --text: var(--dsw-alias-label-primary);
+      --text-2: var(--dsw-alias-label-secondary);
+      --text-3: var(--dsw-alias-label-tertiary);
+      --accent: var(--dsw-alias-state-business-primary);
+      --accent-ink: var(--dsw-alias-state-business-primary);
+      --accent-soft: rgba(122, 170, 255, 0.14);
+      --ok: var(--dsw-alias-state-success-primary);
+      --warning: var(--dsw-alias-state-warn-primary);
+      --danger: var(--dsw-alias-state-error-primary);
+      --idle: var(--dsw-alias-state-idle-primary);
+      --danger-soft: rgba(242, 90, 90, 0.12);
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --primary: var(--dsw-alias-brand-primary);
+      --primary-ink: var(--dsw-alias-label-primary-foreground);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { background: var(--mock-bg); }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--mock-bg);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    svg { display: block; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      margin: -1px; padding: 0; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* Preview chrome: not part of the product design. */
+    .preview-bar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; gap: 12px;
+      height: var(--preview-h); padding: 0 20px;
+      color: var(--text-2);
+      background: color-mix(in srgb, var(--bg-raise) 92%, transparent);
+      border-bottom: 1px solid var(--line-strong);
+      backdrop-filter: blur(12px);
+      font-size: 12px;
+    }
+    .preview-bar strong { color: var(--text); font-weight: 600; }
+    .preview-bar .preview-spacer { flex: 1; }
+    .preview-bar .preview-note {
+      color: var(--text-3); padding-left: 12px; border-left: 1px solid var(--line);
+    }
+    .preview-bar button {
+      height: 28px; padding: 0 10px;
+      color: var(--text-2); background: transparent;
+      border: 1px solid var(--line-strong); border-radius: 7px;
+      font-size: 12px;
+    }
+    .preview-bar button:hover { color: var(--text); }
+
+    .page {
+      max-width: 960px; margin: 20px auto 48px;
+      background: var(--bg-base);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+    }
+    .page-inner { padding: 0 clamp(20px, 4vw, 48px) 44px; }
+
+    /* Top bar: the four-segment "preflight rail" is the page's single distinctive device. */
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center; gap: 20px;
+      padding: 26px 0 18px;
+    }
+    .topbar h1 { margin: 0; font-size: 21px; line-height: 1.3; font-weight: 650; letter-spacing: -0.015em; }
+    .topbar-sub { margin: 3px 0 0; color: var(--text-3); font-size: 12px; }
+    .status-rail {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      min-width: 496px;
+      border: 1px solid var(--line); border-radius: 10px;
+      overflow: hidden;
+    }
+    .rail-seg {
+      display: block; min-width: 0; padding: 9px 12px 10px;
+      text-align: left; background: transparent; border: 0;
+      border-left: 1px solid var(--line);
+      transition: background-color 140ms ease;
+    }
+    .rail-seg:first-child { border-left: 0; }
+    .rail-seg:hover { background: var(--bg-inset); }
+    .rail-label { display: block; color: var(--text-3); font-size: 11px; line-height: 1.4; }
+    .rail-value {
+      display: flex; align-items: center; gap: 6px;
+      margin-top: 2px; color: var(--text); font-size: 12.5px; font-weight: 600; line-height: 1.5;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .rail-meta {
+      display: block; margin-top: 1px; color: var(--text-3);
+      font-size: 11px; line-height: 1.45;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .type-pill {
+      display: inline-flex; align-items: center;
+      height: 18px; padding: 0 6px;
+      color: var(--text-2); background: var(--bg-inset);
+      border-radius: 5px; font-size: 10.5px; font-weight: 500; line-height: 1;
+      white-space: nowrap; flex: 0 0 auto;
+    }
+
+    .tabs {
+      position: sticky; top: var(--preview-h); z-index: 20;
+      display: flex; align-items: flex-end; gap: 28px;
+      padding-top: 6px;
+      background: var(--bg-base);
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      position: relative; flex: 0 0 auto;
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 38px; padding: 0 2px;
+      color: var(--text-3); background: transparent; border: 0;
+      font-size: 13px; font-weight: 500;
+    }
+    .tab:hover { color: var(--text); }
+    .tab[aria-selected="true"] { color: var(--text); font-weight: 600; }
+    .tab[aria-selected="true"]::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+      height: 2px; background: var(--accent); border-radius: 2px 2px 0 0;
+    }
+    .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 4px; }
+    .tab-count {
+      display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 5px;
+      color: var(--text-3); background: var(--bg-inset); border-radius: 9px;
+      font-size: 10.5px; font-weight: 500; line-height: 1;
+    }
+
+    .content { padding-top: 24px; }
+
+    /* Shared surfaces and controls. */
+    .section { scroll-margin-top: 102px; }
+    .section + .section { margin-top: 32px; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; letter-spacing: -0.005em; }
+    .section-note { color: var(--text-3); font-size: 12px; line-height: 1.5; }
+    .subhead {
+      margin: 20px 0 8px; color: var(--text-3); font-size: 12px; line-height: 1.5;
+    }
+    .hint { margin: 6px 0 0; color: var(--text-3); font-size: 12px; line-height: 1.6; }
+    .field-label { display: block; margin-bottom: 5px; color: var(--text-2); font-size: 12px; line-height: 1.45; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 34px; padding: 0 12px;
+      color: var(--text); background: transparent;
+      border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+      font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap;
+      transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-inset); }
+    .btn:disabled { cursor: not-allowed; opacity: 0.42; }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn.primary { color: var(--primary-ink); background: var(--primary); border-color: var(--primary); }
+    .btn.primary:hover:not(:disabled) { opacity: 0.86; background: var(--primary); }
+    .btn.ghost { border-color: transparent; color: var(--text-2); }
+    .btn.ghost:hover:not(:disabled) { color: var(--text); background: var(--bg-inset); }
+    .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 32%, transparent); }
+    .btn.danger:hover:not(:disabled) { background: var(--danger-soft); }
+    .btn.small { height: 28px; padding: 0 9px; border-radius: 7px; font-size: 11.5px; }
+    .btn.block { width: 100%; }
+
+    input[type="text"], select {
+      width: 100%; height: 34px; padding: 0 10px;
+      color: var(--text); background: var(--bg-base);
+      border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+      font-size: 12.5px; line-height: normal;
+    }
+    input::placeholder { color: var(--text-3); opacity: 0.85; }
+    input[type="text"]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+    select {
+      appearance: none;
+      padding-right: 28px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%), linear-gradient(135deg, var(--text-3) 50%, transparent 50%);
+      background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50%;
+      background-size: 4px 4px, 4px 4px;
+      background-repeat: no-repeat;
+    }
+
+    .dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--idle); }
+    .dot.ok { background: var(--ok); }
+    .dot.warn { background: var(--warning); }
+    .dot.error { background: var(--danger); }
+    .dot.idle { background: var(--idle); }
+    .dot.brand { background: var(--accent); }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 22px; padding: 0 8px;
+      background: var(--bg-inset); border-radius: 6px;
+      color: var(--text-2); font-size: 11.5px; font-weight: 500; white-space: nowrap;
+    }
+    .status-pill.success { color: var(--ok); background: color-mix(in srgb, var(--ok) 9%, transparent); }
+    .status-pill.warn { color: var(--warning); background: var(--warning-soft); }
+    .status-pill.error { color: var(--danger); background: var(--danger-soft); }
+    .status-pill.idle { color: var(--text-3); }
+
+    .log {
+      margin: 0; padding: 12px 16px 14px;
+      max-height: 220px; overflow: auto;
+      color: var(--text); background: var(--bg-inset);
+      border-top: 1px solid var(--line);
+      font-family: var(--mono); font-size: 11.5px; line-height: 1.65;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .log:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .task-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 16px;
+    }
+    .task-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .task-kind { color: var(--text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-panel, .log-panel {
+      background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    }
+    .log-panel .log { border-radius: 0 0 11px 11px; }
+
+    /* Development view. */
+    .workbench {
+      background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    }
+    .project-bar {
+      display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px;
+      align-items: start; padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .project-bar .field-label { padding-top: 6px; margin: 0; }
+    .project-picker { min-width: 0; }
+    .project-path {
+      margin-top: 4px; color: var(--text-3); font-size: 11.5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .project-bar .btn { margin-top: 0; }
+    .run-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 12px 16px; border-bottom: 1px solid var(--line);
+    }
+    .run-actions { display: flex; align-items: center; gap: 8px; }
+    .run-actions .btn.primary { min-width: 104px; }
+    .run-note { max-width: 238px; color: var(--text-3); font-size: 11.5px; line-height: 1.5; text-align: right; }
+    .task-block .log { border-radius: 0 0 11px 11px; }
+    .run-stopped { padding: 14px 16px 16px; color: var(--text-3); font-size: 12px; }
+
+    .device-list {
+      list-style: none; margin: 0; padding: 0;
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    }
+    .device-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 10px 0; border-bottom: 1px solid var(--line);
+    }
+    .device-row:last-child { border-bottom: 0; }
+    .device-main { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
+    .device-main .dot { margin-top: 7px; }
+    .device-name { font-size: 13px; font-weight: 600; line-height: 1.45; }
+    .device-meta { margin-top: 1px; color: var(--text-3); font-size: 11.5px; line-height: 1.45; }
+    .device-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }
+    .devlog { margin-top: 14px; }
+
+    /* Delivery view. */
+    .delivery-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .delivery-form { padding-right: 24px; min-width: 0; }
+    .delivery-task { border-left: 1px solid var(--line); padding-left: 24px; min-width: 0; }
+    .mode-switch {
+      display: inline-flex; gap: 2px; padding: 2px;
+      background: var(--bg-inset); border-radius: 9px;
+    }
+    .mode-btn {
+      height: 30px; padding: 0 14px;
+      color: var(--text-3); background: transparent; border: 0; border-radius: 7px;
+      font-size: 12px; font-weight: 500;
+    }
+    .mode-btn[aria-pressed="true"] {
+      color: var(--text); background: var(--bg-raise); box-shadow: 0 0 0 1px var(--line); font-weight: 600;
+    }
+    .mode-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .mode-desc { margin: 16px 0 14px; color: var(--text-2); font-size: 12px; line-height: 1.65; max-width: 36ch; }
+    .context-line { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-size: 12px; }
+    .context-line .field-label { margin: 0; }
+    .context-line strong { font-weight: 600; }
+    .delivery-note { margin: 14px 0 0; color: var(--text-3); font-size: 11.5px; line-height: 1.55; }
+    .delivery-task h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; }
+    .task-panel-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding: 14px 16px 12px;
+    }
+    .task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; color: var(--text-3); font-size: 11.5px; }
+    .task-panel .log { max-height: 290px; }
+    .task-empty { padding: 0 16px 18px; color: var(--text-3); font-size: 12px; }
+
+    /* Plugins view. */
+    .market-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .installed { padding-right: 24px; min-width: 0; }
+    .install-side { border-left: 1px solid var(--line); padding-left: 24px; min-width: 0; }
+    .plugin-list { border-top: 1px solid var(--line); }
+    .plugin-row { border-bottom: 1px solid var(--line); padding: 11px 0 12px; }
+    .plugin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .plugin-main { min-width: 0; }
+    .plugin-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; font-size: 13px; font-weight: 600; line-height: 1.5; }
+    .plugin-version { color: var(--text-3); font-size: 11.5px; font-weight: 400; }
+    .plugin-id { margin-top: 2px; color: var(--text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }
+    .plugin-confirm {
+      margin-top: 10px; padding: 10px 12px;
+      background: var(--danger-soft); border-left: 2px solid var(--danger); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+    .plugin-confirm p { margin: 0 0 9px; color: var(--text-2); font-size: 12px; line-height: 1.55; }
+    .confirm-actions { display: flex; align-items: center; gap: 6px; }
+    .empty-state { padding: 26px 0 28px; }
+    .empty-title { margin: 0; font-size: 13px; font-weight: 600; }
+    .form-stack { display: flex; flex-direction: column; gap: 14px; }
+    .input-row { display: flex; gap: 6px; }
+    .input-row input { min-width: 0; }
+    .plugin-info { padding: 9px 10px; background: var(--bg-inset); border-radius: var(--radius-sm); }
+    .plugin-info-name { font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+    .plugin-info-meta { margin-top: 1px; color: var(--text-3); font-size: 11.5px; line-height: 1.5; }
+    .form-actions { margin-top: 2px; }
+    .market-task { margin-top: 28px; }
+    .market-task .log-panel { overflow: hidden; }
+
+    /* Environment view. */
+    .install-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .install-main { padding-right: 24px; min-width: 0; }
+    .install-side { border-left: 1px solid var(--line); padding-left: 24px; min-width: 0; }
+    .install-current { padding-top: 2px; }
+    .install-version { font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; }
+    .install-facts { margin: 4px 0 0; }
+    .install-facts div { display: flex; gap: 10px; margin-top: 2px; color: var(--text-3); font-size: 11.5px; line-height: 1.5; }
+    .install-facts dt { flex: 0 0 42px; }
+    .install-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+    .install-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .update-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .update-copy { min-width: 0; color: var(--text-2); font-size: 12px; line-height: 1.5; }
+    .install-row { padding: 10px 0; border-top: 1px solid var(--line); }
+    .install-row:last-child { border-bottom: 1px solid var(--line); }
+    .install-row-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .install-row-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+    .install-row-name span { color: var(--text-3); font-size: 11.5px; font-weight: 400; }
+    .orange-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warning); display: inline-block; flex: 0 0 6px; }
+    .detected-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 9px 10px; background: var(--warning-soft); border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+    .detected-copy { min-width: 0; font-size: 12px; line-height: 1.5; }
+    .detected-copy span { display: block; color: var(--text-3); font-size: 11.5px; overflow-wrap: anywhere; }
+    .side-form { display: flex; flex-direction: column; gap: 12px; }
+    .side-field .field-label { margin-bottom: 5px; }
+    .side-field .input-row .btn { height: 34px; }
+    .env-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .env-two > section { min-width: 0; padding-right: 24px; }
+    .env-two > section + section { border-left: 1px solid var(--line); padding-left: 24px; padding-right: 0; }
+    .env-two .section-head { margin-bottom: 8px; }
+    .facts { margin: 0 0 10px; }
+    .facts div { display: flex; gap: 10px; padding: 4px 0; font-size: 12px; line-height: 1.5; }
+    .facts dt { flex: 0 0 82px; color: var(--text-3); }
+    .facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+    .checks-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 32px; }
+    .check { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+    .check .dot { margin-top: 7px; }
+    .check-label { font-size: 12px; line-height: 1.55; }
+    .check-detail { color: var(--text-3); font-size: 11.5px; line-height: 1.55; overflow-wrap: anywhere; }
+    .about-note { margin: 14px 0 0; color: var(--text-3); font-size: 11.5px; line-height: 1.55; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; z-index: 50;
+      max-width: min(90vw, 420px); padding: 9px 14px;
+      color: var(--primary-ink); background: var(--primary);
+      border-radius: 8px; font-size: 12px; line-height: 1.5;
+      opacity: 0; transform: translate(-50%, 8px); pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast[role="alert"] { color: #fff; background: var(--danger); }
+
+    .global-error {
+      margin-top: 12px; padding: 10px 12px;
+      color: var(--danger); background: var(--danger-soft);
+      border-left: 2px solid var(--danger); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 12px; line-height: 1.55;
+    }
+
+    .spin { animation: spin 700ms linear 1; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (hover: hover) {
+      .rail-seg:hover { background: var(--bg-inset); }
+    }
+
+    @media (max-width: 900px) {
+      .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 16px; }
+      .status-rail { grid-column: 1 / -1; min-width: 0; }
+      .topbar > .btn { grid-column: 2; grid-row: 1; }
+      .delivery-grid, .market-grid { grid-template-columns: 1fr; }
+      .delivery-form, .installed { padding-right: 0; }
+      .delivery-task, .install-side { border-left: 0; border-top: 1px solid var(--line); padding-left: 0; padding-top: 20px; margin-top: 20px; }
+      .task-panel .log { max-height: 240px; }
+    }
+
+    @media (max-width: 680px) {
+      .preview-bar { padding: 0 12px; gap: 8px; }
+      .preview-bar .preview-note { display: none; }
+      .page { margin: 12px 10px 24px; border-radius: 12px; }
+      .topbar { padding-top: 20px; gap: 12px; }
+      .topbar h1 { font-size: 20px; }
+      .status-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rail-seg:nth-child(3) { border-left: 0; border-top: 1px solid var(--line); }
+      .rail-seg:nth-child(4) { border-top: 1px solid var(--line); }
+      .rail-seg:nth-child(5) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+      .tabs { gap: 22px; }
+      .content { padding-top: 20px; }
+      .section + .section { margin-top: 28px; }
+      .project-bar { grid-template-columns: minmax(0, 1fr) auto; }
+      .project-bar .field-label { grid-column: 1 / -1; padding-top: 0; }
+      .project-picker { grid-column: 1; }
+      .project-bar > .btn { grid-column: 2; align-self: start; }
+      .run-bar { align-items: flex-start; flex-direction: column; gap: 9px; }
+      .run-actions { width: 100%; }
+      .run-actions .btn { flex: 1; }
+      .run-note { max-width: none; text-align: left; }
+      .device-row { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .device-actions { width: 100%; justify-content: flex-start; }
+      .delivery-form, .install-main, .env-two > section { padding-right: 0; }
+      .mode-switch { width: 100%; }
+      .mode-btn { flex: 1; }
+      .install-grid, .env-two { grid-template-columns: 1fr; }
+      .install-side, .env-two > section + section {
+        border-left: 0; border-top: 1px solid var(--line);
+        padding-left: 0; padding-top: 20px; margin-top: 20px;
+      }
+      .checks-grid { grid-template-columns: 1fr; }
+      .task-head { align-items: flex-start; flex-direction: column; gap: 6px; }
+      .task-title { flex-wrap: wrap; }
+      .task-panel-head { flex-direction: column; gap: 10px; }
+      input[type="text"], select { font-size: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <strong>HBuilderX 插件页 · 布局设计稿</strong>
+    <span class="preview-note">静态预览，不连接 HBuilderX</span>
+    <span class="preview-spacer"></span>
+    <button type="button" id="themeToggle">切换深色</button>
+  </div>
+
+  <main class="page">
+    <div class="page-inner">
+      <header class="topbar">
+        <div class="topbar-main">
+          <h1>HBuilderX</h1>
+          <p class="topbar-sub" id="installLine">Linux CLI 工作台 · 安装 5.39.2026120809</p>
+        </div>
+
+        <div class="status-rail" aria-label="开工状态">
+          <button class="rail-seg" type="button" data-jump="env" data-anchor="installSection">
+            <span class="rail-label">安装</span>
+            <span class="rail-value"><span class="dot ok" aria-hidden="true"></span>在用</span>
+            <span class="rail-meta">5.39.2026120809</span>
+          </button>
+          <button class="rail-seg" type="button" data-jump="env" data-anchor="serviceSection">
+            <span class="rail-label">服务</span>
+            <span class="rail-value"><span class="dot ok" aria-hidden="true"></span>运行中</span>
+            <span class="rail-meta">PID 4821</span>
+          </button>
+          <button class="rail-seg" type="button" data-jump="env" data-anchor="accountSection">
+            <span class="rail-label">账号</span>
+            <span class="rail-value"><span class="dot ok" aria-hidden="true"></span>已登录</span>
+            <span class="rail-meta">loong</span>
+          </button>
+          <button class="rail-seg" type="button" data-jump="dev" data-anchor="devicesSection">
+            <span class="rail-label">项目</span>
+            <span class="rail-value"><span class="dot ok" aria-hidden="true"></span><span id="railProject">uniapp-scs</span></span>
+            <span class="rail-meta">当前项目</span>
+          </button>
+          <button class="rail-seg" type="button" data-jump="dev" data-anchor="devicesSection">
+            <span class="rail-label">设备</span>
+            <span class="rail-value"><span class="dot ok" aria-hidden="true"></span>2 台在线</span>
+            <span class="rail-meta">Android 1 · iOS 1</span>
+          </button>
+        </div>
+
+        <button class="btn ghost" type="button" id="recheck">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <path d="M21 3v6h-6"></path>
+          </svg>
+          重新检测
+        </button>
+      </header>
+
+      <div class="global-error" id="globalError" hidden role="alert"></div>
+
+      <nav class="tabs" role="tablist" aria-label="HBuilderX 工作台">
+        <button class="tab" type="button" role="tab" id="tab-dev" aria-controls="view-dev" aria-selected="true" tabindex="0">开发</button>
+        <button class="tab" type="button" role="tab" id="tab-deliver" aria-controls="view-deliver" aria-selected="false" tabindex="-1">交付</button>
+        <button class="tab" type="button" role="tab" id="tab-plugins" aria-controls="view-plugins" aria-selected="false" tabindex="-1">插件 <span class="tab-count" id="pluginTabCount">3</span></button>
+        <button class="tab" type="button" role="tab" id="tab-env" aria-controls="view-env" aria-selected="false" tabindex="-1">环境</button>
+      </nav>
+
+      <div class="content">
+        <!-- 开发 -->
+        <section class="section" id="view-dev" role="tabpanel" aria-labelledby="tab-dev">
+          <div class="section-head">
+            <h2>项目与运行</h2>
+            <span class="section-note">运行日志按任务收在这里</span>
+          </div>
+
+          <div class="workbench">
+            <div class="project-bar">
+              <label class="field-label" for="projectSelect">项目</label>
+              <div class="project-picker">
+                <select id="projectSelect">
+                  <option value="uniapp-scs" data-path="/home/loong/work/uniapp-scs" selected>uniapp-scs</option>
+                  <option value="admin-dashboard" data-path="/home/loong/work/admin-dashboard">admin-dashboard</option>
+                  <option value="mobile-playground" data-path="/home/loong/work/mobile-playground">mobile-playground</option>
+                </select>
+                <div class="project-path mono" id="projectPath">/home/loong/work/uniapp-scs</div>
+              </div>
+              <button class="btn ghost" type="button" id="importProject">导入项目</button>
+            </div>
+
+            <div class="run-bar">
+              <div class="run-actions">
+                <button class="btn primary" type="button" id="runWeb">运行 Web</button>
+                <button class="btn" type="button" id="runAndroid">运行 Android</button>
+              </div>
+              <span class="run-note">Android 由 HBuilderX 决定目标设备</span>
+            </div>
+
+            <div class="task-block">
+              <div class="task-head">
+                <div class="task-title">
+                  <span class="status-pill success"><span class="dot ok" aria-hidden="true"></span>已完成</span>
+                  <span class="task-kind">Web 运行日志</span>
+                </div>
+                <button class="btn ghost small" type="button" id="clearRunLog">清空日志</button>
+              </div>
+              <pre class="log" id="runLog" tabindex="0" aria-label="Web 运行日志">[14:21:06] 开始运行 Web
+[14:21:06] 项目：uniapp-scs
+[14:21:07] 使用 HBuilderX 5.39.2026120809
+[14:21:08] 编译资源...
+[14:21:13] 编译完成
+[14:21:14] 已启动开发服务器 http://localhost:8080</pre>
+            </div>
+          </div>
+
+          <section class="section" id="devicesSection">
+            <div class="section-head" style="margin-top: 30px; margin-bottom: 12px;">
+              <h2>设备与调试</h2>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="section-note">多平台各查一次后合并展示</span>
+                <button class="btn ghost small" type="button" id="refreshDevices">刷新设备</button>
+              </div>
+            </div>
+
+            <ul class="device-list">
+              <li class="device-row">
+                <div class="device-main">
+                  <span class="dot ok" aria-hidden="true"></span>
+                  <div>
+                    <div class="device-name">Pixel 7 <span class="type-pill">Android</span></div>
+                    <div class="device-meta mono">emulator-5554 · Android 14</div>
+                  </div>
+                </div>
+                <div class="device-actions">
+                  <button class="btn small" type="button" data-device-action="screenshot">截图</button>
+                  <button class="btn small" type="button" data-device-action="restart">重启 App</button>
+                  <button class="btn small ghost" type="button" data-device-action="devlog">跟随日志</button>
+                </div>
+              </li>
+              <li class="device-row">
+                <div class="device-main">
+                  <span class="dot ok" aria-hidden="true"></span>
+                  <div>
+                    <div class="device-name">iPhone 15 Pro <span class="type-pill">iOS</span></div>
+                    <div class="device-meta mono">00008101-001A2C3E · iOS 18.1</div>
+                  </div>
+                </div>
+                <div class="device-actions">
+                  <button class="btn small" type="button" data-device-action="screenshot">截图</button>
+                  <button class="btn small" type="button" data-device-action="restart">重启 App</button>
+                  <button class="btn small ghost" type="button" data-device-action="devlog">跟随日志</button>
+                </div>
+              </li>
+            </ul>
+
+            <div class="log-panel devlog" id="devLogPanel">
+              <div class="task-head">
+                <div class="task-title">
+                  <span class="status-pill success"><span class="dot ok" aria-hidden="true"></span>已完成</span>
+                  <span class="task-kind">Pixel 7 · 调试日志</span>
+                </div>
+                <button class="btn ghost small" type="button" id="clearDevLog">清空日志</button>
+              </div>
+              <pre class="log" id="devLog" tabindex="0" aria-label="Pixel 7 调试日志">[14:22:01] 已连接设备 Pixel 7
+[14:22:03] App 启动完成
+[14:22:06] HBuilderX 监听已就绪</pre>
+            </div>
+          </section>
+        </section>
+
+        <!-- 交付 -->
+        <section class="section" id="view-deliver" role="tabpanel" aria-labelledby="tab-deliver" hidden>
+          <div class="delivery-grid">
+            <div class="delivery-form">
+              <div class="mode-switch" role="group" aria-label="交付方式">
+                <button class="mode-btn" type="button" data-mode="h5" aria-pressed="false">H5 发行</button>
+                <button class="mode-btn" type="button" data-mode="cloud" aria-pressed="true">云打包</button>
+              </div>
+
+              <div data-mode-panel="h5" hidden>
+                <p class="mode-desc">使用当前项目生成 H5 发行包。</p>
+                <div class="context-line">
+                  <span class="field-label">项目</span>
+                  <strong id="deliverProjectH5">uniapp-scs</strong>
+                </div>
+                <button class="btn primary" type="button" id="publishWeb">发行 H5</button>
+              </div>
+
+              <div data-mode-panel="cloud">
+                <p class="mode-desc">提交到 DCloud 云端打包。Android 与 iOS 使用同一份项目配置。</p>
+                <div class="context-line">
+                  <span class="field-label">项目</span>
+                  <strong id="deliverProjectCloud">uniapp-scs</strong>
+                </div>
+                <label class="field-label" for="packPlatform">平台</label>
+                <input type="text" id="packPlatform" value="android" placeholder="android" autocomplete="off" spellcheck="false">
+                <p class="hint">多个平台用逗号分隔，例如 android,ios。</p>
+                <div style="margin-top: 16px;">
+                  <button class="btn primary" type="button" id="startPack">提交云打包</button>
+                </div>
+              </div>
+
+              <p class="delivery-note">一次只运行一个交付任务；运行中的任务会固定在右侧。</p>
+            </div>
+
+            <aside class="task-panel" aria-label="交付任务">
+              <div class="task-panel-head">
+                <div>
+                  <h2>云打包任务</h2>
+                  <div class="task-meta">
+                    <span class="status-pill warn"><span class="dot warn" aria-hidden="true"></span>运行中</span>
+                    <span>正在编译资源</span>
+                  </div>
+                </div>
+                <button class="btn danger small" type="button" id="cancelPack">取消云端打包</button>
+              </div>
+              <pre class="log" tabindex="0" aria-label="云打包日志">[14:32:08] 正在提交云端打包
+[14:32:10] 任务已创建
+[14:32:14] 正在编译资源
+[14:32:21] 正在生成 Android 安装包</pre>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 插件 -->
+        <section class="section" id="view-plugins" role="tabpanel" aria-labelledby="tab-plugins" hidden>
+          <div class="market-grid">
+            <section class="installed">
+              <div class="section-head">
+                <h2>已安装插件</h2>
+                <span class="section-note"><span id="pluginCount">3</span> 个</span>
+              </div>
+
+              <div id="pluginList">
+                <ul class="plugin-list" id="pluginRows" style="list-style: none; margin: 0; padding: 0;">
+                  <li class="plugin-row" data-plugin-row>
+                    <div class="plugin-header">
+                      <div class="plugin-main">
+                        <div class="plugin-name">TypeScript 编译 <span class="plugin-version">1.0.6</span></div>
+                        <div class="plugin-id mono">compile-typescript</div>
+                      </div>
+                      <button class="btn small danger" type="button" data-uninstall="compile-typescript">卸载</button>
+                    </div>
+                    <div class="plugin-confirm" hidden>
+                      <p>卸载后插件不再加载，并从 HBuilderX 插件目录移走；原目录会保留为备份。</p>
+                      <div class="confirm-actions">
+                        <button class="btn small danger" type="button" data-confirm-uninstall="compile-typescript">卸载插件</button>
+                        <button class="btn small ghost" type="button" data-cancel-uninstall>保留</button>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="plugin-row" data-plugin-row>
+                    <div class="plugin-header">
+                      <div class="plugin-main">
+                        <div class="plugin-name">Sass/SCSS 编译 <span class="plugin-version">1.0.0</span></div>
+                        <div class="plugin-id mono">compile-scss</div>
+                      </div>
+                      <button class="btn small danger" type="button" data-uninstall="compile-scss">卸载</button>
+                    </div>
+                    <div class="plugin-confirm" hidden>
+                      <p>卸载后插件不再加载，并从 HBuilderX 插件目录移走；原目录会保留为备份。</p>
+                      <div class="confirm-actions">
+                        <button class="btn small danger" type="button" data-confirm-uninstall="compile-scss">卸载插件</button>
+                        <button class="btn small ghost" type="button" data-cancel-uninstall>保留</button>
+                      </div>
+                    </div>
+                  </li>
+                  <li class="plugin-row" data-plugin-row>
+                    <div class="plugin-header">
+                      <div class="plugin-main">
+                        <div class="plugin-name">uni-app 编译器 <span class="plugin-version">3.0.0</span></div>
+                        <div class="plugin-id mono">uniapp-cli</div>
+                      </div>
+                      <button class="btn small danger" type="button" data-uninstall="uniapp-cli">卸载</button>
+                    </div>
+                    <div class="plugin-confirm" hidden>
+                      <p>卸载后插件不再加载，并从 HBuilderX 插件目录移走；原目录会保留为备份。</p>
+                      <div class="confirm-actions">
+                        <button class="btn small danger" type="button" data-confirm-uninstall="uniapp-cli">卸载插件</button>
+                        <button class="btn small ghost" type="button" data-cancel-uninstall>保留</button>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+                <div class="empty-state" id="pluginsEmpty" hidden>
+                  <p class="empty-title">还没有安装插件</p>
+                  <p class="hint">从右侧安装第一个插件。安装完成后，它会出现在这里。</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="install-side">
+              <div class="section-head">
+                <h2>安装或更新</h2>
+                <span class="section-note">从插件 ID 开始</span>
+              </div>
+
+              <form class="form-stack" id="installForm">
+                <div>
+                  <label class="field-label" for="pluginId">插件 ID</label>
+                  <div class="input-row">
+                    <input type="text" id="pluginId" value="compile-typescript" placeholder="compile-typescript" autocomplete="off" spellcheck="false">
+                    <button class="btn" type="button" id="queryPlugin">查询</button>
+                  </div>
+                </div>
+
+                <div class="plugin-info" id="pluginInfo">
+                  <div class="plugin-info-name">TypeScript 编译</div>
+                  <div class="plugin-info-meta">版本 1.0.6 · 已安装，可更新</div>
+                </div>
+
+                <div>
+                  <label class="field-label" for="pluginUrl">下载地址（可选）</label>
+                  <input type="text" id="pluginUrl" placeholder="https://…zip" autocomplete="off" spellcheck="false">
+                  <p class="hint">只填 ID 时会尝试读取市场页面；如果市场要求登录 DCloud 账号，安装会失败。</p>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn primary block" type="submit" id="installPlugin">安装或更新</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <section class="section market-task" id="marketTask" hidden aria-live="polite">
+            <div class="section-head">
+              <h2>安装任务</h2>
+              <button class="btn ghost small" type="button" id="clearMarketTask">清空</button>
+            </div>
+            <div class="log-panel">
+              <div class="task-head">
+                <div class="task-title">
+                  <span class="status-pill warn" id="marketTaskStatus"><span class="dot warn" aria-hidden="true"></span>运行中</span>
+                  <span class="task-kind" id="marketTaskKind">compile-typescript</span>
+                </div>
+                <span class="section-note" id="marketTaskNote">直链安装</span>
+              </div>
+              <pre class="log" id="marketTaskLog" tabindex="0" aria-label="安装任务日志"></pre>
+            </div>
+          </section>
+        </section>
+
+        <!-- 环境 -->
+        <section class="section" id="view-env" role="tabpanel" aria-labelledby="tab-env" hidden>
+          <section class="section" id="installSection">
+            <div class="section-head">
+              <h2>安装与更新</h2>
+              <span class="section-note">只读取注册表，不写入安装目录</span>
+            </div>
+            <div class="install-grid">
+              <div class="install-main">
+                <div class="install-current">
+                  <div class="install-version">HBuilderX 5.39.2026120809</div>
+                  <dl class="install-facts">
+                    <div><dt>通道</dt><dd>release</dd></div>
+                    <div><dt>目录</dt><dd class="mono">/home/loong/.local/share/hbuilderx</dd></div>
+                  </dl>
+                  <div class="install-actions">
+                    <button class="btn small" type="button" id="refreshVersion">刷新版本</button>
+                  </div>
+                </div>
+
+                <div class="update-row">
+                  <div class="update-copy" id="updateCopy">已是最新版本</div>
+                  <button class="btn small" type="button" id="checkUpdate">检查更新</button>
+                </div>
+
+                <div class="subhead">其他安装</div>
+                <div class="install-row">
+                  <div class="install-row-head">
+                    <div class="install-row-name">5.38.2026112206 <span>/home/loong/opt/HBuilderX-5.38</span></div>
+                    <div style="display: flex; align-items: center; gap: 4px;">
+                      <button class="btn small" type="button" data-activate-install="5.38.2026112206">启用</button>
+                      <button class="btn small ghost" type="button" data-remove-install="5.38.2026112206">移除</button>
+                    </div>
+                  </div>
+                  <div class="plugin-confirm" data-remove-confirm hidden>
+                    <p>从注册表移除此安装。勾选后同时删除目录以释放磁盘；删除在用安装会被拒绝。</p>
+                    <label style="display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-2); margin-bottom: 9px;">
+                      <input type="checkbox" data-delete-files style="width: 14px; height: 14px;">
+                      同时删除 /home/loong/opt/HBuilderX-5.38
+                    </label>
+                    <div class="confirm-actions">
+                      <button class="btn small danger" type="button" data-confirm-remove>移除安装</button>
+                      <button class="btn small ghost" type="button" data-cancel-remove>保留</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="install-side">
+                <div class="detected-row">
+                  <div class="detected-copy">检测到未登记的安装 5.40.2026121001<span class="mono">/opt/hbuilderx-5.40</span></div>
+                  <button class="btn small" type="button" id="registerDetected">登记</button>
+                </div>
+
+                <div class="side-form">
+                  <div class="side-field">
+                    <label class="field-label" for="existingPath">已有安装目录</label>
+                    <div class="input-row">
+                      <input type="text" id="existingPath" placeholder="/path/to/HBuilderX" autocomplete="off" spellcheck="false">
+                      <button class="btn" type="button" id="addExisting">添加目录</button>
+                    </div>
+                  </div>
+
+                  <div class="side-field">
+                    <label class="field-label" for="downloadPath">下载安装到</label>
+                    <div class="input-row">
+                      <input type="text" id="downloadPath" placeholder="/home/you/.local/opt/HBuilderX" autocomplete="off" spellcheck="false">
+                      <button class="btn primary" type="button" id="downloadInstall">下载安装</button>
+                    </div>
+                    <p class="hint">下载 zip 后解压安装；不会覆盖当前在用安装。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" id="serviceSection">
+            <div class="env-two">
+              <section id="serviceBlock">
+                <div class="section-head">
+                  <h2>服务</h2>
+                  <span class="status-pill success"><span class="dot ok" aria-hidden="true"></span>运行中</span>
+                </div>
+                <dl class="facts">
+                  <div><dt>PID</dt><dd class="mono">4821</dd></div>
+                  <div><dt>控制管道</dt><dd class="mono">/tmp/hbx-4821.sock</dd></div>
+                  <div><dt>锁文件</dt><dd class="mono">/tmp/hbx.lock</dd></div>
+                </dl>
+                <button class="btn small danger" type="button" id="stopService">停止服务</button>
+              </section>
+
+              <section id="accountSection">
+                <div class="section-head">
+                  <h2>账号</h2>
+                  <span class="status-pill success"><span class="dot ok" aria-hidden="true"></span>已登录</span>
+                </div>
+                <dl class="facts">
+                  <div><dt>账号</dt><dd>loong</dd></div>
+                </dl>
+                <p class="hint">云打包与发行需要登录 DCloud 账号。</p>
+              </section>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h2>自检</h2>
+              <span class="status-pill success"><span class="dot ok" aria-hidden="true"></span>全部通过</span>
+            </div>
+            <div class="checks-grid">
+              <div class="check">
+                <span class="dot ok" aria-hidden="true"></span>
+                <div><div class="check-label">安装与 CLI</div><div class="check-detail">HBuilderX 5.39 已登记</div></div>
+              </div>
+              <div class="check">
+                <span class="dot ok" aria-hidden="true"></span>
+                <div><div class="check-label">服务</div><div class="check-detail">运行中</div></div>
+              </div>
+              <div class="check">
+                <span class="dot ok" aria-hidden="true"></span>
+                <div><div class="check-label">账号</div><div class="check-detail">已登录</div></div>
+              </div>
+              <div class="check">
+                <span class="dot ok" aria-hidden="true"></span>
+                <div><div class="check-label">图形环境</div><div class="check-detail">DISPLAY=:0</div></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h2>数据与关于</h2>
+              <span class="section-note">hbx-desktop</span>
+            </div>
+            <dl class="facts">
+              <div><dt>数据目录</dt><dd class="mono">/home/loong/.local/share/hbx-desktop</dd></div>
+              <div><dt>平台</dt><dd>linux x64</dd></div>
+              <div><dt>插件版本</dt><dd>0.4.1</dd></div>
+            </dl>
+            <p class="about-note">所有安装、运行和发布操作都由本机 HBuilderX CLI 执行。</p>
+          </section>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const page = document.querySelector('.page');
+      const views = ['dev', 'deliver', 'plugins', 'env'];
+      const tabs = [...document.querySelectorAll('.tab')];
+      const toastEl = document.getElementById('toast');
+      let toastTimer;
+      let marketTimer;
+
+      function toast(message, isError = false) {
+        toastEl.textContent = message;
+        toastEl.setAttribute('role', isError ? 'alert' : 'status');
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function normalizeView(value) {
+        return views.includes(value) ? value : 'dev';
+      }
+
+      function setHash(view) {
+        try {
+          history.replaceState(null, '', `#${view}`);
+        } catch (_) {
+          /* file preview can restrict history */
+        }
+      }
+
+      function activateTab(view, options = {}) {
+        const target = normalizeView(view);
+        tabs.forEach((tab) => {
+          const id = tab.id.replace('tab-', '');
+          const active = id === target;
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          tab.tabIndex = active ? 0 : -1;
+        });
+        views.forEach((id) => {
+          const panel = document.getElementById(`view-${id}`);
+          if (panel) panel.hidden = id !== target;
+        });
+        if (options.hash !== false) setHash(target);
+        if (options.focus) document.getElementById(`tab-${target}`)?.focus();
+        if (options.scroll !== false) {
+          page.scrollIntoView({ block: 'start', behavior: 'auto' });
+        }
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activateTab(tab.id.replace('tab-', ''), { scroll: true });
+        });
+      });
+
+      document.querySelector('.tabs').addEventListener('keydown', (event) => {
+        const current = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+        if (current < 0) return;
+        let next;
+        if (event.key === 'ArrowRight') next = (current + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        activateTab(tabs[next].id.replace('tab-', ''), { focus: true });
+      });
+
+      const initial = normalizeView((location.search.match(/[?&]view=([^&]+)/) || [])[1] || location.hash.slice(1));
+      if (initial !== 'dev') activateTab(initial, { scroll: false });
+
+      // Status rail navigates to the thing it reports.
+      document.querySelectorAll('.rail-seg').forEach((seg) => {
+        seg.addEventListener('click', () => {
+          const view = seg.dataset.jump;
+          activateTab(view, { scroll: false });
+          if (seg.dataset.anchor) {
+            requestAnimationFrame(() => {
+              document.getElementById(seg.dataset.anchor)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            });
+          } else {
+            page.scrollIntoView({ block: 'start', behavior: 'auto' });
+          }
+        });
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', (event) => {
+        const root = document.documentElement;
+        const dark = root.getAttribute('data-theme') === 'dark';
+        root.setAttribute('data-theme', dark ? 'light' : 'dark');
+        event.currentTarget.textContent = dark ? '切换深色' : '切换浅色';
+      });
+
+      document.getElementById('recheck').addEventListener('click', (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        const icon = button.querySelector('svg');
+        icon?.classList.add('spin');
+        setTimeout(() => {
+          button.disabled = false;
+          icon?.classList.remove('spin');
+          toast('已重新检测：安装、服务与账号都可用');
+        }, 800);
+      });
+
+      // Development view.
+      const projectSelect = document.getElementById('projectSelect');
+      const projectPath = document.getElementById('projectPath');
+      const railProject = document.getElementById('railProject');
+
+      function syncProject() {
+        const option = projectSelect.selectedOptions[0];
+        const name = option?.value || '未选择';
+        projectPath.textContent = option?.dataset.path || '—';
+        railProject.textContent = name;
+        document.getElementById('deliverProjectH5').textContent = name;
+        document.getElementById('deliverProjectCloud').textContent = name;
+      }
+      projectSelect.addEventListener('change', syncProject);
+      syncProject();
+
+      document.getElementById('clearRunLog').addEventListener('click', () => {
+        document.getElementById('runLog').textContent = '日志已清空。运行 Web 或 Android 后会在这里显示输出。';
+      });
+      document.getElementById('clearDevLog').addEventListener('click', () => {
+        document.getElementById('devLog').textContent = '日志已清空。在设备行选择“跟随日志”后会在这里显示输出。';
+      });
+      document.getElementById('refreshDevices').addEventListener('click', () => toast('已刷新设备列表'));
+      document.getElementById('importProject').addEventListener('click', () => toast('设计稿：导入项目后，项目会出现在选择器中'));
+      document.getElementById('runWeb').addEventListener('click', () => toast('设计稿：运行 Web 会在上方任务区显示日志'));
+      document.getElementById('runAndroid').addEventListener('click', () => toast('设计稿：运行 Android 会使用 HBuilderX 选择的目标设备'));
+      document.querySelectorAll('[data-device-action]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const action = button.dataset.deviceAction;
+          if (action === 'devlog') toast('设计稿：开始跟随 Pixel 7 日志');
+          else toast(`设计稿：已触发 Pixel 7 的${action === 'screenshot' ? '截图' : '重启 App'}`);
+        });
+      });
+
+      // Delivery view.
+      document.querySelectorAll('.mode-btn').forEach((button) => {
+        button.addEventListener('click', () => {
+          const mode = button.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach((item) => {
+            item.setAttribute('aria-pressed', item.dataset.mode === mode ? 'true' : 'false');
+          });
+          document.querySelectorAll('[data-mode-panel]').forEach((panel) => {
+            panel.hidden = panel.dataset.modePanel !== mode;
+          });
+        });
+      });
+      document.getElementById('startPack').addEventListener('click', () => toast('设计稿：提交云打包后，右侧任务会进入运行中'));
+      document.getElementById('publishWeb').addEventListener('click', () => toast('设计稿：H5 发行会在右侧显示发布任务'));
+      document.getElementById('cancelPack').addEventListener('click', () => toast('设计稿：取消云端打包会先确认，再停止任务'));
+
+      // Plugins view.
+      const pluginRows = document.getElementById('pluginRows');
+      const pluginCount = document.getElementById('pluginCount');
+      const pluginTabCount = document.getElementById('pluginTabCount');
+      const pluginsEmpty = document.getElementById('pluginsEmpty');
+      const installForm = document.getElementById('installForm');
+      const marketTask = document.getElementById('marketTask');
+      const marketTaskLog = document.getElementById('marketTaskLog');
+      const marketTaskStatus = document.getElementById('marketTaskStatus');
+      const marketTaskKind = document.getElementById('marketTaskKind');
+      const marketTaskNote = document.getElementById('marketTaskNote');
+
+      function updatePluginCounts() {
+        const count = pluginRows.querySelectorAll('[data-plugin-row]').length;
+        pluginCount.textContent = String(count);
+        pluginTabCount.textContent = String(count);
+        pluginsEmpty.hidden = count !== 0;
+        pluginRows.hidden = count === 0;
+      }
+
+      function setPill(element, kind, text) {
+        element.className = `status-pill ${kind}`;
+        element.innerHTML = `<span class="dot ${kind === 'success' ? 'ok' : kind}" aria-hidden="true"></span>${text}`;
+      }
+
+      function appendMarketLog(line) {
+        marketTaskLog.textContent += (marketTaskLog.textContent ? '\n' : '') + line;
+        marketTaskLog.scrollTop = marketTaskLog.scrollHeight;
+      }
+
+      document.getElementById('queryPlugin').addEventListener('click', () => {
+        const id = document.getElementById('pluginId').value.trim();
+        if (!id) {
+          toast('请先填写插件 ID', true);
+          return;
+        }
+        document.getElementById('pluginInfo').querySelector('.plugin-info-name').textContent = 'TypeScript 编译';
+        document.getElementById('pluginInfo').querySelector('.plugin-info-meta').textContent = '版本 1.0.6 · 已安装，可更新';
+        toast('设计稿：已读取插件信息');
+      });
+
+      installForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const id = document.getElementById('pluginId').value.trim();
+        const url = document.getElementById('pluginUrl').value.trim();
+        if (!id) {
+          document.getElementById('pluginId').focus();
+          toast('请填写插件 ID', true);
+          return;
+        }
+        clearTimeout(marketTimer);
+        marketTask.hidden = false;
+        marketTaskLog.textContent = '';
+        marketTaskKind.textContent = id;
+        marketTaskNote.textContent = url ? '直链安装' : '未提供下载地址';
+        appendMarketLog(`[resolve] ${id}`);
+        if (!url) {
+          setPill(marketTaskStatus, 'error', '需要登录');
+          appendMarketLog('[error] 市场页面要求登录 DCloud 账号。');
+          appendMarketLog('[hint] 填写直链 zip，或先在 HBuilderX 中登录后重试。');
+          toast('只填 ID 时，市场页面可能要求登录 DCloud 账号', true);
+          return;
+        }
+        setPill(marketTaskStatus, 'warn', '运行中');
+        appendMarketLog(`[download] ${url}`);
+        marketTimer = setTimeout(() => {
+          appendMarketLog('[install] 解压插件包');
+          appendMarketLog('[done] 插件已安装或更新');
+          setPill(marketTaskStatus, 'success', '已完成');
+          marketTaskNote.textContent = '直链安装 · 已完成';
+          toast('设计稿：插件已安装或更新');
+        }, 900);
+      });
+
+      document.getElementById('clearMarketTask').addEventListener('click', () => {
+        clearTimeout(marketTimer);
+        marketTask.hidden = true;
+        marketTaskLog.textContent = '';
+      });
+
+      pluginRows.addEventListener('click', (event) => {
+        const uninstall = event.target.closest('[data-uninstall]');
+        if (uninstall) {
+          const row = uninstall.closest('[data-plugin-row]');
+          row.querySelector('.plugin-header').hidden = true;
+          row.querySelector('.plugin-confirm').hidden = false;
+          row.querySelector('[data-confirm-uninstall]').focus();
+          return;
+        }
+        const cancel = event.target.closest('[data-cancel-uninstall]');
+        if (cancel) {
+          const row = cancel.closest('[data-plugin-row]');
+          row.querySelector('.plugin-confirm').hidden = true;
+          row.querySelector('.plugin-header').hidden = false;
+          row.querySelector('[data-uninstall]').focus();
+          return;
+        }
+        const confirm = event.target.closest('[data-confirm-uninstall]');
+        if (confirm) {
+          const row = confirm.closest('[data-plugin-row]');
+          const id = confirm.dataset.confirmUninstall;
+          row.remove();
+          updatePluginCounts();
+          toast(`已卸载 ${id}（设计稿演示）`);
+        }
+      });
+      updatePluginCounts();
+
+      // Environment view.
+      document.getElementById('checkUpdate').addEventListener('click', (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        button.textContent = '检查中…';
+        setTimeout(() => {
+          button.disabled = false;
+          button.textContent = '已是最新';
+          document.getElementById('updateCopy').textContent = '检查完成，当前没有可用更新';
+          setTimeout(() => { button.textContent = '检查更新'; }, 1600);
+        }, 700);
+      });
+      document.getElementById('refreshVersion').addEventListener('click', () => toast('已刷新当前安装的版本'));
+      document.getElementById('registerDetected').addEventListener('click', () => toast('设计稿：已登记检测到的安装'));
+      document.getElementById('addExisting').addEventListener('click', () => toast('设计稿：添加已有安装目录'));
+      document.getElementById('downloadInstall').addEventListener('click', () => toast('设计稿：下载安装会在当前环境内显示进度'));
+      document.getElementById('stopService').addEventListener('click', () => toast('设计稿：停止服务会改变顶部服务状态'));
+      document.querySelectorAll('[data-activate-install]').forEach((button) => {
+        button.addEventListener('click', () => toast(`设计稿：启用 HBuilderX ${button.dataset.activateInstall}`));
+      });
+      document.querySelectorAll('[data-remove-install]').forEach((button) => {
+        button.addEventListener('click', () => {
+          button.closest('.install-row').querySelector('[data-remove-confirm]').hidden = false;
+          button.hidden = true;
+        });
+      });
+      document.querySelectorAll('[data-remove-confirm]').forEach((block) => {
+        block.addEventListener('click', (event) => {
+          if (event.target.matches('[data-cancel-remove]')) {
+            block.hidden = true;
+            block.closest('.install-row').querySelector('[data-remove-install]').hidden = false;
+            toast('设计稿：保留该安装');
+          } else if (event.target.matches('[data-confirm-remove]')) {
+            const deleteFiles = block.querySelector('[data-delete-files]').checked;
+            block.hidden = true;
+            block.closest('.install-row').querySelector('[data-remove-install]').hidden = false;
+            toast(deleteFiles ? '设计稿：已移除并删除目录' : '设计稿：已从注册表移除');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

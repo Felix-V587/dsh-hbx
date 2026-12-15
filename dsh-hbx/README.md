@@ -26,6 +26,9 @@ DeepSeek Harness plugin that brings the HBuilderX Linux CLI into the harness.
   `plugins/.removed-<id>-<ts>`)
 - project list (names resolved to paths from the HBuilderX workspace file) and
   import by absolute path
+- current workspace quick import: when the active DSH session's working
+  directory is a real uni-app or uni-app x project (manifest + pages), the dev
+  view offers a one-click import
 - run Web or Android with a live log stream (SSE), stop, and receipts with
   empty-output semantics
 - every command is classified from text, not the exit code, and failures

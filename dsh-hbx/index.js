@@ -26,7 +26,7 @@ import { applyUpdate, checkUpdate, ensureDiskSpace, installFromTarball, listBack
 import { downloadFile, remoteMd5 } from './host/download.js'
 import { formatBytes } from './host/versions.js'
 import { TaskManager } from './host/tasks.js'
-import { buildArgv, isLongCommand } from './host/commands.js'
+import { buildArgv, DEVICE_PLATFORMS, isLongCommand } from './host/commands.js'
 import { executeTask } from './host/runner.js'
 import { parseDevices, parseLaunchStatus, parseProjects } from './host/parser.js'
 import { recentWarnings } from './host/serviceLog.js'
@@ -34,6 +34,7 @@ import { readWorkspacePaths } from './host/prefs.js'
 import { parseCertAliases, parseJsonPayload, parsePackArtifact, parsePackStatus } from './host/pack.js'
 import { fetchPluginMeta, installPluginTask, listInstalled, validPluginId } from './host/market.js'
 import { createHbxTools } from './host/tools.js'
+import { detectUniAppProject } from './host/projects.js'
 
 export const name = 'dsh-hbx'
 export const inject = ['webServer', 'subprocess', 'tools']
@@ -531,8 +532,33 @@ export function apply(ctx) {
     }),
 
     jsonRoute('POST', `${API}/installs/remove`, async (body) => {
-      const removed = removeInstall(String(body.id || ''))
-      return stateResponse(ctx, { result: { removed: { id: removed.id, root: removed.root } } })
+      const id = String(body.id || '')
+      const deleteFiles = body.deleteFiles === true
+      const registry = loadRegistry()
+      const record = registry.installs.find((item) => item.id === id)
+      if (!record) throw new Error('安装不存在')
+      if (deleteFiles) {
+        if (record.id === registry.activeId) {
+          throw new Error('不能删除当前在用安装的目录，请先切换到其他安装')
+        }
+        if (longRunning() || updateTask?.status === 'running' || installTask?.status === 'running') {
+          throw new Error('有任务正在运行，先停止再移除安装环境')
+        }
+        if (record.dataDir && serviceStatus(record.dataDir).running) {
+          throw new Error('该安装的服务正在运行，先停止服务再删除目录')
+        }
+      }
+      const removed = removeInstall(id, { deleteFiles })
+      return stateResponse(ctx, {
+        result: {
+          removed: {
+            id: removed.id,
+            root: removed.root,
+            filesDeleted: removed.filesDeleted,
+            cleanupWarning: removed.cleanupWarning || '',
+          },
+        },
+      })
     }),
 
     jsonRoute('POST', `${API}/installs/refresh`, async (body) => {
@@ -634,6 +660,11 @@ export function apply(ctx) {
       return { ok: true, projects, receipt: task.receipt, lines }
     }),
 
+    queryRoute(`${API}/projects/detect`, (url) => ({
+      ok: true,
+      ...detectUniAppProject(url.searchParams.get('path') || ''),
+    })),
+
     jsonRoute('POST', `${API}/projects/open`, async (body) => {
       const record = activeOrThrow(loadRegistry())
       const dataDir = dataDirFor(record)
@@ -673,9 +704,43 @@ export function apply(ctx) {
     queryRoute(`${API}/devices`, async (url) => {
       const record = activeOrThrow(loadRegistry())
       const dataDir = dataDirFor(record)
-      const platform = url.searchParams.get('platform') || 'android'
-      const task = await runShort(ctx, record, dataDir, 'devices list', { platform })
-      return { ok: true, devices: parseDevices(linesOf(task)), receipt: task.receipt }
+      const requested = url.searchParams.get('platforms') || url.searchParams.get('platform') || ''
+      const platforms = requested
+        ? [...new Set(requested.split(',').map((value) => value.trim()).filter(Boolean))]
+        : DEVICE_PLATFORMS
+      const unknown = platforms.filter((platform) => !DEVICE_PLATFORMS.includes(platform))
+      if (unknown.length > 0) throw new Error(`不支持的平台：${unknown.join(', ')}`)
+      const outcomes = await Promise.all(
+        platforms.map(async (platform) => {
+          try {
+            const task = await runShort(ctx, record, dataDir, 'devices list', { platform })
+            return { platform, devices: parseDevices(linesOf(task), platform), receipt: task.receipt }
+          } catch (error) {
+            return { platform, error: String(error?.message ?? error) }
+          }
+        }),
+      )
+      const seen = new Set()
+      const devices = []
+      const platformErrors = []
+      for (const outcome of outcomes) {
+        if (outcome.error) {
+          platformErrors.push({ platform: outcome.platform, error: outcome.error })
+          continue
+        }
+        for (const device of outcome.devices) {
+          const key = `${outcome.platform}:${device.id}`
+          if (seen.has(key)) continue
+          seen.add(key)
+          devices.push(device)
+        }
+      }
+      return {
+        ok: true,
+        devices,
+        platformErrors,
+        receipt: platformErrors.length > 0 ? `${devices.length} 台设备，${platformErrors.length} 个平台查询失败` : `发现 ${devices.length} 台设备`,
+      }
     }),
 
     jsonRoute('POST', `${API}/devices/restart`, async (body) => {

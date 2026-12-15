@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test, { beforeEach } from 'node:test'
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   activateInstall,
@@ -58,6 +58,16 @@ test('activate and remove keep the registry consistent', () => {
   removeInstall(first.id)
   assert.equal(activeInstall().id, second.id)
   assert.equal(loadRegistry().installs.length, 1)
+})
+
+test('removeInstall deletes only when asked and never deletes the active root', () => {
+  const first = addInstall(fixtureRoot('delete-a')).record
+  const second = addInstall(fixtureRoot('delete-b')).record
+  assert.throws(() => removeInstall(second.id, { deleteFiles: true }), /不能删除当前在用安装/)
+  removeInstall(first.id, { deleteFiles: true })
+  assert.equal(existsSync(first.root), false)
+  assert.equal(loadRegistry().installs.length, 1)
+  assert.equal(loadRegistry().activeId, second.id)
 })
 
 test('readVersion prefers the data directory', () => {

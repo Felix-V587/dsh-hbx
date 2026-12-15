@@ -59,13 +59,13 @@ export function detectPackStage(line) {
  * Device rows: `<id>` alone, or `<id>\t<name>` / `<id>  <name>`. The CLI has
  * printed both shapes across versions, so accept either.
  */
-export function parseDevices(lines) {
+export function parseDevices(lines, platform = '') {
   return (lines || [])
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => {
       const parts = line.split(/\t+|\s{2,}/)
-      if (parts.length >= 2) return { id: parts[0], name: parts.slice(1).join(' ') }
-      return { id: line, name: line }
+      const base = parts.length >= 2 ? { id: parts[0], name: parts.slice(1).join(' ') } : { id: line, name: line }
+      return platform ? { ...base, platform } : base
     })
 }

@@ -17,7 +17,8 @@ function text(argv, name, value) {
   return argv
 }
 
-const PLATFORMS = new Set(['android', 'ios-iPhone', 'ios-simulator', 'mp-harmony', 'app-harmony'])
+export const DEVICE_PLATFORMS = ['android', 'ios-iPhone', 'ios-simulator', 'mp-harmony', 'app-harmony']
+const PLATFORMS = new Set(DEVICE_PLATFORMS)
 
 /** Command registry: only these shapes can be executed. */
 export const COMMANDS = {

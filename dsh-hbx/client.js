@@ -13,22 +13,48 @@ window.__ModuleLoader__.load({
     const { useCallback, useEffect, useRef, useState } = React
 
     const API = 'api/hbx-desktop'
+    const CSS = ".hbx {\n  --hbx-sans: var(--dsh-font-family-text, \"IBM Plex Sans\", \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif);\n  --hbx-mono: var(--dsh-font-family-code, \"JetBrains Mono\", \"SFMono-Regular\", ui-monospace, Menlo, Consolas, \"Liberation Mono\", monospace);\n  --hbx-bg-base: var(--dsw-alias-bg-base, #ffffff);\n  --hbx-bg-raise: var(--dsw-alias-bg-layer-1, #ffffff);\n  --hbx-bg-inset: var(--dsw-alias-bg-layer-2, #f5f6f7);\n  --hbx-line: var(--dsw-alias-border-l1, rgba(0, 0, 0, 0.045));\n  --hbx-line-strong: var(--dsw-alias-border-l2, rgba(0, 0, 0, 0.10));\n  --hbx-text: var(--dsw-alias-label-primary, #0f1115);\n  --hbx-text-2: var(--dsw-alias-label-secondary, rgb(97, 102, 107));\n  --hbx-text-3: var(--dsw-alias-label-tertiary, rgb(129, 133, 140));\n  --hbx-brand: var(--dsw-alias-brand-primary, #0f1115);\n  --hbx-primary-ink: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-base, #ffffff));\n  --hbx-accent: var(--dsw-alias-state-business-primary, #4176e6);\n  --hbx-ok: var(--dsw-alias-state-success-primary, #22c55e);\n  --hbx-warning: var(--dsw-alias-state-warn-primary, #f59e0b);\n  --hbx-danger: var(--dsw-alias-state-error-primary, #ec1313);\n  --hbx-idle: var(--dsw-alias-state-idle-primary, rgb(162, 164, 166));\n  --hbx-danger-soft: color-mix(in srgb, var(--hbx-danger) 8%, transparent);\n  --hbx-warning-soft: color-mix(in srgb, var(--hbx-warning) 9%, transparent);\n  max-width: 960px;\n  margin: 0 auto;\n  color: var(--hbx-text);\n  font-family: var(--hbx-sans);\n  font-size: 13px;\n  line-height: 1.6;\n  -webkit-font-smoothing: antialiased;\n  text-rendering: optimizeLegibility;\n}\n.hbx, .hbx * { box-sizing: border-box; }\n.hbx [hidden] { display: none !important; }\n.hbx button, .hbx input, .hbx select { font: inherit; color: inherit; }\n.hbx button { cursor: pointer; }\n.hbx svg { display: block; }\n.hbx .mono { font-family: var(--hbx-mono); font-variant-numeric: tabular-nums; }\n\n.hbx.loading-page { padding: 28px 0 48px; }\n.hbx .loading-title { color: var(--hbx-text-2); font-size: 13px; }\n\n.hbx .topbar {\n  display: grid;\n  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) auto;\n  align-items: center;\n  gap: 20px;\n  padding: 26px 0 18px;\n}\n.hbx .topbar h1 { margin: 0; font-size: 21px; line-height: 1.3; font-weight: 650; letter-spacing: -0.015em; }\n.hbx .topbar-main { min-width: 0; }\n.hbx .topbar-sub { margin: 3px 0 0; color: var(--hbx-text-3); font-size: 12px; overflow-wrap: anywhere; }\n.hbx .status-rail {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  min-width: 0;\n  border: 1px solid var(--hbx-line);\n  border-radius: 10px;\n  overflow: hidden;\n}\n.hbx .rail-seg {\n  display: block;\n  min-width: 0;\n  padding: 9px 12px 10px;\n  text-align: left;\n  background: transparent;\n  border: 0;\n  border-left: 1px solid var(--hbx-line);\n  transition: background-color 140ms ease;\n}\n.hbx .rail-seg:first-child { border-left: 0; }\n.hbx .rail-seg:hover { background: var(--hbx-bg-inset); }\n.hbx .rail-seg:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -2px; }\n.hbx .rail-label { display: block; color: var(--hbx-text-3); font-size: 11px; line-height: 1.4; }\n.hbx .rail-value {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin-top: 2px;\n  color: var(--hbx-text);\n  font-size: 12.5px;\n  font-weight: 600;\n  line-height: 1.5;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.hbx .rail-meta {\n  display: block;\n  margin-top: 1px;\n  color: var(--hbx-text-3);\n  font-size: 11px;\n  line-height: 1.45;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.hbx .type-pill {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  padding: 0 6px;\n  color: var(--hbx-text-2);\n  background: var(--hbx-bg-inset);\n  border-radius: 5px;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  flex: 0 0 auto;\n}\n\n.hbx .tabs {\n  position: sticky;\n  top: 0;\n  z-index: 20;\n  display: flex;\n  align-items: flex-end;\n  gap: 28px;\n  padding-top: 6px;\n  background: var(--hbx-bg-base);\n  border-bottom: 1px solid var(--hbx-line);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.hbx .tabs::-webkit-scrollbar { display: none; }\n.hbx .tab {\n  position: relative;\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  height: 38px;\n  padding: 0 2px;\n  color: var(--hbx-text-3);\n  background: transparent;\n  border: 0;\n  font-size: 13px;\n  font-weight: 500;\n}\n.hbx .tab:hover { color: var(--hbx-text); }\n.hbx .tab[aria-selected=\"true\"] { color: var(--hbx-text); font-weight: 600; }\n.hbx .tab[aria-selected=\"true\"]::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: -1px;\n  height: 2px;\n  background: var(--hbx-accent);\n  border-radius: 2px 2px 0 0;\n}\n.hbx .tab:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -4px; border-radius: 4px; }\n.hbx .tab-count {\n  display: inline-grid;\n  place-items: center;\n  min-width: 17px;\n  height: 17px;\n  padding: 0 5px;\n  color: var(--hbx-text-3);\n  background: var(--hbx-bg-inset);\n  border-radius: 9px;\n  font-size: 10.5px;\n  font-weight: 500;\n  line-height: 1;\n}\n\n.hbx .content { padding-top: 24px; }\n.hbx .section { scroll-margin-top: 56px; }\n.hbx .section + .section { margin-top: 32px; }\n.hbx .section-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  margin-bottom: 12px;\n}\n.hbx .section-head-actions { display: flex; align-items: center; gap: 10px; }\n.hbx .section-head h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; letter-spacing: -0.005em; }\n.hbx .section-note { color: var(--hbx-text-3); font-size: 12px; line-height: 1.5; }\n.hbx .subhead { margin: 20px 0 8px; color: var(--hbx-text-3); font-size: 12px; line-height: 1.5; }\n.hbx .hint { margin: 6px 0 0; color: var(--hbx-text-3); font-size: 12px; line-height: 1.6; }\n.hbx .field-label { display: block; margin-bottom: 5px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.45; }\n.hbx .inline-warning { margin: 6px 0 0; color: var(--hbx-warning); font-size: 12px; line-height: 1.55; }\n.hbx .mono { font-family: var(--hbx-mono); font-variant-numeric: tabular-nums; }\n\n.hbx .btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 12px;\n  color: var(--hbx-text);\n  background: transparent;\n  border: 1px solid var(--hbx-line-strong);\n  border-radius: 8px;\n  font-size: 12px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;\n}\n.hbx .btn:hover:not(:disabled) { background: var(--hbx-bg-inset); }\n.hbx .btn:disabled { cursor: not-allowed; opacity: 0.42; }\n.hbx .btn:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: 2px; }\n.hbx .btn.primary { color: var(--hbx-primary-ink); background: var(--hbx-brand); border-color: var(--hbx-brand); }\n.hbx .btn.primary:hover:not(:disabled) { opacity: 0.86; background: var(--hbx-brand); }\n.hbx .btn.ghost { border-color: transparent; color: var(--hbx-text-2); }\n.hbx .btn.ghost:hover:not(:disabled) { color: var(--hbx-text); background: var(--hbx-bg-inset); }\n.hbx .btn.danger { color: var(--hbx-danger); border-color: color-mix(in srgb, var(--hbx-danger) 32%, transparent); }\n.hbx .btn.danger:hover:not(:disabled) { background: var(--hbx-danger-soft); }\n.hbx .btn.small { height: 28px; padding: 0 9px; border-radius: 7px; font-size: 11.5px; }\n.hbx .btn.block { width: 100%; }\n\n.hbx input[type=\"text\"], .hbx select {\n  width: 100%;\n  height: 34px;\n  padding: 0 10px;\n  color: var(--hbx-text);\n  background: var(--hbx-bg-base);\n  border: 1px solid var(--hbx-line-strong);\n  border-radius: 8px;\n  font-size: 12.5px;\n  line-height: normal;\n}\n.hbx input::placeholder { color: var(--hbx-text-3); opacity: 0.85; }\n.hbx input[type=\"text\"]:focus, .hbx select:focus { outline: 2px solid var(--hbx-accent); outline-offset: 1px; border-color: transparent; }\n.hbx select {\n  appearance: none;\n  padding-right: 28px;\n  background-image: linear-gradient(45deg, transparent 50%, var(--hbx-text-3) 50%), linear-gradient(135deg, var(--hbx-text-3) 50%, transparent 50%);\n  background-position: calc(100% - 15px) 50%, calc(100% - 11px) 50%;\n  background-size: 4px 4px, 4px 4px;\n  background-repeat: no-repeat;\n}\n.hbx input[type=\"checkbox\"] { accent-color: var(--hbx-accent); }\n\n.hbx .dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--hbx-idle); }\n.hbx .dot.ok { background: var(--hbx-ok); }\n.hbx .dot.warn { background: var(--hbx-warning); }\n.hbx .dot.error { background: var(--hbx-danger); }\n.hbx .dot.idle { background: var(--hbx-idle); }\n.hbx .status-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 22px;\n  padding: 0 8px;\n  background: var(--hbx-bg-inset);\n  border-radius: 6px;\n  color: var(--hbx-text-2);\n  font-size: 11.5px;\n  font-weight: 500;\n  white-space: nowrap;\n}\n.hbx .status-pill.success { color: var(--hbx-ok); background: color-mix(in srgb, var(--hbx-ok) 9%, transparent); }\n.hbx .status-pill.warn { color: var(--hbx-warning); background: var(--hbx-warning-soft); }\n.hbx .status-pill.error { color: var(--hbx-danger); background: var(--hbx-danger-soft); }\n.hbx .status-pill.idle { color: var(--hbx-text-3); }\n\n.hbx .progress { height: 4px; margin-top: 8px; overflow: hidden; background: var(--hbx-line); border-radius: 99px; }\n.hbx .progress > span { display: block; height: 100%; width: 0; background: var(--hbx-accent); border-radius: 99px; }\n.hbx .progress > span.indeterminate { width: 35%; animation: hbx-progress 1.1s ease-in-out infinite; }\n@keyframes hbx-progress { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }\n\n.hbx .log {\n  margin: 0;\n  padding: 12px 16px 14px;\n  max-height: 220px;\n  overflow: auto;\n  color: var(--hbx-text);\n  background: var(--hbx-bg-inset);\n  border-top: 1px solid var(--hbx-line);\n  font-family: var(--hbx-mono);\n  font-size: 11.5px;\n  line-height: 1.65;\n  white-space: pre-wrap;\n  word-break: break-word;\n}\n.hbx .log:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: -2px; }\n.hbx .task-panel, .hbx .log-panel { background: var(--hbx-bg-raise); border: 1px solid var(--hbx-line); border-radius: 12px; overflow: hidden; }\n.hbx .task-panel .log { max-height: 290px; }\n.hbx .task-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }\n.hbx .task-title { display: flex; align-items: center; gap: 9px; min-width: 0; }\n.hbx .task-kind { color: var(--hbx-text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.hbx .task-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }\n.hbx .task-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px 12px; }\n.hbx .task-panel-head h2 { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; }\n.hbx .task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; color: var(--hbx-text-3); font-size: 11.5px; }\n.hbx .task-empty { padding: 0 16px 16px; color: var(--hbx-text-3); font-size: 12px; line-height: 1.55; }\n.hbx .task-note { margin-top: 16px; padding: 10px 12px; background: var(--hbx-bg-inset); border-radius: 8px; }\n.hbx .task-note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; }\n.hbx .task-note-text { margin-top: 4px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .task-note-text.error { color: var(--hbx-danger); }\n\n.hbx .empty-state { padding: 22px 0 24px; }\n.hbx .empty-title { margin: 0; font-size: 13px; font-weight: 600; }\n.hbx .empty-state .hint { margin-top: 4px; }\n\n.hbx .workbench { background: var(--hbx-bg-raise); border: 1px solid var(--hbx-line); border-radius: 12px; overflow: hidden; }\n.hbx .project-bar {\n  display: grid;\n  grid-template-columns: 40px minmax(0, 1fr) auto;\n  gap: 10px;\n  align-items: start;\n  padding: 14px 16px 12px;\n  border-bottom: 1px solid var(--hbx-line);\n  scroll-margin-top: 56px;\n}\n.hbx .project-bar .field-label { padding-top: 6px; margin: 0; }\n.hbx .project-picker { min-width: 0; }\n.hbx .project-path { margin-top: 4px; color: var(--hbx-text-3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.hbx .run-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--hbx-line); }\n.hbx .run-actions { display: flex; align-items: center; gap: 8px; }\n.hbx .run-actions .btn.primary { min-width: 104px; }\n.hbx .run-note { max-width: 238px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; text-align: right; }\n.hbx .import-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--hbx-line); }\n.hbx .import-bar input { min-width: 0; flex: 1; }\n.hbx .task-panel + .task-panel { margin-top: 0; }\n.hbx .workbench .task-panel { border: 0; border-radius: 0; }\n.hbx .workbench .task-panel .log { border-radius: 0; }\n.hbx .workbench .task-empty { padding-bottom: 16px; }\n\n.hbx .devices-section { margin-top: 30px; }\n.hbx .device-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hbx-line); border-bottom: 1px solid var(--hbx-line); }\n.hbx .device-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--hbx-line); }\n.hbx .device-row:last-child { border-bottom: 0; }\n.hbx .device-main { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }\n.hbx .device-main .dot { margin-top: 7px; }\n.hbx .device-name { font-size: 13px; font-weight: 600; line-height: 1.45; }\n.hbx .device-meta { margin-top: 1px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }\n.hbx .device-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; }\n.hbx .devlog { margin-top: 14px; }\n.hbx .shot { margin-top: 14px; }\n.hbx .shot-title { margin-bottom: 6px; color: var(--hbx-text-3); font-size: 12px; }\n.hbx .shot img { display: block; max-width: 100%; border: 1px solid var(--hbx-line); border-radius: 8px; }\n\n.hbx .delivery-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }\n.hbx .delivery-form { padding-right: 24px; min-width: 0; }\n.hbx .delivery-task { border-left: 1px solid var(--hbx-line); padding-left: 24px; min-width: 0; }\n.hbx .mode-switch { display: inline-flex; gap: 2px; padding: 2px; background: var(--hbx-bg-inset); border-radius: 9px; }\n.hbx .mode-btn { height: 30px; padding: 0 14px; color: var(--hbx-text-3); background: transparent; border: 0; border-radius: 7px; font-size: 12px; font-weight: 500; }\n.hbx .mode-btn[aria-pressed=\"true\"] { color: var(--hbx-text); background: var(--hbx-bg-raise); box-shadow: 0 0 0 1px var(--hbx-line); font-weight: 600; }\n.hbx .mode-btn:focus-visible { outline: 2px solid var(--hbx-accent); outline-offset: 1px; }\n.hbx .mode-desc { margin: 16px 0 14px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.65; max-width: 36ch; }\n.hbx .context-line { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-size: 12px; }\n.hbx .context-line .field-label { margin: 0; }\n.hbx .context-line strong { font-weight: 600; }\n.hbx .delivery-note { margin: 14px 0 0; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; }\n.hbx .submit-row { margin-top: 16px; }\n\n.hbx .market-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }\n.hbx .installed { padding-right: 24px; min-width: 0; }\n.hbx .install-side { padding-left: 24px; min-width: 0; border-left: 1px solid var(--hbx-line); }\n.hbx .plugin-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hbx-line); }\n.hbx .plugin-row { border-bottom: 1px solid var(--hbx-line); padding: 11px 0 12px; }\n.hbx .plugin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }\n.hbx .plugin-main { min-width: 0; }\n.hbx .plugin-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; font-size: 13px; font-weight: 600; line-height: 1.5; }\n.hbx .plugin-version { color: var(--hbx-text-3); font-size: 11.5px; font-weight: 400; }\n.hbx .plugin-id { margin-top: 2px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .plugin-confirm { margin-top: 10px; padding: 10px 12px; background: var(--hbx-danger-soft); border-left: 2px solid var(--hbx-danger); border-radius: 0 8px 8px 0; }\n.hbx .plugin-confirm p { margin: 0 0 9px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.55; }\n.hbx .confirm-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }\n.hbx .form-stack { display: flex; flex-direction: column; gap: 14px; }\n.hbx .input-row { display: flex; gap: 6px; }\n.hbx .input-row input { min-width: 0; }\n.hbx .plugin-info { padding: 9px 10px; background: var(--hbx-bg-inset); border-radius: 8px; }\n.hbx .plugin-info-name { font-size: 12.5px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .plugin-info-meta { margin-top: 1px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .market-task { margin-top: 28px; }\n\n.hbx .install-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }\n.hbx .install-main { padding-right: 24px; min-width: 0; }\n.hbx .install-current { padding-top: 2px; }\n.hbx .install-version { font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; }\n.hbx .install-facts { margin: 4px 0 0; }\n.hbx .install-facts div { display: flex; gap: 10px; margin-top: 2px; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; }\n.hbx .install-facts dt { flex: 0 0 42px; }\n.hbx .install-facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }\n.hbx .install-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }\n.hbx .update-row { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hbx-line); }\n.hbx .update-copy { min-width: 0; color: var(--hbx-text-2); font-size: 12px; line-height: 1.5; }\n.hbx .update-row .install-actions { margin-top: 10px; }\n.hbx .install-row { padding: 10px 0; border-top: 1px solid var(--hbx-line); }\n.hbx .install-row:last-child { border-bottom: 1px solid var(--hbx-line); }\n.hbx .install-row-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }\n.hbx .install-row-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; font-size: 12.5px; font-weight: 600; line-height: 1.5; min-width: 0; }\n.hbx .install-row-name > span { color: var(--hbx-text-3); font-size: 11.5px; font-weight: 400; overflow-wrap: anywhere; }\n.hbx .install-row-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }\n.hbx .detected-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; background: var(--hbx-warning-soft); border-radius: 8px; margin-bottom: 14px; }\n.hbx .detected-copy { min-width: 0; font-size: 12px; line-height: 1.5; }\n.hbx .detected-copy span { display: block; color: var(--hbx-text-3); font-size: 11.5px; overflow-wrap: anywhere; }\n.hbx .side-form { display: flex; flex-direction: column; gap: 12px; }\n.hbx .side-field .field-label { margin-bottom: 5px; }\n.hbx .check-line { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 9px; color: var(--hbx-text-2); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .check-line input { margin-top: 3px; flex: 0 0 auto; }\n.hbx .env-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }\n.hbx .env-two > section { min-width: 0; padding-right: 24px; scroll-margin-top: 56px; }\n.hbx .env-two > section + section { border-left: 1px solid var(--hbx-line); padding-left: 24px; padding-right: 0; }\n.hbx .env-two .section-head { margin-bottom: 8px; }\n.hbx .facts { margin: 0 0 10px; }\n.hbx .facts div { display: flex; gap: 10px; padding: 4px 0; font-size: 12px; line-height: 1.5; }\n.hbx .facts dt { flex: 0 0 82px; color: var(--hbx-text-3); }\n.hbx .facts dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }\n.hbx .checks-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 32px; }\n.hbx .check { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }\n.hbx .check .dot { margin-top: 7px; }\n.hbx .check-label { font-size: 12px; line-height: 1.55; }\n.hbx .check-detail { color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; overflow-wrap: anywhere; }\n.hbx .about-note { margin: 14px 0 0; color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.55; }\n\n.hbx .toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 100;\n  max-width: min(90vw, 420px);\n  padding: 9px 14px;\n  color: var(--hbx-primary-ink);\n  background: var(--hbx-brand);\n  border-radius: 8px;\n  font-size: 12px;\n  line-height: 1.5;\n  opacity: 0;\n  transform: translate(-50%, 8px);\n  pointer-events: none;\n  transition: opacity 160ms ease, transform 160ms ease;\n}\n.hbx .toast.show { opacity: 1; transform: translate(-50%, 0); }\n.hbx .toast.error { color: #fff; background: var(--hbx-danger); }\n.hbx .global-error {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 10px;\n  margin-top: 12px;\n  padding: 10px 12px;\n  color: var(--hbx-danger);\n  background: var(--hbx-danger-soft);\n  border-left: 2px solid var(--hbx-danger);\n  border-radius: 0 8px 8px 0;\n  font-size: 12px;\n  line-height: 1.55;\n}\n.hbx .global-error > span { min-width: 0; overflow-wrap: anywhere; }\n.hbx .error-dismiss { flex: 0 0 auto; padding: 0 2px; color: inherit; background: transparent; border: 0; font-size: 18px; line-height: 1; opacity: 0.7; }\n.hbx .error-dismiss:hover { opacity: 1; }\n.hbx .spin { animation: hbx-spin 700ms linear 1; }\n@keyframes hbx-spin { to { transform: rotate(360deg); } }\n\n@media (hover: hover) {\n  .hbx .rail-seg:hover { background: var(--hbx-bg-inset); }\n}\n@media (max-width: 900px) {\n  .hbx .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 16px; }\n  .hbx .status-rail { grid-column: 1 / -1; min-width: 0; }\n  .hbx .topbar > .btn { grid-column: 2; grid-row: 1; }\n  .hbx .delivery-grid, .hbx .market-grid { grid-template-columns: 1fr; }\n  .hbx .delivery-form, .hbx .installed { padding-right: 0; }\n  .hbx .delivery-task, .hbx .market-grid .install-side { border-left: 0; border-top: 1px solid var(--hbx-line); padding-left: 0; padding-top: 20px; margin-top: 20px; }\n  .hbx .task-panel .log { max-height: 240px; }\n}\n@media (max-width: 680px) {\n  .hbx .topbar { padding-top: 20px; gap: 12px; }\n  .hbx .topbar h1 { font-size: 20px; }\n  .hbx .status-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  .hbx .rail-seg:nth-child(3) { border-left: 0; border-top: 1px solid var(--hbx-line); }\n  .hbx .rail-seg:nth-child(4) { border-top: 1px solid var(--hbx-line); }\n  .hbx .rail-seg:nth-child(5) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hbx-line); }\n  .hbx .tabs { gap: 22px; }\n  .hbx .content { padding-top: 20px; }\n  .hbx .section + .section { margin-top: 28px; }\n  .hbx .project-bar { grid-template-columns: minmax(0, 1fr) auto; }\n  .hbx .project-bar .field-label { grid-column: 1 / -1; padding-top: 0; }\n  .hbx .project-picker { grid-column: 1; }\n  .hbx .project-bar > .btn { grid-column: 2; align-self: start; }\n  .hbx .run-bar { align-items: flex-start; flex-direction: column; gap: 9px; }\n  .hbx .run-actions { width: 100%; }\n  .hbx .run-actions .btn { flex: 1; }\n  .hbx .run-note { max-width: none; text-align: left; }\n  .hbx .device-row { align-items: flex-start; flex-direction: column; gap: 8px; }\n  .hbx .device-actions { width: 100%; justify-content: flex-start; }\n  .hbx .delivery-form, .hbx .install-main, .hbx .env-two > section { padding-right: 0; }\n  .hbx .mode-switch { width: 100%; }\n  .hbx .mode-btn { flex: 1; }\n  .hbx .install-grid, .hbx .env-two { grid-template-columns: 1fr; }\n  .hbx .install-grid > .install-side, .hbx .env-two > section + section {\n    border-left: 0;\n    border-top: 1px solid var(--hbx-line);\n    padding-left: 0;\n    padding-top: 20px;\n    margin-top: 20px;\n  }\n  .hbx .checks-grid { grid-template-columns: 1fr; }\n  .hbx .task-head { align-items: flex-start; flex-direction: column; gap: 6px; }\n  .hbx .task-title { flex-wrap: wrap; }\n  .hbx .task-panel-head { flex-direction: column; gap: 10px; }\n  .hbx input[type=\"text\"], .hbx select { font-size: 16px; }\n  .hbx .import-bar { flex-wrap: wrap; }\n  .hbx .import-bar input { flex-basis: 100%; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .hbx *, .hbx *::before, .hbx *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }\n}\n.hbx .task-panel > .task-empty:first-child { padding-top: 14px; }\n.hbx .update-copy.error { color: var(--hbx-danger); }\n\n.hbx .workspace-import {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 11px 16px;\n  background: color-mix(in srgb, var(--hbx-accent) 4%, transparent);\n  border-bottom: 1px solid var(--hbx-line);\n}\n.hbx .workspace-import-main {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 6px 8px;\n  min-width: 0;\n}\n.hbx .workspace-import-label { color: var(--hbx-text-3); font-size: 11.5px; line-height: 1.5; }\n.hbx .workspace-import-path { min-width: 0; color: var(--hbx-text-2); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }\n.hbx .workspace-import .btn { flex: 0 0 auto; }\n@media (max-width: 680px) {\n  .hbx .workspace-import { align-items: stretch; flex-direction: column; gap: 8px; }\n  .hbx .workspace-import .btn { width: 100%; }\n}\n"
 
-    const colors = {
-      bg: 'var(--dsw-alias-bg-base, #ffffff)',
-      layer: 'var(--dsw-alias-bg-layer-1, #f6f7f9)',
-      layer2: 'var(--dsw-alias-bg-layer-2, #eceef2)',
-      border: 'var(--dsw-alias-border-l1, #d8dbe0)',
-      text: 'var(--dsw-alias-label-primary, #1f2328)',
-      muted: 'var(--dsw-alias-label-secondary, #5b636d)',
-      brand: 'var(--dsw-alias-brand-primary, #1f6feb)',
-      ok: 'var(--dsw-alias-state-success-primary, #1a7f37)',
-      warn: 'var(--dsw-alias-state-warn-primary, #9a6700)',
-      error: 'var(--dsw-alias-state-error-primary, #cf222e)',
-      idle: 'var(--dsw-alias-state-idle-primary, #8c959f)',
+    const TABS = [
+      { id: 'dev', label: '开发' },
+      { id: 'deliver', label: '交付' },
+      { id: 'plugins', label: '插件' },
+      { id: 'env', label: '环境' },
+    ]
+
+    const TASK_LABELS = {
+      running: '运行中',
+      succeeded: '已完成',
+      failed: '失败',
+      cancelled: '已取消',
     }
 
-    const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace'
+    const TASK_TONES = {
+      running: 'warn',
+      succeeded: 'success',
+      failed: 'error',
+      cancelled: 'idle',
+    }
+
+    const PHASES = {
+      checking: '检查更新',
+      downloading: '下载',
+      extracting: '解压',
+      stopping: '停止服务',
+      swapping: '替换',
+      'restoring-plugins': '恢复插件',
+      starting: '启动服务',
+      pruning: '清理备份',
+      'rolling-back': '回滚',
+    }
+
+    const DEVICE_LABELS = {
+      android: 'Android',
+      'ios-iPhone': 'iOS 真机',
+      'ios-simulator': 'iOS 模拟器',
+      'mp-harmony': '鸿蒙小程序',
+      'app-harmony': 'HarmonyOS',
+    }
 
     function HbxIcon() {
       return h(
@@ -41,291 +67,485 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function Dot({ color }) {
-      return h('span', {
-        'aria-hidden': true,
-        style: { display: 'inline-block', width: 8, height: 8, borderRadius: 999, background: color, marginRight: 8, flex: '0 0 auto' },
-      })
+    function RefreshIcon({ spinning }) {
+      return h(
+        'svg',
+        {
+          className: spinning ? 'spin' : undefined,
+          viewBox: '0 0 24 24',
+          width: 14,
+          height: 14,
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 2,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': true,
+        },
+        h('path', { d: 'M21 12a9 9 0 1 1-2.64-6.36' }),
+        h('path', { d: 'M21 3v6h-6' }),
+      )
     }
 
-    function Button({ children, onClick, disabled, tone }) {
-      const accent = tone === 'primary' ? colors.brand : tone === 'danger' ? colors.error : colors.border
+    function Dot({ tone }) {
+      return h('span', { className: `dot ${tone || 'idle'}`, 'aria-hidden': true })
+    }
+
+    function Pill({ tone, children }) {
+      return h(
+        'span',
+        { className: `status-pill ${tone || 'idle'}` },
+        h(Dot, { tone: toneDot(tone) }),
+        children,
+      )
+    }
+
+    function Btn({ children, onClick, disabled, tone, size, block, type, dataFocus, title, key: _key, ...rest }) {
+      const classes = ['btn', tone || '', size || '', block ? 'block' : '', rest.className || '']
+        .filter(Boolean)
+        .join(' ')
+      return h(
+        'button',
+        {
+          type: type || 'button',
+          className: classes,
+          onClick,
+          disabled,
+          title,
+          'data-hbx-focus': dataFocus,
+        },
+        children,
+      )
+    }
+
+    function ProgressBar({ received, total }) {
+      const hasTotal = Number.isFinite(total) && total > 0
+      const pct = hasTotal ? Math.max(0, Math.min(100, Math.round((Number(received) || 0) / total * 100))) : null
+      return h(
+        'div',
+        {
+          className: 'progress',
+          role: 'progressbar',
+          'aria-label': '进度',
+          'aria-valuemin': 0,
+          'aria-valuemax': 100,
+          'aria-valuenow': pct === null ? undefined : pct,
+        },
+        h('span', { className: pct === null ? 'indeterminate' : undefined, style: pct === null ? undefined : { width: `${pct}%` } }),
+      )
+    }
+
+    function EmptyState({ title, hint }) {
+      return h(
+        'div',
+        { className: 'empty-state' },
+        h('p', { className: 'empty-title' }, title),
+        hint ? h('p', { className: 'hint' }, hint) : null,
+      )
+    }
+
+    function toneDot(tone) {
+      if (tone === 'success' || tone === 'ok') return 'ok'
+      if (tone === 'error') return 'error'
+      if (tone === 'warn') return 'warn'
+      return 'idle'
+    }
+
+    function deviceGroup(platform) {
+      const value = String(platform || 'android')
+      if (value === 'android') return 'Android'
+      if (value.startsWith('ios')) return 'iOS'
+      return 'HarmonyOS'
+    }
+
+    function summarizeDevices(list) {
+      const counts = { Android: 0, iOS: 0, HarmonyOS: 0 }
+      for (const device of list || []) {
+        const group = deviceGroup(device.platform)
+        counts[group] += 1
+      }
+      return ['Android', 'iOS', 'HarmonyOS']
+        .filter((group) => counts[group] > 0)
+        .map((group) => `${group} ${counts[group]}`)
+        .join(' · ')
+    }
+
+    function devicePlatformLabel(platform) {
+      return DEVICE_LABELS[platform] || String(platform || '未知平台')
+    }
+
+    function screenshotPlatformFor(platform) {
+      const value = String(platform || 'android')
+      if (value === 'android') return 'app-android'
+      if (value.startsWith('ios')) return 'app-ios'
+      return 'app-harmony'
+    }
+
+    function logPlatformFor(platform) {
+      const value = String(platform || 'android')
+      if (value === 'android') return 'app-android'
+      if (value.startsWith('ios')) return 'app-ios'
+      if (value === 'mp-harmony' || value === 'app-harmony') return 'app-harmony'
+      return value
+    }
+
+    function RailSegment({ label, tone, value, meta, onClick }) {
       return h(
         'button',
         {
           type: 'button',
+          className: 'rail-seg',
           onClick,
-          disabled,
-          style: {
-            flex: '0 0 auto',
-            padding: '5px 11px',
-            borderRadius: 7,
-            border: `1px solid ${accent}`,
-            background: 'transparent',
-            color: tone === 'primary' ? colors.brand : tone === 'danger' ? colors.error : colors.text,
-            fontSize: 12,
-            cursor: disabled ? 'default' : 'pointer',
-            opacity: disabled ? 0.5 : 1,
-          },
+          'aria-label': `${label}：${value}，${meta}`,
         },
-        children,
+        h('span', { className: 'rail-label' }, label),
+        h('span', { className: 'rail-value' }, h(Dot, { tone }), h('span', null, value)),
+        h('span', { className: 'rail-meta' }, meta),
       )
     }
 
-    function Card({ title, children, wide, action }) {
-      return h(
-        'section',
-        {
-          style: {
-            background: colors.layer,
-            border: `1px solid ${colors.border}`,
-            borderRadius: 12,
-            padding: '16px 18px',
-            minWidth: 0,
-            gridColumn: wide ? '1 / -1' : 'auto',
-          },
-        },
-        h(
-          'div',
-          { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, gap: 8 } },
-          h('h2', { style: { margin: 0, fontSize: 13, fontWeight: 600, color: colors.muted, letterSpacing: 0.2 } }, title),
-          action,
-        ),
-        children,
-      )
-    }
-
-    function Row({ label, value, color, monoFont }) {
-      return h(
-        'div',
-        { style: { display: 'flex', gap: 12, alignItems: 'baseline', padding: '3px 0', minWidth: 0 } },
-        h('span', { style: { width: 84, flex: '0 0 auto', color: colors.muted, fontSize: 12 } }, label),
-        h(
-          'span',
-          {
-            title: typeof value === 'string' ? value : undefined,
-            style: {
-              color: color || colors.text,
-              fontSize: 13,
-              fontFamily: monoFont ? mono : 'inherit',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            },
-          },
-          value,
-        ),
-      )
-    }
-
-    function Empty({ title, detail }) {
-      return h(
-        'div',
-        { style: { padding: '14px 2px', color: colors.muted } },
-        h('div', { style: { fontSize: 13, color: colors.text, marginBottom: 4 } }, title),
-        h('div', { style: { fontSize: 12, lineHeight: 1.6 } }, detail),
-      )
-    }
-
-    const PHASES = {
-      checking: '检查更新',
-      downloading: '下载中',
-      extracting: '解压中',
-      stopping: '停止服务',
-      swapping: '替换文件',
-      'restoring-plugins': '恢复插件',
-      starting: '启动校验',
-      pruning: '清理备份',
-      'rolling-back': '回滚中',
-    }
-
-    function ProgressBar({ received, total }) {
-      const percent = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : null
-      const bytes = (value) => {
-        if (!Number.isFinite(value) || value <= 0) return '0 B'
-        const units = ['B', 'KB', 'MB', 'GB']
-        let size = value
-        let unit = 0
-        while (size >= 1024 && unit < units.length - 1) {
-          size /= 1024
-          unit += 1
+    function TaskPanel({ panelTitle, task, kind, statusText, log, onClear, action, emptyText, logLabel }) {
+      if (!task) {
+        const children = []
+        if (panelTitle) {
+          children.push(h('div', { className: 'task-panel-head', key: 'head' }, h('h2', null, panelTitle)))
         }
-        return `${size >= 10 || unit === 0 ? Math.round(size) : size.toFixed(1)} ${units[unit]}`
+        children.push(h('div', { className: 'task-empty', key: 'empty' }, emptyText || '还没有任务。'))
+        return h('div', { className: 'task-panel' }, children)
       }
+
+      const tone = TASK_TONES[task.status] || 'idle'
+      const pill = h(
+        'span',
+        { className: `status-pill ${tone}` },
+        h(Dot, { tone: toneDot(tone) }),
+        TASK_LABELS[task.status] || task.status || '任务',
+      )
+      const logNode = log && log.length > 0
+        ? h('pre', { className: 'log', tabIndex: 0, 'aria-label': logLabel || '任务日志' }, log.join('\n'))
+        : h('div', { className: 'task-empty' }, '暂无日志输出。')
+      const actions = h(
+        'div',
+        { className: 'task-actions' },
+        action || null,
+        onClear
+          ? h(Btn, { tone: 'ghost', size: 'small', onClick: onClear }, '清空日志')
+          : null,
+      )
+
+      if (panelTitle) {
+        return h(
+          'div',
+          { className: 'task-panel' },
+          h(
+            'div',
+            { className: 'task-panel-head' },
+            h(
+              'div',
+              null,
+              h('h2', null, panelTitle),
+              h(
+                'div',
+                { className: 'task-meta' },
+                pill,
+                statusText ? h('span', null, statusText) : null,
+              ),
+            ),
+            actions,
+          ),
+          logNode,
+        )
+      }
+
       return h(
         'div',
-        { style: { marginTop: 10 } },
+        { className: 'task-panel' },
         h(
           'div',
-          { style: { height: 6, borderRadius: 999, background: colors.layer2, overflow: 'hidden' } },
-          h('div', {
-            style: {
-              height: '100%',
-              width: percent === null ? '35%' : `${percent}%`,
-              background: colors.brand,
-              transition: 'width 300ms ease',
-            },
-          }),
+          { className: 'task-head' },
+          h(
+            'div',
+            { className: 'task-title' },
+            pill,
+            h('span', { className: 'task-kind' }, kind || '任务'),
+          ),
+          actions,
         ),
-        h(
-          'div',
-          { style: { marginTop: 5, fontSize: 11, color: colors.muted } },
-          percent === null ? '进行中…' : `${percent}% · ${bytes(received)} / ${bytes(total)}`,
-        ),
+        logNode,
       )
     }
 
-    function InstallRow({ install, busy, onActivate, onRefresh }) {
+    function useTaskStream(taskId, onEnd) {
+      const [log, setLog] = useState([])
+      const [snapshot, setSnapshot] = useState(null)
+      const endRef = useRef(onEnd)
+      endRef.current = onEnd
+
+      useEffect(() => {
+        setLog([])
+        setSnapshot(null)
+        if (!taskId) return undefined
+
+        let closed = false
+        const source = new EventSource(`${API}/stream?taskId=${encodeURIComponent(taskId)}`)
+        const close = () => {
+          if (closed) return
+          closed = true
+          source.close()
+        }
+        const handleLine = (event) => {
+          try {
+            const entry = JSON.parse(event.data)
+            setLog((previous) => [...previous.slice(-1999), String(entry.line ?? '')])
+          } catch {
+            /* ignore malformed frames */
+          }
+        }
+        const handleEnd = (event) => {
+          if (closed) return
+          let value = null
+          try {
+            value = JSON.parse(event.data)
+          } catch {
+            /* the task may end without a snapshot */
+          }
+          setSnapshot(value && typeof value === 'object' ? value : null)
+          close()
+          endRef.current?.(value)
+        }
+        source.addEventListener('line', handleLine)
+        source.addEventListener('end', handleEnd)
+        source.onerror = () => {
+          if (closed) return
+          if (source.readyState !== 2) return
+          close()
+          endRef.current?.(null)
+        }
+        return () => {
+          closed = true
+          source.removeEventListener('line', handleLine)
+          source.removeEventListener('end', handleEnd)
+          source.close()
+        }
+      }, [taskId])
+
+      return { log, setLog, snapshot }
+    }
+
+    function WorkspaceQuickImport({ useSessions, enabled, projects, projectPath, busy, onImport }) {
+      const workspacePath = useSessions((sessions) => {
+        if (!sessions || !sessions.byId) return ''
+        const current = Object.values(sessions.byId).find(
+          (session) => (session.retainedBy?.mainView ?? 0) > 0,
+        )
+        return current?.cwd || ''
+      })
+      const [detected, setDetected] = useState(null)
+      const [importedPath, setImportedPath] = useState('')
+
+      useEffect(() => {
+        let cancelled = false
+        setDetected(null)
+        if (!enabled || !workspacePath) return () => { cancelled = true }
+        fetch(`${API}/projects/detect?path=${encodeURIComponent(workspacePath)}`, {
+          credentials: 'same-origin',
+          headers: { accept: 'application/json' },
+        })
+          .then((response) => response.json().catch(() => null))
+          .then((payload) => {
+            if (cancelled) return
+            setDetected(payload?.ok && payload.appType && payload.projectPath ? payload : null)
+          })
+          .catch(() => {
+            if (!cancelled) setDetected(null)
+          })
+        return () => { cancelled = true }
+      }, [enabled, workspacePath])
+
+      if (!enabled || !detected) return null
+      const importedHere = importedPath === detected.projectPath
+      const importedInList = projects.some((project) => project.path === detected.projectPath)
+      if (importedHere || importedInList || projectPath === detected.projectPath) return null
+
+      const appTypeLabel = detected.appType === 'uni-app-x' ? 'uni-app x' : 'uni-app'
+      const handleImport = async () => {
+        const success = await onImport(detected.projectPath)
+        if (success) setImportedPath(detected.projectPath)
+      }
+
       return h(
         'div',
-        {
-          style: {
-            display: 'flex',
-            gap: 12,
-            alignItems: 'center',
-            padding: '10px 12px',
-            borderRadius: 10,
-            border: `1px solid ${install.active ? colors.brand : colors.border}`,
-            background: install.active ? 'color-mix(in srgb, ' + colors.brand + ' 7%, transparent)' : 'transparent',
-            marginBottom: 8,
+        { className: 'workspace-import' },
+        h(
+          'div',
+          { className: 'workspace-import-main' },
+          h('span', { className: 'workspace-import-label' }, '当前工作空间'),
+          h('span', { className: 'type-pill' }, appTypeLabel),
+          h(
+            'span',
+            { className: 'workspace-import-path mono', title: detected.projectPath },
+            detected.projectPath,
+          ),
+        ),
+        h(
+          Btn,
+          {
+            onClick: () => void handleImport(),
+            disabled: Boolean(busy),
+            'aria-label': `快捷导入当前工作空间 ${detected.projectPath}`,
           },
-        },
-        h(
-          'div',
-          { style: { flex: '1 1 auto', minWidth: 0 } },
-          h(
-            'div',
-            { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 } },
-            h('span', { style: { fontSize: 13, fontWeight: 600, color: colors.text } }, install.version || '版本未知'),
-            install.active && h('span', { style: { fontSize: 11, color: colors.brand, border: `1px solid ${colors.brand}`, borderRadius: 999, padding: '0 6px' } }, '在用'),
-            h('span', { style: { fontSize: 11, color: colors.muted } }, install.channel || 'release'),
-          ),
-          h(
-            'div',
-            { title: install.root, style: { fontSize: 12, color: colors.muted, fontFamily: mono, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
-            install.root,
-          ),
-        ),
-        h(
-          'div',
-          { style: { display: 'flex', gap: 6 } },
-          !install.active && h(Button, { onClick: () => onActivate(install), disabled: busy }, '启用'),
-          h(Button, { onClick: () => onRefresh(install), disabled: busy }, busy === 'refresh' ? '刷新中…' : '刷新版本'),
+          busy === 'import-workspace' ? '导入中…' : '快捷导入',
         ),
       )
     }
 
-    function Overview() {
+    function Overview(props) {
       const [state, setState] = useState(null)
       const [error, setError] = useState('')
       const [loading, setLoading] = useState(true)
+      const [checking, setChecking] = useState(false)
       const [busy, setBusy] = useState('')
+      const [toast, setToast] = useState(null)
+      const [view, setView] = useState(() => {
+        try {
+          const stored = sessionStorage.getItem('hbx.view')
+          return TABS.some((tab) => tab.id === stored) ? stored : 'dev'
+        } catch {
+          return 'dev'
+        }
+      })
+      const [focusKey, setFocusKey] = useState('')
+      const [pendingAnchor, setPendingAnchor] = useState('')
+
       const [draftPath, setDraftPath] = useState('')
+      const [downloadPath, setDownloadPath] = useState('')
       const [projects, setProjects] = useState([])
-      const [projectPath, setProjectPath] = useState('')
+      const [projectsError, setProjectsError] = useState('')
+      const [projectPath, setProjectPath] = useState(() => {
+        try {
+          return sessionStorage.getItem('hbx.project') || ''
+        } catch {
+          return ''
+        }
+      })
+      const [importOpen, setImportOpen] = useState(false)
+      const [importPath, setImportPath] = useState('')
+
       const [runTaskId, setRunTaskId] = useState('')
-      const [runLog, setRunLog] = useState([])
+      const [devLogTaskId, setDevLogTaskId] = useState('')
+      const [deliveryTaskId, setDeliveryTaskId] = useState('')
+      const [pluginTaskId, setPluginTaskId] = useState('')
+
       const [devices, setDevices] = useState([])
       const [devicesError, setDevicesError] = useState('')
-      const [devLogId, setDevLogId] = useState('')
-      const [devLog, setDevLog] = useState([])
-      const [shot, setShot] = useState('')
-      const [packTaskId, setPackTaskId] = useState('')
-      const [packLog, setPackLog] = useState([])
-      const [packStatus, setPackStatus] = useState(null)
+      const [platformErrors, setPlatformErrors] = useState([])
+      const [devicesBusy, setDevicesBusy] = useState(false)
+      const [shot, setShot] = useState(null)
+      const [devLogDevice, setDevLogDevice] = useState(null)
+
+      const [deliveryMode, setDeliveryMode] = useState('h5')
       const [packPlatform, setPackPlatform] = useState('android')
+      const [packStatus, setPackStatus] = useState(null)
+
       const [marketId, setMarketId] = useState('')
       const [marketUrl, setMarketUrl] = useState('')
       const [marketPlugins, setMarketPlugins] = useState([])
       const [marketInfo, setMarketInfo] = useState(null)
-      const logRef = useRef(null)
-      const devLogRef = useRef(null)
-      const packLogRef = useRef(null)
+      const [pluginsError, setPluginsError] = useState('')
+      const [pluginRemoveId, setPluginRemoveId] = useState('')
+      const [pluginTaskNote, setPluginTaskNote] = useState('')
 
-      const applyState = (body) => {
-        if (body && body.state) setState(body.state)
-      }
+      const [removeInstallId, setRemoveInstallId] = useState('')
+      const [deleteFiles, setDeleteFiles] = useState(false)
 
-      const load = useCallback(async () => {
-        setLoading(true)
-        setError('')
+      const importInputRef = useRef(null)
+      const toastTimerRef = useRef(null)
+
+      const showToast = useCallback((message, isError = false) => {
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+        setToast({ message, isError })
+        toastTimerRef.current = setTimeout(() => setToast(null), 3200)
+      }, [])
+
+      const loadState = useCallback(async (silent = false) => {
+        if (!silent) setError('')
         try {
-          const response = await fetch(`${API}/state`, { headers: { accept: 'application/json' }, credentials: 'same-origin' })
-          if (!response.ok) throw new Error(`HTTP ${response.status}`)
-          const body = await response.json()
-          if (!body.ok) throw new Error(body.error || '状态不可用')
+          const response = await fetch(`${API}/state`, {
+            credentials: 'same-origin',
+            headers: { accept: 'application/json' },
+          })
+          const body = await response.json().catch(() => null)
+          if (!response.ok || !body?.ok) throw new Error(body?.error || `HTTP ${response.status}`)
           setState(body)
+          return body
         } catch (cause) {
-          setError(cause instanceof Error ? cause.message : String(cause))
+          if (!silent) setError(cause instanceof Error ? cause.message : String(cause))
+          return null
         } finally {
           setLoading(false)
         }
       }, [])
 
-      const post = useCallback(
-        async (path, body, label) => {
-          setBusy(label)
-          setError('')
-          try {
-            const response = await fetch(`${API}/${path}`, {
-              method: 'POST',
-              credentials: 'same-origin',
-              headers: { 'content-type': 'application/json', accept: 'application/json' },
-              body: JSON.stringify(body || {}),
-            })
-            const payload = await response.json().catch(() => ({}))
-            if (!response.ok || !payload.ok) throw new Error(payload.error || `HTTP ${response.status}`)
-            applyState(payload)
-            if (payload.state?.runTaskId !== undefined) setRunTaskId(payload.state.runTaskId || '')
-            if (!payload.state) await load()
-            return payload
-          } catch (cause) {
-            setError(cause instanceof Error ? cause.message : String(cause))
-            return null
-          } finally {
-            setBusy('')
-          }
-        },
-        [load],
-      )
-
-      useEffect(() => {
-        load()
-      }, [load])
+      const post = useCallback(async (path, body, label) => {
+        setBusy(label)
+        setError('')
+        try {
+          const response = await fetch(`${API}/${path}`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { accept: 'application/json', 'content-type': 'application/json' },
+            body: JSON.stringify(body || {}),
+          })
+          const payload = await response.json().catch(() => null)
+          if (!response.ok || !payload?.ok) throw new Error(payload?.error || `HTTP ${response.status}`)
+          if (payload.state) setState(payload.state)
+          return payload
+        } catch (cause) {
+          setError(cause instanceof Error ? cause.message : String(cause))
+          return null
+        } finally {
+          setBusy('')
+        }
+      }, [])
 
       const fetchProjects = useCallback(async () => {
         try {
-          const response = await fetch(`${API}/projects`, { credentials: 'same-origin', headers: { accept: 'application/json' } })
-          const payload = await response.json().catch(() => ({}))
-          if (response.ok && payload.ok) setProjects(payload.projects || [])
-        } catch {
-          /* the panel still works without the project list */
-        }
-      }, [])
-
-      useEffect(() => {
-        if (state?.activeResolvedId) fetchProjects()
-      }, [state?.activeResolvedId, fetchProjects])
-
-      const fetchDevices = useCallback(async () => {
-        setDevicesError('')
-        try {
-          const response = await fetch(`${API}/devices?platform=android`, {
+          const response = await fetch(`${API}/projects`, {
             credentials: 'same-origin',
             headers: { accept: 'application/json' },
           })
-          const payload = await response.json().catch(() => ({}))
-          if (!response.ok || !payload.ok) throw new Error(payload.error || `HTTP ${response.status}`)
-          setDevices(payload.devices || [])
+          const payload = await response.json().catch(() => null)
+          if (!response.ok || !payload?.ok) throw new Error(payload?.error || `HTTP ${response.status}`)
+          const list = Array.isArray(payload.projects) ? payload.projects : []
+          setProjects(list)
+          setProjectsError('')
+          return list
         } catch (cause) {
-          setDevices([])
-          setDevicesError(cause instanceof Error ? cause.message : String(cause))
+          setProjectsError(cause instanceof Error ? cause.message : String(cause))
+          return null
         }
       }, [])
 
-      useEffect(() => {
-        if (state?.activeResolvedId) fetchDevices()
-      }, [state?.activeResolvedId, fetchDevices])
+      const fetchDevices = useCallback(async () => {
+        setDevicesBusy(true)
+        try {
+          const response = await fetch(`${API}/devices`, {
+            credentials: 'same-origin',
+            headers: { accept: 'application/json' },
+          })
+          const payload = await response.json().catch(() => null)
+          if (!response.ok || !payload?.ok) throw new Error(payload?.error || `HTTP ${response.status}`)
+          setDevices(Array.isArray(payload.devices) ? payload.devices : [])
+          setPlatformErrors(Array.isArray(payload.platformErrors) ? payload.platformErrors : [])
+          setDevicesError('')
+        } catch (cause) {
+          setDevices([])
+          setPlatformErrors([])
+          setDevicesError(cause instanceof Error ? cause.message : String(cause))
+        } finally {
+          setDevicesBusy(false)
+        }
+      }, [])
 
       const fetchPlugins = useCallback(async () => {
         try {
@@ -333,948 +553,1890 @@ window.__ModuleLoader__.load({
             credentials: 'same-origin',
             headers: { accept: 'application/json' },
           })
-          const payload = await response.json().catch(() => ({}))
-          if (response.ok && payload.ok) setMarketPlugins(payload.plugins || [])
+          const payload = await response.json().catch(() => null)
+          if (!response.ok || !payload?.ok) throw new Error(payload?.error || `HTTP ${response.status}`)
+          setMarketPlugins(Array.isArray(payload.plugins) ? payload.plugins : [])
+          setPluginsError('')
+        } catch (cause) {
+          setPluginsError(cause instanceof Error ? cause.message : String(cause))
+        }
+      }, [])
+
+      const onRunEnd = useCallback(() => {
+        void loadState(true)
+      }, [loadState])
+
+      const onDevLogEnd = useCallback(() => {
+        void loadState(true)
+      }, [loadState])
+
+      const onDeliveryEnd = useCallback(() => {
+        void loadState(true)
+      }, [loadState])
+
+      const onPluginEnd = useCallback(() => {
+        void loadState(true)
+        void fetchPlugins()
+      }, [loadState, fetchPlugins])
+
+      const runStream = useTaskStream(runTaskId, onRunEnd)
+      const devStream = useTaskStream(devLogTaskId, onDevLogEnd)
+      const deliveryStream = useTaskStream(deliveryTaskId, onDeliveryEnd)
+      const pluginStream = useTaskStream(pluginTaskId, onPluginEnd)
+
+      const stateTask = (id) => (id && Array.isArray(state?.tasks) ? state.tasks.find((task) => task.id === id) : null)
+      const deliveryTaskForPoll = deliveryStream.snapshot || stateTask(deliveryTaskId)
+      const packProject = deliveryTaskForPoll?.meta?.project || ''
+
+      useEffect(() => {
+        void loadState(false)
+      }, [loadState])
+
+      useEffect(() => {
+        if (!state?.activeResolvedId) {
+          setProjects([])
+          setProjectsError('')
+          setDevices([])
+          setPlatformErrors([])
+          setDevicesError('')
+          setMarketPlugins([])
+          setPluginsError('')
+          return
+        }
+        void fetchProjects()
+        void fetchDevices()
+        void fetchPlugins()
+      }, [state?.activeResolvedId, fetchProjects, fetchDevices, fetchPlugins])
+
+      useEffect(() => {
+        if (!state) return
+        if (state.runTaskId) setRunTaskId(state.runTaskId)
+        if (state.logTaskId) setDevLogTaskId(state.logTaskId)
+        if (state.pluginTaskId) setPluginTaskId(state.pluginTaskId)
+        const deliveryId = state.publishTaskId || state.packTaskId
+        if (deliveryId) setDeliveryTaskId(deliveryId)
+      }, [state?.runTaskId, state?.logTaskId, state?.pluginTaskId, state?.publishTaskId, state?.packTaskId])
+
+      useEffect(() => {
+        if (!state?.update?.status || state.update.status !== 'running') {
+          if (state?.installTask?.status !== 'running') return undefined
+        }
+        const timer = setInterval(() => {
+          void loadState(true)
+        }, 1500)
+        return () => clearInterval(timer)
+      }, [state?.update?.status, state?.installTask?.status, loadState])
+
+      useEffect(() => {
+        if (projects.length === 0) return
+        if (projectPath && projects.some((project) => project.path === projectPath)) return
+        const first = projects.find((project) => project.path)
+        setProjectPath(first ? first.path : '')
+      }, [projects, projectPath])
+
+      useEffect(() => {
+        try {
+          sessionStorage.setItem('hbx.view', view)
         } catch {
-          /* the market card still works without the listing */
+          /* session storage may be unavailable */
+        }
+      }, [view])
+
+      useEffect(() => {
+        try {
+          if (projectPath) sessionStorage.setItem('hbx.project', projectPath)
+          else sessionStorage.removeItem('hbx.project')
+        } catch {
+          /* session storage may be unavailable */
+        }
+      }, [projectPath])
+
+      useEffect(() => {
+        if (!pendingAnchor) return undefined
+        const timer = setTimeout(() => {
+          const node = document.getElementById(pendingAnchor)
+          if (node) {
+            const reduce =
+              typeof window.matchMedia === 'function' &&
+              window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            node.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+          }
+          setPendingAnchor('')
+        }, 0)
+        return () => clearTimeout(timer)
+      }, [pendingAnchor, view])
+
+      useEffect(() => {
+        if (!focusKey) return
+        const nodes = Array.from(document.querySelectorAll('.hbx [data-hbx-focus]'))
+        const node = nodes.find((item) => item.getAttribute('data-hbx-focus') === focusKey)
+        if (node && typeof node.focus === 'function') node.focus({ preventScroll: true })
+        setFocusKey('')
+      }, [focusKey, view, pluginRemoveId, removeInstallId])
+
+      useEffect(() => {
+        if (importOpen) importInputRef.current?.focus()
+      }, [importOpen])
+
+      useEffect(() => {
+        return () => {
+          if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
         }
       }, [])
 
       useEffect(() => {
-        if (state?.activeResolvedId) fetchPlugins()
-      }, [state?.activeResolvedId, fetchPlugins])
+        setPackStatus(null)
+      }, [deliveryTaskId])
 
       useEffect(() => {
-        if (!runTaskId) return undefined
-        setRunLog([])
-        const source = new EventSource(`${API}/stream?taskId=${encodeURIComponent(runTaskId)}`)
-        source.addEventListener('line', (event) => {
+        if (!deliveryTaskId) return undefined
+        if (!deliveryTaskForPoll || deliveryTaskForPoll.kind !== 'pack' || deliveryTaskForPoll.status !== 'running') {
+          return undefined
+        }
+        if (!packProject) return undefined
+        let cancelled = false
+        const poll = async () => {
           try {
-            const entry = JSON.parse(event.data)
-            setRunLog((previous) => [...previous.slice(-999), entry.line])
-          } catch {
-            /* ignore malformed frames */
-          }
-        })
-        source.addEventListener('end', () => {
-          source.close()
-          load()
-        })
-        return () => source.close()
-      }, [runTaskId, load])
-
-      useEffect(() => {
-        if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
-      }, [runLog])
-
-      useEffect(() => {
-        if (!devLogId) return undefined
-        const source = new EventSource(`${API}/stream?taskId=${encodeURIComponent(devLogId)}`)
-        source.addEventListener('line', (event) => {
-          try {
-            const entry = JSON.parse(event.data)
-            setDevLog((previous) => [...previous.slice(-1999), entry.line])
-          } catch {
-            /* ignore malformed frames */
-          }
-        })
-        source.addEventListener('end', () => {
-          source.close()
-          load()
-        })
-        return () => source.close()
-      }, [devLogId, load])
-
-      useEffect(() => {
-        if (devLogRef.current) devLogRef.current.scrollTop = devLogRef.current.scrollHeight
-      }, [devLog])
-
-      useEffect(() => {
-        const running = state?.update?.status === 'running' || state?.installTask?.status === 'running'
-        if (!running) return undefined
-        const timer = setInterval(load, 1500)
-        return () => clearInterval(timer)
-      }, [state?.update?.status, state?.installTask?.status, load])
-
-      const installs = state?.installs ?? []
-      const detected = state?.detected
-      const service = state?.service
-      const account = state?.account
-      const update = state?.update
-      const installTask = state?.installTask
-      const check = state?.lastCheck
-      const activeInstall = installs.find((item) => item.active)
-      const runTask = (state?.tasks || []).find((item) => item.id === runTaskId) || null
-      const runActive = runTask?.status === 'running'
-      const devLogTask = (state?.tasks || []).find((item) => item.id === devLogId) || null
-      const selectedProject = projectPath.trim() || projects.find((project) => project.path)?.path || ''
-
-      useEffect(() => {
-        if (!packTaskId) return undefined
-        setPackLog([])
-        const source = new EventSource(`${API}/stream?taskId=${encodeURIComponent(packTaskId)}`)
-        source.addEventListener('line', (event) => {
-          try {
-            const entry = JSON.parse(event.data)
-            setPackLog((previous) => [...previous.slice(-1999), entry.line])
-          } catch {
-            /* ignore malformed frames */
-          }
-        })
-        source.addEventListener('end', () => {
-          source.close()
-          load()
-          fetchPlugins()
-        })
-        return () => source.close()
-      }, [packTaskId, load, fetchPlugins])
-
-      useEffect(() => {
-        if (packLogRef.current) packLogRef.current.scrollTop = packLogRef.current.scrollHeight
-      }, [packLog])
-
-      useEffect(() => {
-        if (!state?.packTaskId || !selectedProject) return undefined
-        const timer = setInterval(async () => {
-          try {
-            const response = await fetch(`${API}/pack/status?project=${encodeURIComponent(selectedProject)}`, {
+            const response = await fetch(`${API}/pack/status?project=${encodeURIComponent(packProject)}`, {
               credentials: 'same-origin',
               headers: { accept: 'application/json' },
             })
-            const payload = await response.json().catch(() => ({}))
-            if (response.ok && payload.ok) setPackStatus(payload.status)
+            const payload = await response.json().catch(() => null)
+            if (!cancelled && response.ok && payload?.ok) setPackStatus(payload.status || null)
           } catch {
-            /* a transient status failure must not break the page */
+            /* progress is best-effort */
           }
+        }
+        void poll()
+        const timer = setInterval(() => {
+          void poll()
         }, 3000)
-        return () => clearInterval(timer)
-      }, [state?.packTaskId, selectedProject])
+        return () => {
+          cancelled = true
+          clearInterval(timer)
+        }
+      }, [deliveryTaskId, deliveryTaskForPoll?.kind, deliveryTaskForPoll?.status, packProject])
 
-      const addPath = () => {
-        const root = draftPath.trim() || detected?.root || ''
+      function handleRecheck() {
+        if (checking) return
+        setChecking(true)
+        loadState(false).then((fresh) => {
+          setChecking(false)
+          if (fresh?.activeResolvedId) {
+            void fetchProjects()
+            void fetchDevices()
+            void fetchPlugins()
+          }
+          showToast(fresh ? '已重新检测' : '重新检测失败', !fresh)
+        })
+      }
+
+      function openView(next, anchor) {
+        setView(next)
+        setPendingAnchor(anchor)
+      }
+
+      function onTabKeyDown(event, index) {
+        let nextIndex = index
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % TABS.length
+        else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + TABS.length) % TABS.length
+        else if (event.key === 'Home') nextIndex = 0
+        else if (event.key === 'End') nextIndex = TABS.length - 1
+        else return
+        event.preventDefault()
+        const next = TABS[nextIndex]
+        setView(next.id)
+        setFocusKey(`tab-${next.id}`)
+      }
+
+      if (!state) {
+        return h(
+          'div',
+          { className: 'hbx loading-page' },
+          h('style', { dangerouslySetInnerHTML: { __html: CSS } }),
+          h('div', { className: 'loading-title', role: 'status' }, loading ? '正在检测 HBuilderX…' : '无法读取 HBuilderX 状态'),
+          error
+            ? h(
+                'div',
+                { className: 'global-error', role: 'alert' },
+                h('span', null, error),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'error-dismiss',
+                    onClick: () => setError(''),
+                    'aria-label': '关闭错误提示',
+                  },
+                  '×',
+                ),
+              )
+            : null,
+          !loading
+            ? h(
+                'div',
+                { style: { marginTop: 12 } },
+                h(Btn, { onClick: handleRecheck, disabled: checking }, checking ? '检测中…' : '重新检测'),
+              )
+            : null,
+        )
+      }
+
+      const installs = state.installs || []
+      const activeInstall = installs.find((install) => install.active)
+      const otherInstalls = installs.filter((install) => !install.active)
+      const service = state.service || {}
+      const account = state.account || {}
+      const update = state.update
+      const installTask = state.installTask
+      const check = state.lastCheck
+      const selfCheck = state.selfCheck || { status: 'ok', items: [] }
+      const detected = state.detected
+      const selectedProjectRecord = projects.find((project) => project.path && project.path === projectPath) || null
+      const selectedProject = selectedProjectRecord?.path || ''
+      const selectedProjectName = selectedProjectRecord?.name || ''
+
+      const runTask = runStream.snapshot || stateTask(runTaskId)
+      const runActive = runTask?.status === 'running'
+      const runPlatform = runTask?.meta?.platform || 'web'
+      const runTitle = runPlatform === 'app-android' ? 'Android 运行日志' : 'Web 运行日志'
+      const devLogTask = devStream.snapshot || stateTask(devLogTaskId)
+      const devLogActive = devLogTask?.status === 'running'
+      const devLogTitle = devLogDevice?.name
+        ? `${devLogDevice.name} · 调试日志`
+        : devLogTask?.meta?.platform
+          ? `${devLogTask.meta.platform} · 调试日志`
+          : '调试日志'
+      const deliveryTask = deliveryStream.snapshot || stateTask(deliveryTaskId)
+      const pluginTask = pluginStream.snapshot || stateTask(pluginTaskId)
+
+      const installFailed = (selfCheck.items || []).some(
+        (item) => (item.id === 'install' || item.id === 'cli') && item.level === 'fail',
+      )
+      const installTone = !activeInstall ? 'warn' : installFailed ? 'error' : 'ok'
+      const serviceTone = service.running ? 'ok' : 'warn'
+      const accountTone = account.loggedIn ? 'ok' : 'warn'
+      const projectTone = selectedProject ? 'ok' : 'warn'
+      const devicesFailed = Boolean(devicesError)
+      const devicesTone = devicesFailed ? 'error' : platformErrors.length > 0 ? 'warn' : devices.length > 0 ? 'ok' : 'idle'
+      const devicesValue = devicesBusy && devices.length === 0
+        ? '检测中…'
+        : devicesFailed
+          ? '设备检测失败'
+          : platformErrors.length > 0
+            ? '部分平台不可用'
+            : devices.length > 0
+              ? `${devices.length} 台设备`
+              : '未检测到设备'
+      let devicesMeta = '点刷新重试'
+      if (devicesBusy && devices.length === 0) devicesMeta = '检测中…'
+      else if (devicesFailed) devicesMeta = '点刷新重试'
+      else if (devices.length > 0) devicesMeta = summarizeDevices(devices) || '点此查看'
+      else if (platformErrors.length > 0) devicesMeta = `${platformErrors.length} 个平台查询失败`
+      const installLine = activeInstall
+        ? `Linux CLI 工作台 · 安装 ${activeInstall.version || '版本未知'}`
+        : 'Linux CLI 工作台 · 尚未登记安装'
+
+      async function openProjectPath(path, label, successText) {
+        const target = String(path || '').trim()
+        if (!target) return false
+        const payload = await post('projects/open', { path: target }, label)
+        if (!payload) return false
+        setImportOpen(false)
+        setImportPath('')
+        const list = await fetchProjects()
+        if (list && list.some((project) => project.path === target)) setProjectPath(target)
+        showToast(successText)
+        return true
+      }
+
+      async function importProject() {
+        return openProjectPath(importPath, 'importProject', '项目已打开')
+      }
+
+      async function startRun(platform) {
+        if (!selectedProject) {
+          setError('请先选择项目')
+          return
+        }
+        const payload = await post(
+          'run/start',
+          { project: selectedProject, platform },
+          platform === 'web' ? 'run-web' : 'run-android',
+        )
+        if (!payload?.result?.task?.id) return
+        setRunTaskId(payload.result.task.id)
+        showToast(platform === 'web' ? '已开始运行 Web' : '已开始运行 Android')
+      }
+
+      async function stopRun() {
+        const payload = await post('run/stop', {}, 'run-stop')
+        if (payload) showToast('已请求停止运行')
+      }
+
+      async function screenshotDevice(device) {
+        if (!selectedProject) {
+          setError('请先选择项目')
+          return
+        }
+        const payload = await post(
+          'devices/screenshot',
+          {
+            project: selectedProject,
+            platform: screenshotPlatformFor(device.platform),
+            deviceId: device.id,
+            fullPage: true,
+          },
+          `shot:${device.id}`,
+        )
+        if (!payload) return
+        const info = payload.result || {}
+        if (info.ok && info.name) {
+          setShot({ name: info.name, device: device.name || device.id })
+          showToast('截图已生成')
+        } else {
+          setError(info.receipt?.reason || info.receipt?.message || '截图失败')
+        }
+      }
+
+      async function restartDevice(device) {
+        if (!selectedProject) {
+          setError('请先选择项目')
+          return
+        }
+        const payload = await post(
+          'devices/restart',
+          { project: selectedProject, deviceId: device.id },
+          `restart:${device.id}`,
+        )
+        if (!payload) return
+        const receipt = payload.result?.receipt
+        if (receipt && receipt.ok === false) setError(receipt.reason || '重启失败')
+        else showToast('已请求重启 App')
+      }
+
+      async function startDevLog(device) {
+        if (!selectedProject) {
+          setError('请先选择项目')
+          return
+        }
+        const payload = await post(
+          'log/start',
+          {
+            project: selectedProject,
+            platform: logPlatformFor(device.platform),
+            deviceId: device.id,
+            mode: 'prevBuild',
+          },
+          `devlog:${device.id}`,
+        )
+        if (!payload?.result?.task?.id) return
+        setDevLogTaskId(payload.result.task.id)
+        setDevLogDevice({ name: device.name || device.id, platform: device.platform })
+        showToast(`开始跟随 ${device.name || device.id} 的日志`)
+      }
+
+      async function stopDevLog() {
+        const payload = await post('log/stop', {}, 'devlog-stop')
+        if (payload) showToast('已请求停止日志')
+      }
+
+      async function addExisting() {
+        const root = draftPath.trim()
         if (!root) {
-          setError('请输入安装目录的绝对路径')
+          setError('请输入已有安装目录的绝对路径')
           return
         }
-        post('installs/add', { root }, 'add').then(() => setDraftPath(''))
+        const payload = await post('installs/add', { root }, 'install-add')
+        if (!payload) return
+        setDraftPath('')
+        showToast('安装已登记')
+        void fetchProjects()
+        void fetchDevices()
+        void fetchPlugins()
       }
 
-      const runProject = (path, platform) => {
-        const project = (path || projectPath).trim()
-        if (!project) {
-          setError('请先选择项目，或在输入框填写项目绝对路径')
-          return
-        }
-        setRunLog([])
-        post('run/start', { project, platform }, 'run')
+      async function registerDetected() {
+        if (!detected?.root) return
+        const payload = await post('installs/add', { root: detected.root }, 'install-add')
+        if (!payload) return
+        showToast('安装已登记')
+        void fetchProjects()
+        void fetchDevices()
+        void fetchPlugins()
       }
 
-      const publishWeb = () => {
-        if (!selectedProject) {
-          setError('请先选择项目，或在输入框填写项目绝对路径')
+      async function downloadInstall() {
+        const root = downloadPath.trim()
+        if (!root) {
+          setError('请输入目标安装目录的绝对路径')
           return
         }
-        setPackLog([])
-        setPackStatus(null)
-        post('publish/web', { project: selectedProject }, 'publish').then((payload) =>
-          setPackTaskId(payload?.result?.task?.id || ''),
+        const payload = await post('installs/create', { root }, 'install-create')
+        if (payload) showToast('安装任务已开始')
+      }
+
+      async function cancelInstall() {
+        const payload = await post('update/cancel', {}, 'install-cancel')
+        if (payload) showToast('已请求取消安装')
+      }
+
+      async function activateInstall(install) {
+        const payload = await post('installs/activate', { id: install.id }, `activate:${install.id}`)
+        if (payload) showToast('已切换安装')
+      }
+
+      async function refreshVersion() {
+        if (!activeInstall) return
+        const payload = await post('installs/refresh', { id: activeInstall.id }, 'refresh-version')
+        if (payload) showToast(payload.result?.version ? `当前版本 ${payload.result.version}` : '已刷新版本')
+      }
+
+      async function checkUpdate() {
+        const channel = check?.channel || 'release'
+        const payload = await post('update/check', { channel }, 'check-update')
+        if (!payload) return
+        const info = payload.result || {}
+        showToast(info.upToDate ? '已是最新版本' : `发现新版本 ${info.latest || ''}`)
+      }
+
+      async function startUpdate() {
+        const channel = check?.channel || 'release'
+        const payload = await post('update/start', { channel }, 'update-start')
+        if (payload) showToast('更新任务已开始')
+      }
+
+      async function cancelUpdate() {
+        const payload = await post('update/cancel', {}, 'update-cancel')
+        if (payload) showToast('已请求取消更新')
+      }
+
+      async function startService() {
+        const payload = await post('service/start', {}, 'service-start')
+        if (!payload) return
+        showToast('服务已启动')
+        void fetchDevices()
+      }
+
+      async function stopService() {
+        const payload = await post('service/stop', {}, 'service-stop')
+        if (payload) showToast('服务已停止')
+      }
+
+      function openRemoveInstall(install) {
+        setRemoveInstallId(install.id)
+        setDeleteFiles(false)
+        setFocusKey(`install-confirm-${install.id}`)
+      }
+
+      function cancelRemoveInstall(install) {
+        setRemoveInstallId('')
+        setFocusKey(`install-uninstall-${install.id}`)
+      }
+
+      async function confirmRemoveInstall(install) {
+        const payload = await post(
+          'installs/remove',
+          { id: install.id, deleteFiles },
+          'install-remove',
         )
+        if (!payload) return
+        const removed = payload.result?.removed || {}
+        setRemoveInstallId('')
+        const message = removed.cleanupWarning
+          ? '已移除安装，但目录清理失败，详见下方提示'
+          : removed.filesDeleted
+            ? '已移除安装并删除目录'
+            : '已移除安装'
+        showToast(message)
+        if (removed.cleanupWarning) setError(removed.cleanupWarning)
       }
 
-      const startPack = () => {
-        if (!selectedProject) {
-          setError('请先选择项目，或在输入框填写项目绝对路径')
-          return
-        }
-        setPackLog([])
-        setPackStatus(null)
-        post('pack/start', { project: selectedProject, platform: packPlatform.trim() || 'android' }, 'pack').then(
-          (payload) => setPackTaskId(payload?.result?.task?.id || ''),
-        )
+      function openPluginRemove(plugin) {
+        setPluginRemoveId(plugin.id)
+        setFocusKey(`plugin-confirm-${plugin.id}`)
       }
 
-      const cancelPack = () => {
-        if (!selectedProject) return
-        const platform = /ios/i.test(packPlatform) ? 'app-ios' : 'app-android'
-        post('pack/cancel', { project: selectedProject, platform }, 'packcancel')
+      function cancelPluginRemove(plugin) {
+        setPluginRemoveId('')
+        setFocusKey(`plugin-uninstall-${plugin.id}`)
       }
 
-      const installMarketPlugin = () => {
+      async function confirmPluginRemove(plugin) {
+        const payload = await post('market/uninstall', { id: plugin.id }, 'pluginRemove')
+        if (!payload) return
+        setPluginRemoveId('')
+        showToast('插件已卸载')
+        void fetchPlugins()
+      }
+
+      async function queryPlugin() {
         const id = marketId.trim()
         if (!id) {
-          setError('请输入插件 id')
+          setError('请填写插件 ID')
           return
         }
-        setPackLog([])
-        post('market/install', { id, url: marketUrl.trim() }, 'marketinstall').then((payload) => {
-          setPackTaskId(payload?.result?.task?.id || '')
-          setMarketInfo(null)
-        })
+        const payload = await post('market/info', { id }, 'plugin-query')
+        if (payload) setMarketInfo(payload.plugin || null)
       }
 
-      const uninstallMarketPlugin = (id) => {
-        post('market/uninstall', { id }, 'uninstall').then((payload) => {
-          if (payload) fetchPlugins()
-        })
+      async function installPlugin(event) {
+        event.preventDefault()
+        const id = marketId.trim()
+        const url = marketUrl.trim()
+        if (!id) {
+          setError('请填写插件 ID')
+          return
+        }
+        const payload = await post('market/install', { id, url }, 'plugin-install')
+        if (!payload?.result?.task?.id) return
+        setPluginTaskId(payload.result.task.id)
+        setPluginTaskNote(url ? '直链安装' : '市场安装')
+        showToast('安装任务已开始')
       }
 
-      return h(
-        'div',
-        {
-          style: {
-            height: '100%',
-            overflow: 'auto',
-            background: colors.bg,
-            color: colors.text,
-            padding: '24px 28px 40px',
-            boxSizing: 'border-box',
-          },
-        },
-        h(
+      async function startPublish() {
+        if (!selectedProject) {
+          setError('请先选择项目')
+          return
+        }
+        const payload = await post('publish/web', { project: selectedProject }, 'publish')
+        if (!payload?.result?.task?.id) return
+        setDeliveryTaskId(payload.result.task.id)
+        setPackStatus(null)
+        showToast('已开始发行 H5')
+      }
+
+      async function startPack() {
+        if (!selectedProject) {
+          setError('请先选择项目')
+          return
+        }
+        const platform = packPlatform.trim() || 'android'
+        const payload = await post(
+          'pack/start',
+          { project: selectedProject, platform },
+          'pack-start',
+        )
+        if (!payload?.result?.task?.id) return
+        setDeliveryMode('cloud')
+        setDeliveryTaskId(payload.result.task.id)
+        setPackStatus(null)
+        showToast('云打包任务已提交')
+      }
+
+      async function cancelPack() {
+        if (!deliveryTask) return
+        const project = deliveryTask.meta?.project || selectedProject
+        const platform = deliveryTask.meta?.platform || packPlatform.trim() || 'android'
+        if (!project) {
+          setError('找不到该打包任务的项目')
+          return
+        }
+        const payload = await post('pack/cancel', { project, platform }, 'pack-cancel')
+        if (payload) showToast('已请求取消云端打包')
+      }
+
+      async function removePlugin(plugin) {
+        await confirmPluginRemove(plugin)
+      }
+
+      function renderHeader() {
+        return h(
           'header',
-          { style: { display: 'flex', alignItems: 'flex-start', gap: 16, marginBottom: 20 } },
+          { className: 'topbar' },
           h(
             'div',
-            { style: { flex: '1 1 auto', minWidth: 0 } },
-            h('h1', { style: { margin: 0, fontSize: 20, fontWeight: 650, letterSpacing: 0.2 } }, 'HBuilderX'),
-            h('p', { style: { margin: '4px 0 0', fontSize: 13, color: colors.muted } }, 'Linux CLI 工作台 · M2（命令台 + 运行）'),
+            { className: 'topbar-main' },
+            h('h1', null, 'HBuilderX'),
+            h('p', { className: 'topbar-sub' }, installLine),
           ),
-          h(Button, { onClick: load, disabled: loading || Boolean(busy), tone: 'primary' }, loading ? '检测中…' : '重新检测'),
-        ),
-        error &&
           h(
             'div',
+            { className: 'status-rail', role: 'group', 'aria-label': '开工状态' },
+            h(RailSegment, {
+              label: '安装',
+              tone: installTone,
+              value: activeInstall ? '在用' : '未安装',
+              meta: activeInstall ? activeInstall.version || '版本未知' : '点此登记',
+              onClick: () => openView('env', 'hbx-install-section'),
+            }),
+            h(RailSegment, {
+              label: '服务',
+              tone: serviceTone,
+              value: service.running ? '运行中' : service.stale ? '锁残留' : '未运行',
+              meta: service.running ? `PID ${service.pid || '—'}` : service.stale ? '服务未运行' : '点此启动',
+              onClick: () => openView('env', 'hbx-service-section'),
+            }),
+            h(RailSegment, {
+              label: '账号',
+              tone: accountTone,
+              value: account.loggedIn ? '已登录' : '未登录',
+              meta: account.loggedIn ? account.account || '已登录' : '云打包需登录',
+              onClick: () => openView('env', 'hbx-account-section'),
+            }),
+            h(RailSegment, {
+              label: '项目',
+              tone: projectTone,
+              value: selectedProjectName || '未选择',
+              meta: selectedProject ? '当前项目' : '点此选择',
+              onClick: () => openView('dev', 'hbx-project-section'),
+            }),
+            h(RailSegment, {
+              label: '设备',
+              tone: devicesTone,
+              value: devicesValue,
+              meta: devicesMeta,
+              onClick: () => openView('dev', 'hbx-devices-section'),
+            }),
+          ),
+          h(
+            Btn,
+            { tone: 'ghost', onClick: handleRecheck, disabled: checking },
+            h(RefreshIcon, { spinning: checking }),
+            checking ? '检测中…' : '重新检测',
+          ),
+        )
+      }
+
+      function renderTabs() {
+        return h(
+          'nav',
+          { className: 'tabs', role: 'tablist', 'aria-label': 'HBuilderX 工作台' },
+          TABS.map((tab, index) =>
+            h(
+              'button',
+              {
+                key: tab.id,
+                id: `hbx-tab-${tab.id}`,
+                type: 'button',
+                role: 'tab',
+                className: 'tab',
+                'aria-selected': view === tab.id,
+                'aria-controls': `hbx-panel-${tab.id}`,
+                tabIndex: view === tab.id ? 0 : -1,
+                'data-hbx-focus': `tab-${tab.id}`,
+                onClick: () => setView(tab.id),
+                onKeyDown: (event) => onTabKeyDown(event, index),
+              },
+              tab.label,
+              tab.id === 'plugins' ? h('span', { className: 'tab-count' }, marketPlugins.length) : null,
+            ),
+          ),
+        )
+      }
+
+      function renderDev() {
+        const busyShot = (device) => busy === `shot:${device.id}`
+        const busyRestart = (device) => busy === `restart:${device.id}`
+        const busyLog = (device) => busy === `devlog:${device.id}`
+        const projectOptions = projects.map((project) =>
+          h(
+            'option',
             {
-              role: 'alert',
-              style: { marginBottom: 16, padding: '10px 14px', borderRadius: 10, border: `1px solid ${colors.error}`, color: colors.error, fontSize: 13 },
+              key: `${project.index || 0}-${project.name}`,
+              value: project.path || '',
+              disabled: !project.path,
             },
-            error,
+            project.path ? project.name : `${project.name}（未找到路径）`,
           ),
-        !state && !error
-          ? h('div', { style: { color: colors.muted, fontSize: 13 } }, '正在读取…')
-          : state &&
+        )
+
+        return h(
+          'section',
+          { className: 'section', id: 'hbx-panel-dev', role: 'tabpanel', 'aria-labelledby': 'hbx-tab-dev' },
+          h(
+            'div',
+            { className: 'section-head' },
+            h('h2', null, '项目与运行'),
+            h('span', { className: 'section-note' }, '运行日志按任务收在这里'),
+          ),
+          h(
+            'div',
+            { className: 'workbench' },
+            typeof props?.useSessions === 'function'
+              ? h(WorkspaceQuickImport, {
+                  useSessions: props.useSessions,
+                  enabled: Boolean(activeInstall),
+                  projects,
+                  projectPath,
+                  busy,
+                  onImport: (path) => openProjectPath(path, 'import-workspace', '已导入当前工作空间'),
+                })
+              : null,
+            h(
+              'div',
+              { className: 'project-bar', id: 'hbx-project-section' },
+              h('label', { className: 'field-label', htmlFor: 'hbx-project-select' }, '项目'),
               h(
                 'div',
-                { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14 } },
+                { className: 'project-picker' },
                 h(
-                  Card,
-                  { title: '安装', wide: true },
-                  installs.length === 0
-                    ? h(Empty, {
-                        title: '还没有登记安装',
-                        detail: detected ? `检测到 ${detected.root}，可直接登记。` : '把 HBuilderX 放到 ~/.local/opt/hbx/HBuilderX，或用下方输入框指定任意绝对路径。',
-                      })
-                    : installs.map((install) =>
-                        h(InstallRow, {
-                          key: install.id,
-                          install,
-                          busy,
-                          onActivate: (item) => post('installs/activate', { id: item.id }, 'activate'),
-                          onRefresh: (item) => post('installs/refresh', { id: item.id }, 'refresh'),
-                        }),
-                      ),
-                  detected &&
-                    !installs.some((item) => item.root === detected.root) &&
-                    h(
-                      'div',
-                      { style: { display: 'flex', alignItems: 'center', gap: 10, marginTop: 8, fontSize: 12, color: colors.muted } },
-                      h('span', { style: { flex: '1 1 auto' } }, `未登记：${detected.root}（${detected.version || '版本未知'}）`),
-                      h(Button, { onClick: () => post('installs/add', { root: detected.root }, 'add'), disabled: Boolean(busy), tone: 'primary' }, '登记'),
-                    ),
+                  'select',
+                  {
+                    id: 'hbx-project-select',
+                    value: projectPath,
+                    onChange: (event) => setProjectPath(event.target.value),
+                  },
+                  h('option', { value: '' }, projects.length ? '选择项目' : '未检测到项目'),
+                  projectOptions,
+                ),
+                h('div', { className: 'project-path mono' }, selectedProject || '—'),
+                projectsError ? h('div', { className: 'inline-warning' }, projectsError) : null,
+              ),
+              h(
+                Btn,
+                {
+                  tone: 'ghost',
+                  onClick: () => {
+                    setImportOpen((open) => !open)
+                    setImportPath('')
+                  },
+                },
+                importOpen ? '取消导入' : '导入项目',
+              ),
+            ),
+            importOpen
+              ? h(
+                  'div',
+                  { className: 'import-bar' },
+                  h('input', {
+                    ref: importInputRef,
+                    type: 'text',
+                    value: importPath,
+                    onChange: (event) => setImportPath(event.target.value),
+                    placeholder: '项目绝对路径，例如 /home/you/work/app',
+                    'aria-label': '项目绝对路径',
+                    autoComplete: 'off',
+                    spellCheck: false,
+                    onKeyDown: (event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        void importProject()
+                      } else if (event.key === 'Escape') {
+                        setImportOpen(false)
+                        setImportPath('')
+                      }
+                    },
+                  }),
                   h(
-                    'div',
-                    { style: { display: 'flex', gap: 8, marginTop: 12 } },
-                    h('input', {
-                      value: draftPath,
-                      onChange: (event) => setDraftPath(event.target.value),
-                      placeholder: '安装目录绝对路径，例如 /home/you/.local/opt/hbx/HBuilderX',
-                      'aria-label': '安装目录',
-                      style: {
-                        flex: '1 1 auto',
-                        minWidth: 0,
-                        padding: '7px 10px',
-                        borderRadius: 8,
-                        border: `1px solid ${colors.border}`,
-                        background: colors.bg,
-                        color: colors.text,
-                        fontSize: 12,
-                        fontFamily: mono,
-                      },
-                    }),
-                    h(Button, { onClick: addPath, disabled: Boolean(busy) }, busy === 'add' ? '添加中…' : '添加目录'),
-                    h(
-                      Button,
-                      {
-                        onClick: () => {
-                          const root = draftPath.trim()
-                          if (!root) {
-                            setError('请输入目标安装目录的绝对路径')
-                            return
-                          }
-                          post('installs/create', { root }, 'install')
-                        },
-                        disabled: Boolean(busy) || installTask?.status === 'running',
-                        tone: 'primary',
-                      },
-                      installTask?.status === 'running' ? '安装中…' : '下载安装到此目录',
-                    ),
+                    Btn,
+                    { onClick: () => void importProject(), disabled: Boolean(busy) || !importPath.trim() },
+                    busy === 'importProject' ? '打开中…' : '打开项目',
                   ),
-                  installTask &&
-                    h(
-                      'div',
-                      {
-                        style: {
-                          marginTop: 10,
-                          padding: '8px 10px',
-                          borderRadius: 8,
-                          background: colors.layer2,
-                          fontSize: 12,
-                          color: installTask.status === 'failed' ? colors.error : colors.muted,
-                        },
-                      },
-                      installTask.status === 'running'
-                        ? `正在${PHASES[installTask.phase] || installTask.phase} → ${installTask.root}`
-                        : installTask.status === 'succeeded'
-                          ? `安装完成：${installTask.version}（${installTask.root}）`
-                          : installTask.status === 'cancelled'
-                            ? '已取消安装'
-                            : `安装失败：${installTask.error || '原因未知'}`,
-                      installTask.status === 'running' && h(ProgressBar, { received: installTask.received, total: installTask.total }),
-                    ),
+                )
+              : null,
+            h(
+              'div',
+              { className: 'run-bar' },
+              h(
+                'div',
+                { className: 'run-actions' },
+                h(
+                  Btn,
+                  {
+                    tone: 'primary',
+                    onClick: () => void startRun('web'),
+                    disabled: Boolean(busy) || !selectedProject,
+                  },
+                  busy === 'run-web' ? '启动中…' : '运行 Web',
                 ),
                 h(
-                  Card,
-                  { title: '更新' },
-                  !state.activeResolvedId
-                    ? h(Empty, { title: '未选择安装', detail: '启用一个安装后即可检查与执行更新。' })
-                    : h(
-                        React.Fragment,
-                        null,
-                        h(Row, { label: '当前', value: activeInstall?.version || '未知' }),
-                        check
-                          ? h(Row, {
-                              label: '远端',
-                              value: `${check.latest}（${check.channel === 'alpha' ? 'alpha' : '正式版'}）`,
-                              color: check.upToDate ? colors.ok : colors.warn,
-                            })
-                          : h(Row, { label: '远端', value: '尚未检查' }),
-                        check?.upToDate &&
-                          h(
-                            'div',
-                            { style: { display: 'flex', alignItems: 'center', marginTop: 6, fontSize: 12, color: colors.ok } },
-                            h(Dot, { color: colors.ok }),
-                            '已是最新版本',
-                          ),
-                        update &&
-                          h(
-                            'div',
-                            { style: { marginTop: 8, fontSize: 12, color: update.status === 'failed' ? colors.error : colors.muted } },
-                            update.status === 'running'
-                              ? `正在${PHASES[update.phase] || update.phase}${update.version ? ` → ${update.version}` : ''}`
-                              : update.status === 'succeeded'
-                                ? `更新完成：${update.from || '?'} → ${update.version}`
-                                : update.status === 'up-to-date'
-                                  ? '已是最新版本'
-                                  : update.status === 'cancelled'
-                                    ? '已取消更新'
-                                    : `更新失败：${update.error || '原因未知'}`,
-                          ),
-                        update?.status === 'running' && h(ProgressBar, { received: update.received, total: update.total }),
+                  Btn,
+                  {
+                    onClick: () => void startRun('app-android'),
+                    disabled: Boolean(busy) || !selectedProject,
+                  },
+                  busy === 'run-android' ? '启动中…' : '运行 Android',
+                ),
+              ),
+              h('span', { className: 'run-note' }, 'Android 由 HBuilderX 决定目标设备'),
+            ),
+            h(TaskPanel, {
+              task: runTask,
+              kind: runTitle,
+              log: runStream.log,
+              logLabel: runTitle,
+              onClear: () => runStream.setLog([]),
+              action: runActive
+                ? h(
+                    Btn,
+                    { tone: 'danger', size: 'small', onClick: () => void stopRun(), disabled: Boolean(busy) },
+                    busy === 'run-stop' ? '停止中…' : '停止运行',
+                  )
+                : null,
+              emptyText: selectedProject
+                ? '还没有运行任务。运行 Web 或 Android 后，日志会显示在这里。'
+                : '先选择一个项目，再开始运行。',
+            }),
+          ),
+          h(
+            'section',
+            { className: 'section devices-section', id: 'hbx-devices-section' },
+            h(
+              'div',
+              { className: 'section-head' },
+              h('h2', null, '设备与调试'),
+              h(
+                'div',
+                { className: 'section-head-actions' },
+                h('span', { className: 'section-note' }, '按平台汇总，失败项会单独提示'),
+                h(
+                  Btn,
+                  {
+                    tone: 'ghost',
+                    size: 'small',
+                    onClick: () => void fetchDevices(),
+                    disabled: devicesBusy,
+                  },
+                  devicesBusy ? '检测中…' : '刷新设备',
+                ),
+              ),
+            ),
+            devicesError ? h('div', { className: 'inline-warning' }, devicesError) : null,
+            platformErrors.length > 0
+              ? h(
+                  'div',
+                  { className: 'inline-warning' },
+                  `部分平台查询失败：${platformErrors
+                    .map((item) => `${devicePlatformLabel(item.platform)}（${item.error}）`)
+                    .join('；')}`,
+                )
+              : null,
+            devicesBusy && devices.length === 0 ? h('div', { className: 'hint' }, '正在检测设备…') : null,
+            !devicesBusy && devices.length === 0 && !devicesError && platformErrors.length === 0
+              ? h(EmptyState, {
+                  title: '未检测到设备',
+                  hint: '连接设备并开启 USB 调试后点「刷新设备」重试。',
+                })
+              : null,
+            devices.length > 0
+              ? h(
+                  'ul',
+                  { className: 'device-list' },
+                  devices.map((device) => {
+                    const platform = device.platform || 'android'
+                    const deviceName = device.name || device.id
+                    return h(
+                      'li',
+                      { className: 'device-row', key: `${platform}:${device.id}` },
+                      h(
+                        'div',
+                        { className: 'device-main' },
+                        h(Dot, { tone: 'ok' }),
                         h(
                           'div',
-                          { style: { display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' } },
+                          null,
                           h(
-                            Button,
-                            {
-                              onClick: () => post('update/check', { channel: check?.channel || 'release' }, 'check'),
-                              disabled: Boolean(busy) || update?.status === 'running',
-                              tone: 'primary',
-                            },
-                            busy === 'check' ? '检查中…' : '检查更新',
+                            'div',
+                            { className: 'device-name' },
+                            deviceName,
+                            ' ',
+                            h('span', { className: 'type-pill' }, devicePlatformLabel(platform)),
                           ),
-                          check &&
-                            !check.upToDate &&
-                            h(
-                              Button,
-                              {
-                                onClick: () => post('update/start', { channel: check.channel || 'release' }, 'update'),
-                                disabled: Boolean(busy) || update?.status === 'running',
-                                tone: 'primary',
-                              },
-                              `更新到 ${check.latest}`,
-                            ),
-                          update?.status === 'running' &&
-                            h(
-                              Button,
-                              { onClick: () => post('update/cancel', {}, 'cancel'), disabled: busy === 'cancel', tone: 'danger' },
-                              '取消更新',
-                            ),
+                          h('div', { className: 'device-meta mono' }, device.id),
                         ),
                       ),
+                      h(
+                        'div',
+                        { className: 'device-actions' },
+                        h(
+                          Btn,
+                          {
+                            size: 'small',
+                            onClick: () => void screenshotDevice(device),
+                            disabled: Boolean(busy) || !selectedProject,
+                          },
+                          busyShot(device) ? '截图中…' : '截图',
+                        ),
+                        h(
+                          Btn,
+                          {
+                            size: 'small',
+                            onClick: () => void restartDevice(device),
+                            disabled: Boolean(busy) || !selectedProject,
+                          },
+                          busyRestart(device) ? '重启中…' : '重启 App',
+                        ),
+                        h(
+                          Btn,
+                          {
+                            tone: 'ghost',
+                            size: 'small',
+                            onClick: () => void startDevLog(device),
+                            disabled: Boolean(busy) || !selectedProject,
+                          },
+                          busyLog(device) ? '启动中…' : '跟随日志',
+                        ),
+                      ),
+                    )
+                  }),
+                )
+              : null,
+            shot
+              ? h(
+                  'div',
+                  { className: 'shot' },
+                  h('div', { className: 'shot-title' }, `最近截图 · ${shot.device}`),
+                  h('img', {
+                    src: `${API}/screenshot?name=${encodeURIComponent(shot.name)}`,
+                    alt: `设备截图（${shot.device}）`,
+                  }),
+                )
+              : null,
+            h(TaskPanel, {
+              task: devLogTask,
+              kind: devLogTitle,
+              log: devStream.log,
+              logLabel: '调试日志',
+              onClear: () => devStream.setLog([]),
+              action: devLogActive
+                ? h(
+                    Btn,
+                    { tone: 'danger', size: 'small', onClick: () => void stopDevLog(), disabled: Boolean(busy) },
+                    busy === 'devlog-stop' ? '停止中…' : '停止日志',
+                  )
+                : null,
+              emptyText: '在设备行选择「跟随日志」后，这里会显示日志。',
+            }),
+          ),
+        )
+      }
+
+      function renderDelivery() {
+        const packRunning = deliveryTask?.kind === 'pack' && deliveryTask?.status === 'running'
+        const panelTitle = deliveryTask
+          ? deliveryTask.kind === 'publish'
+            ? 'H5 发行任务'
+            : deliveryTask.kind === 'pack'
+              ? '云打包任务'
+              : '交付任务'
+          : deliveryMode === 'cloud'
+            ? '云打包任务'
+            : 'H5 发行任务'
+        let statusText = ''
+        if (packRunning) {
+          statusText = packStatus
+            ? `${packStatus.stage || '云打包'}${packStatus.message ? ` · ${packStatus.message}` : ''}`
+            : '正在提交云端打包'
+        } else if (deliveryTask?.kind === 'publish' && deliveryTask?.status === 'running') {
+          statusText = '正在生成 H5 发行包'
+        } else if (deliveryTask?.kind === 'pack' && deliveryTask?.status === 'succeeded') {
+          statusText = '云打包任务已结束'
+        } else if (deliveryTask?.kind === 'publish' && deliveryTask?.status === 'succeeded') {
+          statusText = 'H5 发行任务已结束'
+        }
+
+        return h(
+          'section',
+          { className: 'section', id: 'hbx-panel-deliver', role: 'tabpanel', 'aria-labelledby': 'hbx-tab-deliver' },
+          h(
+            'div',
+            { className: 'delivery-grid' },
+            h(
+              'div',
+              { className: 'delivery-form' },
+              h(
+                'div',
+                { className: 'mode-switch', role: 'group', 'aria-label': '交付方式' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'mode-btn',
+                    'aria-pressed': deliveryMode === 'h5',
+                    onClick: () => setDeliveryMode('h5'),
+                  },
+                  'H5 发行',
                 ),
                 h(
-                  Card,
-                  { title: '项目与运行', wide: true },
-                  h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'mode-btn',
+                    'aria-pressed': deliveryMode === 'cloud',
+                    onClick: () => setDeliveryMode('cloud'),
+                  },
+                  '云打包',
+                ),
+              ),
+              deliveryMode === 'h5'
+                ? h(
                     'div',
-                    { style: { display: 'flex', gap: 8, marginBottom: 12 } },
-                    h('input', {
-                      value: projectPath,
-                      onChange: (event) => setProjectPath(event.target.value),
-                      placeholder: '项目绝对路径，例如 /home/you/projects/my-app',
-                      'aria-label': '项目路径',
-                      style: {
-                        flex: '1 1 auto',
-                        minWidth: 0,
-                        padding: '7px 10px',
-                        borderRadius: 8,
-                        border: `1px solid ${colors.border}`,
-                        background: colors.bg,
-                        color: colors.text,
-                        fontSize: 12,
-                        fontFamily: mono,
-                      },
-                    }),
+                    null,
+                    h('p', { className: 'mode-desc' }, '使用当前项目生成 H5 发行包。'),
                     h(
-                      Button,
+                      'div',
+                      { className: 'context-line' },
+                      h('span', { className: 'field-label' }, '项目'),
+                      h('strong', null, selectedProjectName || '未选择'),
+                    ),
+                    h(
+                      Btn,
                       {
-                        onClick: () => post('projects/open', { path: projectPath.trim() }, 'open').then(fetchProjects),
-                        disabled: Boolean(busy) || !projectPath.trim(),
+                        tone: 'primary',
+                        onClick: () => void startPublish(),
+                        disabled: Boolean(busy) || !selectedProject,
                       },
-                      busy === 'open' ? '导入中…' : '导入项目',
+                      busy === 'publish' ? '提交中…' : '发行 H5',
+                    ),
+                  )
+                : h(
+                    'div',
+                    null,
+                    h('p', { className: 'mode-desc' }, '提交到 DCloud 云端打包。Android 与 iOS 使用同一份项目配置。'),
+                    h(
+                      'div',
+                      { className: 'context-line' },
+                      h('span', { className: 'field-label' }, '项目'),
+                      h('strong', null, selectedProjectName || '未选择'),
+                    ),
+                    h('label', { className: 'field-label', htmlFor: 'hbx-pack-platform' }, '平台'),
+                    h('input', {
+                      id: 'hbx-pack-platform',
+                      type: 'text',
+                      value: packPlatform,
+                      onChange: (event) => setPackPlatform(event.target.value),
+                      placeholder: 'android',
+                      autoComplete: 'off',
+                      spellCheck: false,
+                    }),
+                    h('p', { className: 'hint' }, '多个平台用逗号分隔，例如 android,ios。'),
+                    h(
+                      'div',
+                      { className: 'submit-row' },
+                      h(
+                        Btn,
+                        {
+                          tone: 'primary',
+                          onClick: () => void startPack(),
+                          disabled: Boolean(busy) || !selectedProject,
+                        },
+                        busy === 'pack-start' ? '提交中…' : '提交云打包',
+                      ),
                     ),
                   ),
-                  projects.length === 0
-                    ? h(Empty, {
-                        title: '还没有可显示的项目',
-                        detail: '在 HBuilderX 中导入过项目后点「重新检测」，或直接输入绝对路径后点「导入项目」。',
-                      })
-                    : projects.map((project) =>
+              h(
+                'p',
+                { className: 'delivery-note' },
+                '一次只运行一个交付任务；运行中的任务会固定在右侧。',
+              ),
+            ),
+            h(
+              'div',
+              { className: 'delivery-task' },
+              h(TaskPanel, {
+                panelTitle,
+                task: deliveryTask,
+                statusText,
+                log: deliveryStream.log,
+                logLabel: '交付任务日志',
+                onClear: () => deliveryStream.setLog([]),
+                action: packRunning
+                  ? h(
+                      Btn,
+                      { tone: 'danger', size: 'small', onClick: () => void cancelPack(), disabled: Boolean(busy) },
+                      busy === 'pack-cancel' ? '取消中…' : '取消云端打包',
+                    )
+                  : null,
+                emptyText: '还没有交付任务。选择左侧方式开始。',
+              }),
+            ),
+          ),
+        )
+      }
+
+      function renderPlugins() {
+        const pluginTaskTitle = pluginTask
+          ? `${pluginTask.meta?.id || marketId || ''}${pluginTaskNote ? ` · ${pluginTaskNote}` : ''}`
+          : ''
+        const info = marketInfo
+        const installedInfo = info ? marketPlugins.find((plugin) => plugin.id === info.id) : null
+        const infoMeta = []
+        if (info) {
+          if (info.version) infoMeta.push(`版本 ${info.version}`)
+          if (info.pluginId) infoMeta.push(`市场 ID ${info.pluginId}`)
+          if (installedInfo) {
+            infoMeta.push(
+              installedInfo.version === info.version
+                ? '已安装'
+                : `已安装 ${installedInfo.version}，可更新`,
+            )
+          } else {
+            infoMeta.push('未安装')
+          }
+        }
+
+        return h(
+          'section',
+          { className: 'section', id: 'hbx-panel-plugins', role: 'tabpanel', 'aria-labelledby': 'hbx-tab-plugins' },
+          h(
+            'div',
+            { className: 'market-grid' },
+            h(
+              'section',
+              { className: 'installed' },
+              h(
+                'div',
+                { className: 'section-head' },
+                h('h2', null, '已安装插件'),
+                h('span', { className: 'section-note' }, `${marketPlugins.length} 个`),
+              ),
+              pluginsError ? h('div', { className: 'inline-warning' }, pluginsError) : null,
+              marketPlugins.length === 0
+                ? h(EmptyState, {
+                    title: '还没有安装插件',
+                    hint: '从右侧安装第一个插件。安装完成后，它会出现在这里。',
+                  })
+                : h(
+                    'ul',
+                    { className: 'plugin-list' },
+                    marketPlugins.map((plugin) => {
+                      const confirming = pluginRemoveId === plugin.id
+                      return h(
+                        'li',
+                        { className: 'plugin-row', key: plugin.id },
                         h(
                           'div',
-                          {
-                            key: `${project.index}-${project.name}`,
-                            style: {
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 10,
-                              padding: '8px 10px',
-                              border: `1px solid ${colors.border}`,
-                              borderRadius: 9,
-                              marginBottom: 6,
-                            },
-                          },
+                          { className: 'plugin-header' },
                           h(
                             'div',
-                            { style: { flex: '1 1 auto', minWidth: 0 } },
-                            h('div', { style: { fontSize: 13, fontWeight: 600 } }, `${project.name} · ${project.type}`),
+                            { className: 'plugin-main' },
                             h(
                               'div',
-                              {
-                                title: project.path,
-                                style: {
-                                  fontSize: 11,
-                                  color: colors.muted,
-                                  fontFamily: mono,
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  whiteSpace: 'nowrap',
-                                },
-                              },
-                              project.path || '路径未知，请在下方输入绝对路径',
+                              { className: 'plugin-name' },
+                              plugin.name || plugin.id,
+                              plugin.version
+                                ? h('span', { className: 'plugin-version' }, plugin.version)
+                                : null,
                             ),
+                            h('div', { className: 'plugin-id mono' }, plugin.id),
                           ),
                           h(
-                            Button,
-                            { onClick: () => runProject(project.path, 'web'), disabled: !project.path || Boolean(busy) || runActive },
-                            '运行 Web',
-                          ),
-                          h(
-                            Button,
-                            { onClick: () => runProject(project.path, 'app-android'), disabled: !project.path || Boolean(busy) || runActive },
-                            '运行 Android',
+                            Btn,
+                            {
+                              tone: 'danger',
+                              size: 'small',
+                              onClick: () => openPluginRemove(plugin),
+                              disabled: Boolean(busy),
+                              dataFocus: `plugin-uninstall-${plugin.id}`,
+                            },
+                            '卸载',
                           ),
                         ),
-                      ),
-                  (runTask || runLog.length > 0) &&
-                    h(
-                      'div',
-                      { style: { marginTop: 12 } },
-                      h(
-                        'div',
-                        { style: { fontSize: 12, marginBottom: 6, color: runTask?.status === 'failed' ? colors.error : colors.muted } },
-                        runTask
-                          ? `${runTask.meta?.platform === 'app-android' ? 'Android' : 'Web'} · ${runTask.status}${runTask.receipt?.reason ? ` · ${runTask.receipt.reason}` : ''}`
-                          : '运行日志',
-                      ),
-                      h(
-                        'pre',
-                        {
-                          ref: logRef,
-                          style: {
-                            margin: 0,
-                            maxHeight: 220,
-                            overflow: 'auto',
-                            background: colors.layer2,
-                            borderRadius: 8,
-                            padding: '10px 12px',
-                            fontSize: 11,
-                            fontFamily: mono,
-                            whiteSpace: 'pre-wrap',
-                            color: colors.text,
-                          },
-                        },
-                        runLog.join('\n') || '等待输出…',
-                      ),
-                      h(
-                        'div',
-                        { style: { display: 'flex', gap: 8, marginTop: 8 } },
-                        runActive &&
-                          h(
-                            Button,
-                            { onClick: () => post('run/stop', {}, 'stoprun'), disabled: busy === 'stoprun', tone: 'danger' },
-                            '停止运行',
-                          ),
-                        h(Button, { onClick: () => setRunLog([]), disabled: runActive }, '清空日志'),
-                      ),
-                    ),
-                ),
-                h(
-                  Card,
-                  { title: '设备与调试', wide: true },
-                  !state.activeResolvedId
-                    ? h(Empty, { title: '未选择安装', detail: '启用安装后才能调用设备调试。' })
-                    : h(
-                        React.Fragment,
-                        null,
-                        h(
-                          'div',
-                          { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 } },
-                          h(Button, { onClick: fetchDevices, disabled: Boolean(busy) }, '刷新 Android 设备'),
-                          devices.length > 0 && h('span', { style: { fontSize: 12, color: colors.muted } }, `${devices.length} 台`),
-                        ),
-                        devicesError && h('div', { style: { color: colors.error, fontSize: 12, marginBottom: 8 } }, devicesError),
-                        devices.length === 0
-                          ? h(Empty, {
-                              title: '未检测到设备',
-                              detail: 'USB 连接 Android 设备并开启 USB 调试后点刷新；未连接时仍可在 HBuilderX 标准真机运行中调试。',
-                            })
-                          : devices.map((device) =>
+                        confirming
+                          ? h(
+                              'div',
+                              { className: 'plugin-confirm' },
                               h(
-                                'div',
-                                {
-                                  key: device.id || device.name,
-                                  style: {
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 8,
-                                    padding: '8px 10px',
-                                    border: `1px solid ${colors.border}`,
-                                    borderRadius: 9,
-                                    marginBottom: 6,
-                                  },
-                                },
-                                h(
-                                  'div',
-                                  { style: { flex: '1 1 auto', minWidth: 0 } },
-                                  h('div', { style: { fontSize: 13, fontWeight: 600 } }, device.name || device.id),
-                                  h(
-                                    'div',
-                                    { style: { fontSize: 11, color: colors.muted, fontFamily: mono, overflow: 'hidden', textOverflow: 'ellipsis' } },
-                                    device.id || '',
-                                  ),
-                                ),
-                                h(
-                                  Button,
-                                  {
-                                    onClick: () =>
-                                      post(
-                                        'devices/screenshot',
-                                        { project: selectedProject, platform: 'app-android', deviceId: device.id, fullPage: true },
-                                        'shot',
-                                      ).then((payload) => {
-                                        const info = payload?.result
-                                        if (info?.ok && info.name) setShot(info.name)
-                                        else if (info && !info.ok) setError(info.receipt?.reason || '截图失败')
-                                      }),
-                                    disabled: Boolean(busy) || !selectedProject,
-                                    tone: 'primary',
-                                  },
-                                  busy === 'shot' ? '截图中…' : '截图',
-                                ),
-                                h(
-                                  Button,
-                                  {
-                                    onClick: () =>
-                                      post(
-                                        'devices/restart',
-                                        { project: selectedProject, deviceId: device.id },
-                                        'restart',
-                                      ),
-                                    disabled: Boolean(busy) || !selectedProject,
-                                  },
-                                  busy === 'restart' ? '重启中…' : '重启 App',
-                                ),
+                                'p',
+                                null,
+                                '卸载后插件不再加载，并从 HBuilderX 插件目录移走；原目录会保留为备份。',
                               ),
-                            ),
-                        shot &&
-                          h(
-                            'div',
-                            { style: { marginTop: 12 } },
-                            h('div', { style: { fontSize: 12, color: colors.muted, marginBottom: 6 } }, '最近截图'),
-                            h('img', {
-                              src: `${API}/screenshot?name=${encodeURIComponent(shot)}`,
-                              alt: '设备截图',
-                              style: { maxWidth: '100%', borderRadius: 8, border: `1px solid ${colors.border}` },
-                            }),
-                          ),
-                        h(
-                          'div',
-                          { style: { display: 'flex', gap: 8, marginTop: 12, alignItems: 'center' } },
-                          h(
-                            Button,
-                            {
-                              onClick: () => {
-                                if (!selectedProject) {
-                                  setError('请先在项目区输入项目绝对路径')
-                                  return
-                                }
-                                post(
-                                  'log/start',
-                                  { project: selectedProject, platform: 'app-android', deviceId: devices[0]?.id },
-                                  'devlog',
-                                ).then((payload) => {
-                                  const id = payload?.result?.task?.id
-                                  if (id) {
-                                    setDevLog([])
-                                    setDevLogId(id)
-                                  }
-                                })
-                              },
-                              disabled: Boolean(busy) || !selectedProject || devLogTask?.status === 'running',
-                              tone: 'primary',
-                            },
-                            '跟随 Android 日志',
-                          ),
-                          devLogTask?.status === 'running' &&
-                            h(
-                              Button,
-                              {
-                                onClick: () => post('log/stop', {}, 'devlogstop').then(() => setDevLogId('')),
-                                disabled: busy === 'devlogstop',
-                                tone: 'danger',
-                              },
-                              '停止跟随',
-                            ),
-                          devLogTask && h('span', { style: { fontSize: 11, color: colors.muted } }, devLogTask.status),
-                        ),
-                        devLog.length > 0 &&
-                          h(
-                            'pre',
-                            {
-                              ref: devLogRef,
-                              style: {
-                                margin: '10px 0 0',
-                                maxHeight: 220,
-                                overflow: 'auto',
-                                background: colors.layer2,
-                                borderRadius: 8,
-                                padding: '10px 12px',
-                                fontSize: 11,
-                                fontFamily: mono,
-                                whiteSpace: 'pre-wrap',
-                                color: colors.text,
-                              },
-                            },
-                            devLog.join('\n'),
-                          ),
-                      ),
-                ),
-                h(
-                  Card,
-                  { title: 'H5 发行 / 云打包 / 插件市场', wide: true },
-                  !state.activeResolvedId
-                    ? h(Empty, { title: '未选择安装', detail: '启用安装后才能发行与打包。' })
-                    : h(
-                        React.Fragment,
-                        null,
-                        h(
-                          'div',
-                          { style: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' } },
-                          h(
-                            Button,
-                            { onClick: publishWeb, disabled: Boolean(busy) || !selectedProject },
-                            busy === 'publish' ? '发行中…' : '发行 H5',
-                          ),
-                          h(
-                            'span',
-                            { style: { fontSize: 11, color: colors.muted, overflow: 'hidden', textOverflow: 'ellipsis' } },
-                            selectedProject || '未选择项目',
-                          ),
-                        ),
-                        h(
-                          'div',
-                          { style: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10, flexWrap: 'wrap' } },
-                          h('input', {
-                            value: packPlatform,
-                            onChange: (event) => setPackPlatform(event.target.value),
-                            placeholder: 'android / ios / android,ios',
-                            'aria-label': '目标平台',
-                            style: {
-                              width: 200,
-                              padding: '7px 10px',
-                              borderRadius: 8,
-                              border: `1px solid ${colors.border}`,
-                              background: colors.bg,
-                              color: colors.text,
-                              fontSize: 12,
-                              fontFamily: mono,
-                            },
-                          }),
-                          h(Button, { onClick: startPack, disabled: Boolean(busy) || !selectedProject }, busy === 'pack' ? '提交中…' : '云打包'),
-                          h(Button, { onClick: cancelPack, disabled: Boolean(busy) }, '取消云端打包'),
-                          packStatus &&
-                            h(
-                              'span',
-                              { style: { fontSize: 11, color: packStatus.failed ? colors.error : colors.muted } },
-                              `${packStatus.stage || '—'}${packStatus.message ? ` · ${packStatus.message}` : ''}`,
-                            ),
-                        ),
-                        packLog.length > 0 &&
-                          h(
-                            'pre',
-                            {
-                              ref: packLogRef,
-                              style: {
-                                margin: '8px 0 0',
-                                maxHeight: 200,
-                                overflow: 'auto',
-                                background: colors.layer2,
-                                borderRadius: 8,
-                                padding: '10px 12px',
-                                fontSize: 11,
-                                fontFamily: mono,
-                                whiteSpace: 'pre-wrap',
-                                color: colors.text,
-                              },
-                            },
-                            packLog.join('\n'),
-                          ),
-                        h('div', { style: { height: 1, background: colors.border, margin: '14px 0' } }),
-                        h(
-                          'div',
-                          { style: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8, flexWrap: 'wrap' } },
-                          h('input', {
-                            value: marketId,
-                            onChange: (event) => setMarketId(event.target.value),
-                            placeholder: '插件 id，例如 compile-typescript',
-                            'aria-label': '插件 id',
-                            style: {
-                              flex: '1 1 220px',
-                              minWidth: 0,
-                              padding: '7px 10px',
-                              borderRadius: 8,
-                              border: `1px solid ${colors.border}`,
-                              background: colors.bg,
-                              color: colors.text,
-                              fontSize: 12,
-                              fontFamily: mono,
-                            },
-                          }),
-                          h(
-                            Button,
-                            {
-                              onClick: () =>
-                                post('market/info', { id: marketId.trim() }, 'info').then((payload) => {
-                                  if (payload) setMarketInfo(payload.plugin || null)
-                                }),
-                              disabled: Boolean(busy) || !marketId.trim(),
-                            },
-                            '查询',
-                          ),
-                          h(
-                            Button,
-                            { onClick: installMarketPlugin, disabled: Boolean(busy) || !marketId.trim(), tone: 'primary' },
-                            busy === 'marketinstall' ? '安装中…' : '安装 / 更新',
-                          ),
-                        ),
-                        h(
-                          'div',
-                          { style: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 } },
-                          h('input', {
-                            value: marketUrl,
-                            onChange: (event) => setMarketUrl(event.target.value),
-                            placeholder: '可选：插件 zip 的 https 地址（市场下载需登录 DCloud 账号时使用）',
-                            'aria-label': '插件包地址',
-                            style: {
-                              flex: '1 1 auto',
-                              minWidth: 0,
-                              padding: '7px 10px',
-                              borderRadius: 8,
-                              border: `1px solid ${colors.border}`,
-                              background: colors.bg,
-                              color: colors.text,
-                              fontSize: 12,
-                              fontFamily: mono,
-                            },
-                          }),
-                        ),
-                        marketInfo &&
-                          h(
-                            'div',
-                            { style: { fontSize: 12, color: colors.muted, marginBottom: 8, fontFamily: mono } },
-                            `${marketInfo.id}${marketInfo.version ? ` · v${marketInfo.version}` : ''}`,
-                          ),
-                        marketPlugins.length === 0
-                          ? h(Empty, {
-                              title: '未读取到已安装插件',
-                              detail: '安装目录 plugins/ 下没有可识别的插件；可在上方按 id 安装市场插件。',
-                            })
-                          : marketPlugins.map((plugin) =>
                               h(
                                 'div',
-                                {
-                                  key: plugin.id,
-                                  style: {
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 10,
-                                    padding: '8px 10px',
-                                    border: `1px solid ${colors.border}`,
-                                    borderRadius: 9,
-                                    marginBottom: 6,
-                                  },
-                                },
+                                { className: 'confirm-actions' },
                                 h(
-                                  'div',
-                                  { style: { flex: '1 1 auto', minWidth: 0 } },
-                                  h('div', { style: { fontSize: 13, fontWeight: 600 } }, plugin.name || plugin.id),
-                                  h(
-                                    'div',
-                                    { style: { fontSize: 11, color: colors.muted, fontFamily: mono } },
-                                    `${plugin.id} · ${plugin.version || '版本未知'}`,
-                                  ),
-                                ),
-                                h(
-                                  Button,
+                                  Btn,
                                   {
-                                    onClick: () => uninstallMarketPlugin(plugin.id),
-                                    disabled: Boolean(busy),
                                     tone: 'danger',
+                                    size: 'small',
+                                    onClick: () => void removePlugin(plugin),
+                                    disabled: Boolean(busy),
+                                    dataFocus: `plugin-confirm-${plugin.id}`,
                                   },
-                                  '卸载',
+                                  busy === 'pluginRemove' ? '卸载中…' : '卸载插件',
+                                ),
+                                h(
+                                  Btn,
+                                  {
+                                    tone: 'ghost',
+                                    size: 'small',
+                                    onClick: () => cancelPluginRemove(plugin),
+                                  },
+                                  '保留',
                                 ),
                               ),
-                            ),
-                      ),
-                ),
-                h(
-                  Card,
-                  { title: '服务' },
-                  !state.activeResolvedId
-                    ? h(Empty, { title: '未选择安装', detail: '登记并启用一个安装后，这里会显示守护进程状态。' })
-                    : h(
-                        React.Fragment,
-                        null,
-                        h(
-                          'div',
-                          { style: { display: 'flex', alignItems: 'center', marginBottom: 10, fontSize: 13 } },
-                          h(Dot, { color: service?.running ? colors.ok : service?.stale ? colors.warn : colors.idle }),
-                          service?.running ? '运行中' : service?.stale ? '锁残留（服务未运行）' : '未运行',
-                        ),
-                        h(Row, { label: 'PID', value: service?.pid ? String(service.pid) : '—', monoFont: true }),
-                        h(Row, { label: '控制管道', value: service?.ctl || '—', monoFont: true }),
-                        h(Row, { label: '锁文件', value: service?.lockPresent ? '存在' : '不存在' }),
-                        h(
-                          'div',
-                          { style: { display: 'flex', gap: 8, marginTop: 12 } },
-                          service?.running
-                            ? h(Button, { onClick: () => post('service/stop', {}, 'stop'), disabled: Boolean(busy), tone: 'danger' }, busy === 'stop' ? '停止中…' : '停止服务')
-                            : h(Button, { onClick: () => post('service/start', {}, 'start'), disabled: Boolean(busy), tone: 'primary' }, busy === 'start' ? '启动中…' : '启动服务'),
-                        ),
-                      ),
-                ),
-                h(
-                  Card,
-                  { title: '账号' },
-                  account?.loggedIn
-                    ? h(
-                        React.Fragment,
-                        null,
-                        h('div', { style: { display: 'flex', alignItems: 'center', marginBottom: 8, fontSize: 13 } }, h(Dot, { color: colors.ok }), '已登录'),
-                        h(Row, { label: '账号', value: account.account }),
+                            )
+                          : null,
                       )
-                    : h(Empty, { title: '未登录', detail: '云打包与发行需要登录。' }),
-                ),
+                    }),
+                  ),
+            ),
+            h(
+              'section',
+              { className: 'install-side' },
+              h(
+                'div',
+                { className: 'section-head' },
+                h('h2', null, '安装或更新'),
+                h('span', { className: 'section-note' }, '从插件 ID 开始'),
+              ),
+              h(
+                'form',
+                { className: 'form-stack', onSubmit: (event) => void installPlugin(event) },
                 h(
-                  Card,
-                  { title: '自检' },
-                  !state.selfCheck
-                    ? h(Empty, { title: '暂无自检结果', detail: '刷新后显示各项环境检查。' })
-                    : h(
-                        React.Fragment,
-                        null,
-                        h(
-                          'div',
-                          { style: { marginBottom: 8, fontSize: 13, color: state.selfCheck.status === 'ok' ? colors.ok : state.selfCheck.status === 'fail' ? colors.error : colors.warn } },
-                          state.selfCheck.status === 'ok' ? '全部通过' : state.selfCheck.status === 'fail' ? '存在阻塞项' : '存在提醒项',
-                        ),
-                        ...state.selfCheck.items.map((item) =>
-                          h(
-                            'div',
-                            { key: item.id, style: { display: 'flex', alignItems: 'flex-start', gap: 8, padding: '3px 0', fontSize: 12 } },
-                            h(Dot, { color: item.level === 'ok' ? colors.ok : item.level === 'fail' ? colors.error : colors.warn }),
-                            h('span', { style: { minWidth: 92, color: colors.muted } }, item.label),
-                            h('span', { style: { wordBreak: 'break-all', color: colors.text } }, item.detail),
-                          ),
-                        ),
-                      ),
-                ),
-                h(
-                  Card,
-                  { title: '数据目录' },
-                  h(Row, { label: '路径', value: state.dataDir, monoFont: true }),
-                  h(Row, { label: 'DISPLAY', value: state.host.display || '未设置', monoFont: true }),
-                  h(Row, { label: '平台', value: state.host.platform }),
-                ),
-                h(
-                  Card,
-                  { title: '能力进度', wide: true },
+                  'div',
+                  null,
+                  h('label', { className: 'field-label', htmlFor: 'hbx-plugin-id' }, '插件 ID'),
                   h(
                     'div',
-                    { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
-                    [
-                      ['状态检测', true],
-                      ['安装登记 / 切换', true],
-                      ['服务启动 / 停止', true],
-                      ['下载安装 / 检查更新', true],
-                      ['替换 / 回滚 / 备份', true],
-                      ['项目列表 / 导入', true],
-                      ['运行 Web / Android', true],
-                      ['设备列表 / 日志 / 截图 / 重启', true],
-                      ['H5 发行 / 云打包', true],
-                      ['插件市场安装 / 卸载', true],
-                      ['Agent 工具（12 个）', true],
-                    ].map(([label, done]) =>
-                      h(
-                        'span',
-                        {
-                          key: label,
-                          style: {
-                            padding: '4px 10px',
-                            borderRadius: 999,
-                            fontSize: 12,
-                            border: `1px solid ${done ? colors.ok : colors.border}`,
-                            color: done ? colors.ok : colors.muted,
-                          },
-                        },
-                        `${done ? '✓' : '○'} ${label}`,
-                      ),
+                    { className: 'input-row' },
+                    h('input', {
+                      id: 'hbx-plugin-id',
+                      type: 'text',
+                      value: marketId,
+                      onChange: (event) => {
+                        setMarketId(event.target.value)
+                        setMarketInfo(null)
+                      },
+                      placeholder: 'compile-typescript',
+                      autoComplete: 'off',
+                      spellCheck: false,
+                    }),
+                    h(
+                      Btn,
+                      {
+                        onClick: () => void queryPlugin(),
+                        disabled: Boolean(busy) || !marketId.trim(),
+                      },
+                      busy === 'plugin-query' ? '查询中…' : '查询',
                     ),
+                  ),
+                ),
+                info
+                  ? h(
+                      'div',
+                      { className: 'plugin-info' },
+                      h('div', { className: 'plugin-info-name' }, installedInfo?.name || info.id),
+                      h('div', { className: 'plugin-info-meta' }, infoMeta.join(' · ')),
+                    )
+                  : null,
+                h(
+                  'div',
+                  null,
+                  h('label', { className: 'field-label', htmlFor: 'hbx-plugin-url' }, '下载地址（可选）'),
+                  h('input', {
+                    id: 'hbx-plugin-url',
+                    type: 'text',
+                    value: marketUrl,
+                    onChange: (event) => setMarketUrl(event.target.value),
+                    placeholder: 'https://…zip',
+                    autoComplete: 'off',
+                    spellCheck: false,
+                  }),
+                  h(
+                    'p',
+                    { className: 'hint' },
+                    '只填 ID 时会尝试读取市场页面；如果市场要求登录 DCloud 账号，安装会失败。直链 zip 只解析下载地址，插件 ID 仍需填写。',
+                  ),
+                ),
+                h(
+                  'div',
+                  { className: 'form-actions' },
+                  h(
+                    Btn,
+                    {
+                      tone: 'primary',
+                      block: true,
+                      type: 'submit',
+                      disabled: Boolean(busy) || !marketId.trim(),
+                    },
+                    busy === 'plugin-install' ? '安装中…' : '安装或更新',
                   ),
                 ),
               ),
-        h('footer', { style: { marginTop: 18, fontSize: 12, color: colors.muted } }, `插件 ${state?.plugin?.version ?? '—'} · 只读取注册表，不写入安装目录`),
+            ),
+          ),
+          pluginTaskId
+            ? h(
+                'section',
+                { className: 'section market-task' },
+                h(TaskPanel, {
+                  panelTitle: '安装任务',
+                  task: pluginTask,
+                  statusText: pluginTaskTitle,
+                  log: pluginStream.log,
+                  logLabel: '安装任务日志',
+                  onClear: () => pluginStream.setLog([]),
+                  emptyText: '还没有安装任务。',
+                }),
+                pluginTask?.status === 'failed'
+                  ? h('p', { className: 'hint' }, '可填写 https 直链 zip 重试，或登录 DCloud 账号后重试。')
+                  : null,
+              )
+            : null,
+        )
+      }
+
+      function renderEnv() {
+        const selfTone = selfCheck.status === 'fail' ? 'error' : selfCheck.status === 'warn' ? 'warn' : 'success'
+        const selfLabel = selfCheck.status === 'fail' ? '需要处理' : selfCheck.status === 'warn' ? '有警告' : '全部通过'
+        const servicePillTone = service.running ? 'success' : service.stale ? 'warn' : 'idle'
+        const servicePillLabel = service.running ? '运行中' : service.stale ? '锁残留' : '未运行'
+        let updateText = '尚未检查更新'
+        if (update?.status === 'running') {
+          updateText = `正在${PHASES[update.phase] || update.phase || '更新'}${update.version ? ` → ${update.version}` : ''}`
+        } else if (update?.status === 'succeeded') {
+          updateText = `更新完成：${update.from || '?'} → ${update.version || '?'}`
+        } else if (update?.status === 'up-to-date') {
+          updateText = '已是最新版本'
+        } else if (update?.status === 'cancelled') {
+          updateText = '已取消更新'
+        } else if (update?.status === 'failed') {
+          updateText = `更新失败：${update.error || '原因未知'}`
+        } else if (check) {
+          updateText = check.upToDate
+            ? `已是最新版本（远端 ${check.latest}）`
+            : `发现新版本 ${check.latest}（${check.channel === 'alpha' ? 'alpha' : '正式版'}）`
+        }
+        let installTaskText = ''
+        if (installTask?.status === 'running') {
+          installTaskText = `正在${PHASES[installTask.phase] || installTask.phase || '安装'} → ${installTask.root || ''}`
+        } else if (installTask?.status === 'succeeded') {
+          installTaskText = `安装完成：${installTask.version || '未知版本'}（${installTask.root || ''}）`
+        } else if (installTask?.status === 'cancelled') {
+          installTaskText = '已取消安装'
+        } else if (installTask?.status === 'failed') {
+          installTaskText = `安装失败：${installTask.error || '原因未知'}`
+        }
+
+        return h(
+          'section',
+          { className: 'section', id: 'hbx-panel-env', role: 'tabpanel', 'aria-labelledby': 'hbx-tab-env' },
+          h(
+            'section',
+            { className: 'section env-section', id: 'hbx-install-section' },
+            h(
+              'div',
+              { className: 'section-head' },
+              h('h2', null, '安装与更新'),
+              h('span', { className: 'section-note' }, '登记已有目录，或下载安装'),
+            ),
+            h(
+              'div',
+              { className: 'install-grid' },
+              h(
+                'div',
+                { className: 'install-main' },
+                activeInstall
+                  ? h(
+                      'div',
+                      { className: 'install-current' },
+                      h(
+                        'div',
+                        { className: 'install-version' },
+                        `HBuilderX ${activeInstall.version || '版本未知'}`,
+                      ),
+                      h(
+                        'dl',
+                        { className: 'install-facts' },
+                        h(
+                          'div',
+                          null,
+                          h('dt', null, '通道'),
+                          h('dd', null, activeInstall.channel || 'release'),
+                        ),
+                        h(
+                          'div',
+                          null,
+                          h('dt', null, '目录'),
+                          h('dd', { className: 'mono' }, activeInstall.root || '—'),
+                        ),
+                      ),
+                      h(
+                        'div',
+                        { className: 'install-actions' },
+                        h(
+                          Btn,
+                          {
+                            size: 'small',
+                            onClick: () => void refreshVersion(),
+                            disabled: Boolean(busy) || !service.running,
+                            title: service.running ? '从 CLI 读取当前版本' : '先启动服务再刷新版本',
+                          },
+                          busy === 'refresh-version' ? '刷新中…' : '刷新版本',
+                        ),
+                      ),
+                    )
+                  : h(EmptyState, {
+                      title: '还没有登记安装',
+                      hint: '在右侧添加已有安装目录，或下载安装到新目录。',
+                    }),
+                activeInstall
+                  ? h(
+                      'div',
+                      { className: 'update-row' },
+                      h(
+                        'div',
+                        { className: 'update-copy' },
+                        h('div', null, updateText),
+                        update?.status === 'running'
+                          ? h(ProgressBar, { received: update.received, total: update.total })
+                          : null,
+                      ),
+                      h(
+                        'div',
+                        { className: 'install-actions' },
+                        h(
+                          Btn,
+                          {
+                            size: 'small',
+                            onClick: () => void checkUpdate(),
+                            disabled: Boolean(busy) || update?.status === 'running',
+                          },
+                          busy === 'check-update' ? '检查中…' : '检查更新',
+                        ),
+                        check && !check.upToDate && update?.status !== 'running'
+                          ? h(
+                              Btn,
+                              {
+                                size: 'small',
+                                onClick: () => void startUpdate(),
+                                disabled: Boolean(busy) || installTask?.status === 'running',
+                              },
+                              busy === 'update-start' ? '启动中…' : `更新到 ${check.latest}`,
+                            )
+                          : null,
+                        update?.status === 'running'
+                          ? h(
+                              Btn,
+                              {
+                                tone: 'danger',
+                                size: 'small',
+                                onClick: () => void cancelUpdate(),
+                                disabled: Boolean(busy),
+                              },
+                              busy === 'update-cancel' ? '取消中…' : '取消更新',
+                            )
+                          : null,
+                      ),
+                    )
+                  : null,
+                h('div', { className: 'subhead' }, '其他安装'),
+                otherInstalls.length === 0
+                  ? h('p', { className: 'hint' }, '没有其他已登记的安装。')
+                  : otherInstalls.map((install) => {
+                      const confirming = removeInstallId === install.id
+                      return h(
+                        'div',
+                        { className: 'install-row', key: install.id },
+                        h(
+                          'div',
+                          { className: 'install-row-head' },
+                          h(
+                            'div',
+                            { className: 'install-row-name' },
+                            install.version || '未探测到版本',
+                            h('span', { className: 'mono' }, install.root || '—'),
+                          ),
+                          h(
+                            'div',
+                            { className: 'install-row-actions' },
+                            h(
+                              Btn,
+                              {
+                                size: 'small',
+                                onClick: () => void activateInstall(install),
+                                disabled: Boolean(busy),
+                              },
+                              busy === `activate:${install.id}` ? '启用中…' : '启用',
+                            ),
+                            h(
+                              Btn,
+                              {
+                                tone: 'ghost',
+                                size: 'small',
+                                onClick: () => openRemoveInstall(install),
+                                disabled: Boolean(busy),
+                                dataFocus: `install-uninstall-${install.id}`,
+                              },
+                              '移除',
+                            ),
+                          ),
+                        ),
+                        confirming
+                          ? h(
+                              'div',
+                              { className: 'plugin-confirm' },
+                              h(
+                                'p',
+                                null,
+                                '从注册表移除此安装。勾选后同时删除目录以释放磁盘；删除在用安装会被拒绝。',
+                              ),
+                              h(
+                                'label',
+                                { className: 'check-line' },
+                                h('input', {
+                                  type: 'checkbox',
+                                  checked: deleteFiles,
+                                  onChange: (event) => setDeleteFiles(event.target.checked),
+                                }),
+                                `同时删除 ${install.root || '该目录'}`,
+                              ),
+                              h(
+                                'div',
+                                { className: 'confirm-actions' },
+                                h(
+                                  Btn,
+                                  {
+                                    tone: 'danger',
+                                    size: 'small',
+                                    onClick: () => void confirmRemoveInstall(install),
+                                    disabled: Boolean(busy),
+                                    dataFocus: `install-confirm-${install.id}`,
+                                  },
+                                  busy === 'install-remove' ? '移除中…' : '移除安装',
+                                ),
+                                h(
+                                  Btn,
+                                  {
+                                    tone: 'ghost',
+                                    size: 'small',
+                                    onClick: () => cancelRemoveInstall(install),
+                                  },
+                                  '保留',
+                                ),
+                              ),
+                            )
+                          : null,
+                      )
+                    }),
+              ),
+              h(
+                'div',
+                { className: 'install-side' },
+                h('div', { className: 'subhead', style: { marginTop: 0 } }, '其他来源'),
+                detected
+                  ? h(
+                      'div',
+                      { className: 'detected-row' },
+                      h(
+                        'div',
+                        { className: 'detected-copy' },
+                        `检测到未登记的安装 ${detected.version || ''}`,
+                        h('span', { className: 'mono' }, detected.root || ''),
+                      ),
+                      h(
+                        Btn,
+                        { size: 'small', onClick: () => void registerDetected(), disabled: Boolean(busy) },
+                        busy === 'install-add' ? '登记中…' : '登记',
+                      ),
+                    )
+                  : null,
+                h(
+                  'div',
+                  { className: 'side-form' },
+                  h(
+                    'div',
+                    { className: 'side-field' },
+                    h('label', { className: 'field-label', htmlFor: 'hbx-existing-path' }, '已有安装目录'),
+                    h(
+                      'div',
+                      { className: 'input-row' },
+                      h('input', {
+                        id: 'hbx-existing-path',
+                        type: 'text',
+                        value: draftPath,
+                        onChange: (event) => setDraftPath(event.target.value),
+                        placeholder: '/path/to/HBuilderX',
+                        autoComplete: 'off',
+                        spellCheck: false,
+                      }),
+                      h(
+                        Btn,
+                        {
+                          onClick: () => void addExisting(),
+                          disabled: Boolean(busy) || !draftPath.trim(),
+                        },
+                        busy === 'install-add' ? '添加中…' : '添加目录',
+                      ),
+                    ),
+                  ),
+                  h(
+                    'div',
+                    { className: 'side-field' },
+                    h('label', { className: 'field-label', htmlFor: 'hbx-download-path' }, '下载安装到'),
+                    h(
+                      'div',
+                      { className: 'input-row' },
+                      h('input', {
+                        id: 'hbx-download-path',
+                        type: 'text',
+                        value: downloadPath,
+                        onChange: (event) => setDownloadPath(event.target.value),
+                        placeholder: '/home/you/.local/opt/HBuilderX',
+                        autoComplete: 'off',
+                        spellCheck: false,
+                      }),
+                      h(
+                        Btn,
+                        {
+                          tone: 'primary',
+                          onClick: () => void downloadInstall(),
+                          disabled:
+                            Boolean(busy) ||
+                            !downloadPath.trim() ||
+                            installTask?.status === 'running',
+                        },
+                        busy === 'install-create' ? '启动中…' : '下载安装',
+                      ),
+                    ),
+                    h('p', { className: 'hint' }, '下载 zip 后解压安装；不会覆盖当前在用安装。'),
+                  ),
+                ),
+                installTask && installTaskText
+                  ? h(
+                      'div',
+                      { className: 'task-note' },
+                      h(
+                        'div',
+                        { className: 'task-note-head' },
+                        h('span', null, '安装任务'),
+                        installTask.status === 'running'
+                          ? h(
+                              Btn,
+                              {
+                                tone: 'danger',
+                                size: 'small',
+                                onClick: () => void cancelInstall(),
+                                disabled: Boolean(busy),
+                              },
+                              busy === 'install-cancel' ? '取消中…' : '取消安装',
+                            )
+                          : null,
+                      ),
+                      h(
+                        'div',
+                        {
+                          className:
+                            installTask.status === 'failed'
+                              ? 'task-note-text error'
+                              : 'task-note-text',
+                        },
+                        installTaskText,
+                      ),
+                      installTask.status === 'running'
+                        ? h(ProgressBar, { received: installTask.received, total: installTask.total })
+                        : null,
+                    )
+                  : null,
+              ),
+            ),
+          ),
+          h(
+            'section',
+            { className: 'section env-section' },
+            h(
+              'div',
+              { className: 'env-two' },
+              h(
+                'section',
+                { id: 'hbx-service-section' },
+                h(
+                  'div',
+                  { className: 'section-head' },
+                  h('h2', null, '服务'),
+                  h(Pill, { tone: servicePillTone }, servicePillLabel),
+                ),
+                h(
+                  'dl',
+                  { className: 'facts' },
+                  h(
+                    'div',
+                    null,
+                    h('dt', null, 'PID'),
+                    h('dd', { className: 'mono' }, service.running ? String(service.pid || '—') : '—'),
+                  ),
+                  h(
+                    'div',
+                    null,
+                    h('dt', null, '控制管道'),
+                    h('dd', { className: 'mono' }, service.ctl || '—'),
+                  ),
+                  h(
+                    'div',
+                    null,
+                    h('dt', null, '锁文件'),
+                    h('dd', null, service.lockPresent ? '存在' : '无'),
+                  ),
+                ),
+                h(
+                  'div',
+                  { className: 'install-actions' },
+                  service.running
+                    ? h(
+                        Btn,
+                        {
+                          tone: 'danger',
+                          size: 'small',
+                          onClick: () => void stopService(),
+                          disabled: Boolean(busy),
+                        },
+                        busy === 'service-stop' ? '停止中…' : '停止服务',
+                      )
+                    : h(
+                        Btn,
+                        {
+                          tone: 'primary',
+                          size: 'small',
+                          onClick: () => void startService(),
+                          disabled: Boolean(busy),
+                        },
+                        busy === 'service-start' ? '启动中…' : '启动服务',
+                      ),
+                ),
+              ),
+              h(
+                'section',
+                { id: 'hbx-account-section' },
+                h(
+                  'div',
+                  { className: 'section-head' },
+                  h('h2', null, '账号'),
+                  h(
+                    Pill,
+                    { tone: account.loggedIn ? 'success' : 'warn' },
+                    account.loggedIn ? '已登录' : '未登录',
+                  ),
+                ),
+                h(
+                  'dl',
+                  { className: 'facts' },
+                  h(
+                    'div',
+                    null,
+                    h('dt', null, '账号'),
+                    h('dd', null, account.account || '—'),
+                  ),
+                ),
+                h('p', { className: 'hint' }, '云打包与发行需要登录 DCloud 账号。'),
+              ),
+            ),
+          ),
+          h(
+            'section',
+            { className: 'section env-section' },
+            h(
+              'div',
+              { className: 'section-head' },
+              h('h2', null, '自检'),
+              h(Pill, { tone: selfTone }, selfLabel),
+            ),
+            h(
+              'div',
+              { className: 'checks-grid' },
+              (selfCheck.items || []).map((item) =>
+                h(
+                  'div',
+                  { className: 'check', key: item.id },
+                  h(Dot, { tone: item.level === 'ok' ? 'ok' : item.level === 'fail' ? 'error' : 'warn' }),
+                  h(
+                    'div',
+                    null,
+                    h('div', { className: 'check-label' }, item.label),
+                    h('div', { className: 'check-detail' }, item.detail),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          h(
+            'section',
+            { className: 'section env-section' },
+            h(
+              'div',
+              { className: 'section-head' },
+              h('h2', null, '数据与关于'),
+              h('span', { className: 'section-note' }, 'hbx-desktop'),
+            ),
+            h(
+              'dl',
+              { className: 'facts' },
+              h(
+                'div',
+                null,
+                h('dt', null, '数据目录'),
+                h('dd', { className: 'mono' }, state.dataDir || '—'),
+              ),
+              h(
+                'div',
+                null,
+                h('dt', null, '平台'),
+                h('dd', null, state.host?.platform || '—'),
+              ),
+              h(
+                'div',
+                null,
+                h('dt', null, 'Node'),
+                h('dd', { className: 'mono' }, state.host?.node || '—'),
+              ),
+              h(
+                'div',
+                null,
+                h('dt', null, 'DISPLAY'),
+                h('dd', { className: 'mono' }, state.host?.display || '未设置'),
+              ),
+              h(
+                'div',
+                null,
+                h('dt', null, '插件版本'),
+                h('dd', null, state.plugin?.version || '—'),
+              ),
+            ),
+            h(
+              'p',
+              { className: 'about-note' },
+              '所有安装、运行和发布操作都由本机 HBuilderX CLI 执行。',
+            ),
+          ),
+        )
+      }
+
+      const panel =
+        view === 'dev'
+          ? renderDev()
+          : view === 'deliver'
+            ? renderDelivery()
+            : view === 'plugins'
+              ? renderPlugins()
+              : renderEnv()
+
+      return h(
+        'div',
+        { className: 'hbx' },
+        h('style', { dangerouslySetInnerHTML: { __html: CSS } }),
+        renderHeader(),
+        error
+          ? h(
+              'div',
+              { className: 'global-error', role: 'alert' },
+              h('span', null, error),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'error-dismiss',
+                  onClick: () => setError(''),
+                  'aria-label': '关闭错误提示',
+                },
+                '×',
+              ),
+            )
+          : null,
+        renderTabs(),
+        h('div', { className: 'content' }, panel),
+        toast
+          ? h(
+              'div',
+              {
+                className: `toast show${toast.isError ? ' error' : ''}`,
+                role: toast.isError ? 'alert' : 'status',
+                'aria-live': toast.isError ? 'assertive' : 'polite',
+              },
+              toast.message,
+            )
+          : null,
       )
     }
 

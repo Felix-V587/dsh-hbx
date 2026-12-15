@@ -148,6 +148,22 @@ test('devices route parses the CLI listing', async () => {
   assert.equal(result.json.devices[0].name, 'Pixel 7')
 })
 
+test('devices route queries several platforms and tags each device', async () => {
+  const result = await call('GET', '/api/hbx-desktop/devices?platforms=android,ios-iPhone')
+  assert.equal(result.status, 200)
+  assert.equal(result.json.devices.length, 4)
+  assert.deepEqual(
+    [...new Set(result.json.devices.map((device) => device.platform))].sort(),
+    ['android', 'ios-iPhone'],
+  )
+})
+
+test('devices route rejects an unsupported platform', async () => {
+  const result = await call('GET', '/api/hbx-desktop/devices?platform=windows')
+  assert.ok(result.status >= 400)
+  assert.match(result.json?.error || '', /不支持的平台/)
+})
+
 test('screenshot writes a file and serves it back', async () => {
   const result = await call('POST', '/api/hbx-desktop/devices/screenshot', {
     project: work,
@@ -188,4 +204,32 @@ test('log/start creates a follow task', async () => {
   })
   assert.equal(result.status, 200)
   assert.ok(result.json.result.task.id)
+})
+
+test('projects/detect recognizes a uni-app x workspace', async () => {
+  const project = join(work, 'quick-import-x')
+  mkdirSync(project, { recursive: true })
+  writeFileSync(join(project, 'manifest.json'), '{"uni-app-x": {}}')
+  writeFileSync(join(project, 'pages.json'), '{"pages": []}')
+  const result = await call(
+    'GET',
+    `/api/hbx-desktop/projects/detect?path=${encodeURIComponent(project)}`,
+  )
+  assert.equal(result.status, 200)
+  assert.equal(result.json.appType, 'uni-app-x')
+  assert.equal(result.json.projectPath, project)
+})
+
+test('projects/detect rejects a workspace that is not a uni-app project', async () => {
+  const project = join(work, 'quick-import-plain')
+  mkdirSync(project, { recursive: true })
+  writeFileSync(join(project, 'manifest.json'), '{"name":"web app"}')
+  writeFileSync(join(project, 'pages.json'), '{"pages": []}')
+  const result = await call(
+    'GET',
+    `/api/hbx-desktop/projects/detect?path=${encodeURIComponent(project)}`,
+  )
+  assert.equal(result.status, 200)
+  assert.equal(result.json.appType, null)
+  assert.equal(result.json.reason, 'not-uniapp')
 })

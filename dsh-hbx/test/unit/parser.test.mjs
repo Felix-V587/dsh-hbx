@@ -48,3 +48,9 @@ test('parseDevices drops blank lines', () => {
   assert.deepEqual(parseDevices(['', 'emulator-5554', '  ']), [{ id: 'emulator-5554', name: 'emulator-5554' }])
   assert.deepEqual(parseDevices(['abc123\tPixel 7']), [{ id: 'abc123', name: 'Pixel 7' }])
 })
+
+test('parseDevices attaches the queried platform', () => {
+  assert.deepEqual(parseDevices(['abc123\tPixel 7'], 'ios-iPhone'), [
+    { id: 'abc123', name: 'Pixel 7', platform: 'ios-iPhone' },
+  ])
+})
