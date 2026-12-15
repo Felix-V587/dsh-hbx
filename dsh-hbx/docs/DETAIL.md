@@ -31,6 +31,7 @@
 | H5 发行 / 云打包 | `publish web`、`pack`（安心打包、自定义基座、证书别名、原生混淆），状态轮询、产物查询、按平台取消 |
 | 插件市场 | 列出已装插件；从 `https` 直链 zip 安装/更新（解压 → 依赖 → `reloadExtensions`）；暂存 + 备份 + 回滚；卸载 |
 | Agent 工具 | 12 个 `hbx_*` 工具经 `ctx.tools.register` 注册，与页面共用解析器与任务管理器 |
+| 自检 | 安装 / CLI / 服务 / 账号 / DISPLAY / 数据目录可写 / 磁盘空间，状态汇总为通过 / 提醒 / 阻塞 |
 
 检测顺序：`HBX_INSTALL_ROOT` → `~/.local/opt/hbx/HBuilderX` → `~/dev/hbx-linux/HBuilderX`。
 数据目录优先使用 `HBUILDERX_CLI_APPDATA_DIR`，否则为 `~/.local/share/HBuilder X`。

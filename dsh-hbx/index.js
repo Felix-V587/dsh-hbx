@@ -7,7 +7,7 @@
  * restoration. CLI commands run through `ctx.subprocess` with the Qt display
  * and install/data identity injected explicitly.
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { accessSync, constants, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, statfsSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { writeJson, readJsonBody } from './host/http.js'
 import {
@@ -79,6 +79,35 @@ function installSnapshot() {
   return { ...installTask }
 }
 
+function selfCheckFor(active, dataDir, service, account) {
+  const items = []
+  const add = (id, label, level, detail) => items.push({ id, label, level, detail })
+  if (!active) add('install', '安装已登记', 'fail', '还没有登记任何 HBuilderX 安装目录')
+  else {
+    const cli = join(active.root, 'cli')
+    add('install', '安装已登记', 'ok', `${active.root}（${active.version || '版本未知'}）`)
+    add('cli', 'CLI 可执行', existsSync(cli) ? 'ok' : 'fail', cli)
+  }
+  add('service', '服务运行', service.running ? 'ok' : service.stale ? 'warn' : 'warn', service.running ? `PID ${service.pid}` : service.stale ? '锁文件残留，服务未运行' : '服务未运行')
+  add('account', '账号登录', account.loggedIn ? 'ok' : 'warn', account.loggedIn ? account.account || '已登录' : '未登录（云打包与发行需要登录）')
+  add('display', '图形显示', process.env.DISPLAY ? 'ok' : 'warn', process.env.DISPLAY || '未设置 DISPLAY，桌面类命令可能失败')
+  try {
+    accessSync(dataDir, constants.W_OK)
+    add('data', '数据目录可写', 'ok', dataDir)
+  } catch {
+    add('data', '数据目录可写', 'fail', `${dataDir} 不可写`)
+  }
+  try {
+    const fs = statfsSync(dataDir)
+    const free = fs.bavail * fs.bsize
+    add('disk', '磁盘可用空间', free > 1_000_000_000 ? 'ok' : 'warn', formatBytes(free))
+  } catch {
+    add('disk', '磁盘可用空间', 'warn', '无法读取')
+  }
+  const status = items.some((item) => item.level === 'fail') ? 'fail' : items.some((item) => item.level === 'warn') ? 'warn' : 'ok'
+  return { status, items }
+}
+
 async function collectState(ctx) {
   const registry = loadRegistry()
   const active = activeInstall(registry)
@@ -97,6 +126,7 @@ async function collectState(ctx) {
       node: process.version,
       display: process.env.DISPLAY || '',
     },
+    selfCheck: selfCheckFor(active, dataDir, service, detectAccount(dataDir)),
     installs: registry.installs.map((record) => publicInstall(record, registry.activeId)),
     activeId: registry.activeId,
     activeResolvedId: active?.id ?? null,
@@ -127,6 +157,7 @@ async function collectState(ctx) {
       'publish',
       'pack',
       'market',
+      'selfCheck',
     ],
     generatedAt: Date.now(),
   }
@@ -474,7 +505,8 @@ export function apply(ctx) {
       const registry = loadRegistry()
       return {
         ok: true,
-        installs: registry.installs.map((record) => publicInstall(record, registry.activeId)),
+        selfCheck: selfCheckFor(active, dataDir, service, detectAccount(dataDir)),
+    installs: registry.installs.map((record) => publicInstall(record, registry.activeId)),
         activeId: registry.activeId,
       }
     }),

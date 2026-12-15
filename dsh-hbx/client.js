@@ -1204,7 +1204,31 @@ window.__ModuleLoader__.load({
                         h('div', { style: { display: 'flex', alignItems: 'center', marginBottom: 8, fontSize: 13 } }, h(Dot, { color: colors.ok }), '已登录'),
                         h(Row, { label: '账号', value: account.account }),
                       )
-                    : h(Empty, { title: '未登录', detail: '云打包与发行需要登录；M2 会给出可复制的登录命令引导。' }),
+                    : h(Empty, { title: '未登录', detail: '云打包与发行需要登录。' }),
+                ),
+                h(
+                  Card,
+                  { title: '自检' },
+                  !state.selfCheck
+                    ? h(Empty, { title: '暂无自检结果', detail: '刷新后显示各项环境检查。' })
+                    : h(
+                        React.Fragment,
+                        null,
+                        h(
+                          'div',
+                          { style: { marginBottom: 8, fontSize: 13, color: state.selfCheck.status === 'ok' ? colors.ok : state.selfCheck.status === 'fail' ? colors.error : colors.warn } },
+                          state.selfCheck.status === 'ok' ? '全部通过' : state.selfCheck.status === 'fail' ? '存在阻塞项' : '存在提醒项',
+                        ),
+                        ...state.selfCheck.items.map((item) =>
+                          h(
+                            'div',
+                            { key: item.id, style: { display: 'flex', alignItems: 'flex-start', gap: 8, padding: '3px 0', fontSize: 12 } },
+                            h(Dot, { color: item.level === 'ok' ? colors.ok : item.level === 'fail' ? colors.error : colors.warn }),
+                            h('span', { style: { minWidth: 92, color: colors.muted } }, item.label),
+                            h('span', { style: { wordBreak: 'break-all', color: colors.text } }, item.detail),
+                          ),
+                        ),
+                      ),
                 ),
                 h(
                   Card,
@@ -1230,6 +1254,7 @@ window.__ModuleLoader__.load({
                       ['设备列表 / 日志 / 截图 / 重启', true],
                       ['H5 发行 / 云打包', true],
                       ['插件市场安装 / 卸载', true],
+                      ['Agent 工具（12 个）', true],
                     ].map(([label, done]) =>
                       h(
                         'span',

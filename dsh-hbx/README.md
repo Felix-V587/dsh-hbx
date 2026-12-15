@@ -30,6 +30,8 @@ DeepSeek Harness plugin that brings the HBuilderX Linux CLI into the harness.
   empty-output semantics
 - every command is classified from text, not the exit code, and failures
   attach recent service-log warnings
+- self-check card: install/CLI, service, account, DISPLAY, data-dir writability,
+  disk space
 - twelve agent tools (`hbx_status`, `hbx_install`, `hbx_update`, `hbx_project`,
   `hbx_run`, `hbx_stop`, `hbx_devices`, `hbx_screenshot`, `hbx_pack`,
   `hbx_pack_query`, `hbx_publish_web`, `hbx_plugin`) registered through

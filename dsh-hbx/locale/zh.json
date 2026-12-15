@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "HBuilderX 工作台",
-    "description": "在 DeepSeek Harness 内查看 HBuilderX Linux CLI 的安装、服务、账号与数据目录。运行、真机调试、打包与插件管理将在后续里程碑接入。",
+    "description": "在 DeepSeek Harness 内管理 HBuilderX Linux CLI：安装与更新、服务与账号、项目运行、设备调试、H5 发行与云打包、插件市场，并提供 12 个 Agent 工具。",
     "detail": "docs/DETAIL.md"
   }
 }
