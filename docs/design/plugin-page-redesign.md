@@ -95,7 +95,7 @@
 | 空态 | 全部给动作指引（如设备空：标题 `未检测到设备`，提示 `连接设备并开启 USB 调试后点「刷新设备」重试。`） |
 | 全局错误 | 顶部红色横幅（role=alert），替换现状零散 alert |
 | 移除其他安装（审查新增） | 「其他安装」行加「移除」→ 行内两步确认：说明「从注册表移除」，附勾选项「同时删除安装目录」显示完整路径；勾选才删文件（已实现的 host 能力，见 §8） |
-| 当前工作空间快捷导入（审查新增） | 开发视图在项目栏上方读取 DSH 当前 main session 的 `cwd`；仅当 host 判定该目录确实是 uni-app / uni-app x 项目且尚未导入时，显示「当前工作空间」与「快捷导入」。识别规则：`manifest.json` 与 `pages.json` 同目录存在且 `pages.json` 含 `pages` 数组；`manifest.json` 含 `uni-app-x` 节点判为 uni-app x，否则含经典平台键或 `__UNI__` appid 判为 uni-app；兼容 JSONC 注释与 CLI 工程的 `src/` 布局。点击复用 `/projects/open` |
+| 当前工作空间快捷导入（审查新增） | 开发视图在项目栏上方读取 DSH 当前 main session 的 `cwd`；仅当 host 判定该目录确实是 uni-app / uni-app x 项目且尚未导入时，显示「当前工作空间」与「快捷导入」。识别规则：`manifest.json` 与 `pages.json` 同目录存在且 `pages.json` 含 `pages` 数组；`manifest.json` 含 `uni-app-x` 节点判为 uni-app x，否则含经典平台键或 `__UNI__` appid 判为 uni-app；兼容 JSONC 注释与 CLI 工程的 `src/` 布局。点击复用 `/projects/open`；导入后项目路径从 `HBuilder X.ini` 的反向解析结果中补齐，项目即变为可选 |
 
 ## 7. 无障碍与质量底线
 
@@ -118,7 +118,9 @@
 | 视图切换 | 用 `sessionStorage` 记住当前视图与项目（键 `hbx.view` / `hbx.project`），刷新可回位；不使用 hash，避免与 DSH 自身路由争用 |
 | 任务日志 | 运行、设备日志、交付、市场安装各自独立 SSE 流与任务 ID；任务结束后刷新状态；云打包在交付任务运行期间轮询 `/pack/status` |
 | 当前工作空间快捷导入（审查新增） | 新增只读 host 路由 `GET /projects/detect?path=`（不要求活跃安装），返回 `{ok, appType, manifestPath, projectPath, reason}`；`host/projects.js` 实现 JSONC 解析与 uni-app / uni-app x 判定；客户端通过 slot 标准 prop `useSessions` 取 `retainedBy.mainView > 0` 的会话 `cwd`。无活跃安装、无当前会话路径、未识别或已导入/已选中时入口隐藏 |
-| 其余 | 重排 + 换皮；除上述两项 host 补充外，接口路径与载荷保持兼容 |
+| 项目列表路径（修复） | `/projects` 与 `hbx_project` 的 `list` 共用 `attachProjectPaths(projects, paths)`，按目录名将 CLI 项目名关联到 `HBuilder X.ini` 的 `[workspace]` `projects\N\path`；旧 `prefs` 文件作为兼容回退。修复后快捷导入的项目在列表中具有绝对 `path`，可自动选中并运行 |
+| 会话标题栏入口（新增） | 在 `conversation.session.header.actions` 注册 `id: 'hbx-open'`、`order: 20` 的紧凑按钮，显示 `HbxIcon` 与「HBuilderX」文案（≤720px 只留图标）；点击调用 `ctx.layout.selectPanel('hbx')` 打开主面板，侧栏入口保留 |
+| 其余 | 重排 + 换皮；除上述 host 补充外，接口路径与载荷保持兼容 |
 
 ## 9. 决策点（已审查确认）
 
@@ -135,8 +137,10 @@
 - 设备：`/devices` 默认查询全部支持平台，设备行带平台徽标与对应截图/日志平台参数；部分平台失败时保留成功平台结果并在页面内展示失败原因。
 - 安装与插件：移除安装和环境卸载均改为行内两步确认；移除安装可选择同时删除目录，市场卸载沿用原有备份语义。
 - 工作空间快捷导入：开发视图读取当前 main session 的 `cwd`，host 识别为 uni-app / uni-app x 且未导入时显示快捷导入入口；识别失败静默隐藏，不影响手动导入。
-- Host：`index.js`（多平台设备、删除目录护栏、`/projects/detect`）、`host/installs.js`（trash/删除选项）、`host/parser.js`（platform 透传）、`host/commands.js`（平台清单）、`host/tools.js`（设备工具平台参数）、`host/projects.js`（uni-app / uni-app x 识别）。
-- 测试：`node --test dsh-hbx/test/unit/*.test.mjs`，102 项全部通过（2026-12-15）。
+- 会话入口：在会话标题栏注册 HBuilderX 按钮，调用布局服务打开主面板；保留侧栏入口。
+- 项目路径：`/projects` 和 `hbx_project` 从 `HBuilder X.ini` 的 `[workspace]` 反推项目绝对路径，兼容旧 `prefs`；修复快捷导入后项目仍不可选的问题。
+- Host：`index.js`（多平台设备、删除目录护栏、`/projects/detect`、项目路径映射）、`host/installs.js`（trash/删除选项）、`host/parser.js`（platform 透传、`attachProjectPaths`）、`host/prefs.js`（`HBuilder X.ini` 合并旧 `prefs`）、`host/commands.js`（平台清单）、`host/tools.js`（设备工具平台参数、项目路径）、`host/projects.js`（uni-app / uni-app x 识别）。
+- 测试：`node --test dsh-hbx/test/unit/*.test.mjs`，108 项全部通过（2026-12-15）。
 
 ## 11. 实现验收截图（2026-12-15）
 
@@ -148,4 +152,4 @@
 - [环境视图 - 浅色](./assets/impl-env-light.png)
 - [环境视图 - 深色](./assets/impl-env-dark.png)
 
-Host/API 契约由 102 项单元测试覆盖；客户端布局与交互由 harness 人工验收。工作空间快捷导入组件已通过临时 jsdom 测试验证入口显示/隐藏与点击导入；完整 DSH 页面视觉验收仍需在已登录 GUI 中确认。
+Host/API 契约由 108 项单元测试覆盖；客户端布局与交互由 harness 人工验收。工作空间快捷导入组件已通过临时 jsdom 测试验证入口显示/隐藏与点击导入；会话标题栏入口也通过临时 jsdom 测试验证注册、渲染与点击打开主面板；完整 DSH 页面视觉验收仍需在已登录 GUI 中确认。

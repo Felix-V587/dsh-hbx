@@ -8,7 +8,7 @@
  * and install/data identity injected explicitly.
  */
 import { accessSync, constants, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, statfsSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { writeJson, readJsonBody } from './host/http.js'
 import {
   activeInstall,
@@ -28,7 +28,7 @@ import { formatBytes } from './host/versions.js'
 import { TaskManager } from './host/tasks.js'
 import { buildArgv, DEVICE_PLATFORMS, isLongCommand } from './host/commands.js'
 import { executeTask } from './host/runner.js'
-import { parseDevices, parseLaunchStatus, parseProjects } from './host/parser.js'
+import { attachProjectPaths, parseDevices, parseLaunchStatus, parseProjects } from './host/parser.js'
 import { recentWarnings } from './host/serviceLog.js'
 import { readWorkspacePaths } from './host/prefs.js'
 import { parseCertAliases, parseJsonPayload, parsePackArtifact, parsePackStatus } from './host/pack.js'
@@ -473,6 +473,10 @@ export function apply(ctx) {
       const record = activeOrThrow(loadRegistry())
       return runShort(ctx, record, dataDirFor(record), name, input)
     },
+    workspacePaths: () => {
+      const record = activeOrThrow(loadRegistry())
+      return readWorkspacePaths(dataDirFor(record))
+    },
     startTask: (kind, name, input, timeoutMs) => {
       assertIdle()
       const record = activeOrThrow(loadRegistry())
@@ -652,11 +656,7 @@ export function apply(ctx) {
       const dataDir = dataDirFor(record)
       const task = await runShort(ctx, record, dataDir, 'project list', {})
       const lines = linesOf(task)
-      const paths = readWorkspacePaths(dataDir)
-      const projects = parseProjects(lines).map((project) => ({
-        ...project,
-        path: paths.find((candidate) => basename(candidate) === project.name) || '',
-      }))
+      const projects = attachProjectPaths(parseProjects(lines), readWorkspacePaths(dataDir))
       return { ok: true, projects, receipt: task.receipt, lines }
     }),
 

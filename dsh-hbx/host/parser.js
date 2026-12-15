@@ -1,3 +1,4 @@
+import { basename } from 'node:path'
 import { stripTimestamp } from './cli.js'
 
 /** `1 - uniapp-scs(UniApp_VUE)` → `{ index, name, type }`. */
@@ -10,6 +11,26 @@ export function parseProjects(lines) {
     }
   }
   return projects
+}
+
+/**
+ * `project list` only gives names. HBuilderX's workspace settings give paths;
+ * join them by directory name so both the page and the agent tools can offer a
+ * usable absolute path. When a name is duplicated, the first recorded path wins.
+ */
+export function attachProjectPaths(projects, paths) {
+  const byName = new Map()
+  for (const candidate of paths || []) {
+    if (typeof candidate !== 'string') continue
+    const path = candidate.trim()
+    if (!path) continue
+    const name = basename(path)
+    if (name && !byName.has(name)) byName.set(name, path)
+  }
+  return (projects || []).map((project) => ({
+    ...project,
+    path: byName.get(project.name) || '',
+  }))
 }
 
 /** `launch status --json true` prints a timestamped JSON object. */

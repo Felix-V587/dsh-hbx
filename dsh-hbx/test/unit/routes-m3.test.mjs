@@ -55,6 +55,11 @@ before(() => {
   const dataDir = join(work, 'data')
   mkdirSync(dataDir, { recursive: true })
   addInstall(root, { dataDir, activate: true })
+  mkdirSync(join(work, 'demo'), { recursive: true })
+  writeFileSync(
+    join(dataDir, 'HBuilder X.ini'),
+    `[workspace]\nprojects\\1\\path=${join(work, 'demo')}\n`,
+  )
 
   routes = []
   const ctx = {
@@ -146,6 +151,14 @@ test('devices route parses the CLI listing', async () => {
   assert.equal(result.json.devices.length, 2)
   assert.equal(result.json.devices[0].id, 'abc123')
   assert.equal(result.json.devices[0].name, 'Pixel 7')
+})
+
+test('projects route resolves paths from HBuilder X.ini', async () => {
+  const result = await call('GET', '/api/hbx-desktop/projects')
+  assert.equal(result.status, 200)
+  assert.equal(result.json.projects.length, 1)
+  assert.equal(result.json.projects[0].name, 'demo')
+  assert.equal(result.json.projects[0].path, join(work, 'demo'))
 })
 
 test('devices route queries several platforms and tags each device', async () => {

@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { parseDevices, parseProjects } from './parser.js'
+import { attachProjectPaths, parseDevices, parseProjects } from './parser.js'
 import { parsePackArtifact, parsePackStatus } from './pack.js'
 
 /**
@@ -12,7 +12,7 @@ import { parsePackArtifact, parsePackStatus } from './pack.js'
  *   task(id), cancelTask(id), runningLong(), addInstall(root, options),
  *   checkUpdate(record, channel), startUpdate(record, channel),
  *   startPluginInstall(id, url), removePlugin(id), listPlugins(),
- *   screenshotPath(), activeInstall()
+ *   screenshotPath(), activeInstall(), workspacePaths()
  */
 
 const RESULT_SCHEMA = {
@@ -167,7 +167,13 @@ function build(deps) {
       async (args) => {
         if (args.action === 'list') {
           const task = await deps.runShort('project list', {})
-          return { ok: true, receipt: `共 ${parseProjects(task.lines.map((entry) => entry.line)).length} 个项目`, data: { projects: parseProjects(task.lines.map((entry) => entry.line)), task: snapshot(task) } }
+          const projects = parseProjects(task.lines.map((entry) => entry.line))
+          const paths = typeof deps.workspacePaths === 'function' ? deps.workspacePaths() : []
+          return {
+            ok: true,
+            receipt: `共 ${projects.length} 个项目`,
+            data: { projects: attachProjectPaths(projects, paths), task: snapshot(task) },
+          }
         }
         if (args.action === 'open') {
           if (!args.path) throw new Error('open 需要 path')

@@ -13,8 +13,8 @@ DeepSeek Harness plugin that brings the HBuilderX Linux CLI into the harness.
   a staged extraction, a timestamped backup, plugin restoration and rollback
 - run the HBuilderX command surface (version, project list/open, launch web /
   app-android, config, service log) with streamed output and receipts
-- project list with absolute paths (from the HBuilderX workspace prefs) and
-  one-click run
+- project list with absolute paths (from HBuilderX's `HBuilder X.ini`, with a
+  legacy `prefs` fallback) and one-click run
 - device list, `logcat` follow (SSE), on-device screenshot preview and app
   restart
 - H5 publishing (`publish web`) and cloud packaging (`pack`, status polling,
@@ -24,11 +24,13 @@ DeepSeek Harness plugin that brings the HBuilderX Linux CLI into the harness.
   from a direct `https` zip URL, dependency install with the bundled npm,
   `reloadExtensions`, staging + backup + rollback, and uninstall (renamed to
   `plugins/.removed-<id>-<ts>`)
-- project list (names resolved to paths from the HBuilderX workspace file) and
-  import by absolute path
+- project list (names resolved to paths from `HBuilder X.ini`) and import by
+  absolute path; the same paths are returned by the `hbx_project` agent tool
 - current workspace quick import: when the active DSH session's working
   directory is a real uni-app or uni-app x project (manifest + pages), the dev
   view offers a one-click import
+- the session title bar also has an HBuilderX entry that opens the main panel
+  and keeps the sidebar entry available
 - run Web or Android with a live log stream (SSE), stop, and receipts with
   empty-output semantics
 - every command is classified from text, not the exit code, and failures
@@ -57,7 +59,8 @@ temporary file under the plugin data directory and deleted when the task ends.
 ## Install (local bundle)
 
 Plugins → Add plugin → choose this directory → enable. The panel appears as
-**HBuilderX** in the sidebar.
+**HBuilderX** in the sidebar, and an HBuilderX button is added next to the
+session title.
 
 ## Requirements
 

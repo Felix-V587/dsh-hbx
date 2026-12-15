@@ -102,6 +102,7 @@ function deps(overrides = {}) {
     },
     listPlugins: () => [{ id: 'compile-typescript', version: '1.0.6' }],
     screenshotPath: () => '/data/screenshots/agent-1.png',
+    workspacePaths: () => ['/work/my-app'],
   }
   return { ...base, ...overrides }
 }
@@ -173,6 +174,14 @@ test('hbx_project lists projects via the same parser as the page', async () => {
   assert.equal(result.ok, true)
   assert.deepEqual(result.data.projects[0].name, 'my-app')
   assert.equal(result.data.projects[0].type, 'uni-app')
+  assert.equal(result.data.projects[0].path, '/work/my-app')
+})
+
+test('hbx_project list still works without a workspacePaths dependency', async () => {
+  const box = toolbox({ workspacePaths: undefined })
+  const result = await box.hbx_project.execute({ action: 'list' }, {})
+  assert.equal(result.ok, true)
+  assert.equal(result.data.projects[0].path, '')
 })
 
 test('hbx_devices parses tab separated device rows', async () => {
