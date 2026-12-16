@@ -142,8 +142,9 @@
 - 会话入口：DSH 的视图 tabs 后没有独立的 action slot，因此把入口注册为 `conversation.view`（id `hbx`、order 50）排在「对话/轨迹/上下文/统计」之后；该视图直接渲染插件页面，点击后内容原位展示，不会切回 chat 或打开主面板；保留侧栏入口。
 - 项目路径：`/projects` 和 `hbx_project` 从 `HBuilder X.ini` 的 `[workspace]` 反推项目绝对路径，兼容旧 `prefs`；修复快捷导入后项目仍不可选的问题。
 - 账号登录 / 退出：环境页在未登录时显示 DCloud 账号表单（可选国际区账号），已登录时显示账号与「退出登录」；主机通过 `host/account.js` 调用 `cli user login/logout` 并回读 `.user.json`，密码不进入任务元数据、日志或回执。
-- Host：`index.js`（多平台设备、删除目录护栏、`/projects/detect`、项目路径映射、`account/login|logout` 路由）、`host/account.js`（账号状态检测、登录/退出命令与密码脱敏）、`host/installs.js`（trash/删除选项）、`host/parser.js`（platform 透传、`attachProjectPaths`）、`host/prefs.js`（`HBuilder X.ini` 合并旧 `prefs`）、`host/commands.js`（平台清单）、`host/tools.js`（设备工具平台参数、项目路径）、`host/projects.js`（uni-app / uni-app x 识别）。
-- 测试：`node --test dsh-hbx/test/unit/*.test.mjs`，117 项全部通过（2026-12-15）。
+- Linux 运行环境：HBuilderX 的 Qt 5.12 通过 `dlopen` 加载自带的 OpenSSL 1.1，`RUNPATH=$ORIGIN` 对 `dlopen` 不生效；`host/paths.js` 为每个 CLI 子进程把安装根目录放到 `LD_LIBRARY_PATH` 最前，避免加载系统 OpenSSL 3 后所有 HTTPS 请求（登录、退出、市场）握手失败。
+- Host：`index.js`（多平台设备、删除目录护栏、`/projects/detect`、项目路径映射、`account/login|logout` 路由）、`host/account.js`（账号状态检测、登录/退出命令与密码脱敏）、`host/installs.js`（trash/删除选项）、`host/parser.js`（platform 透传、`attachProjectPaths`）、`host/prefs.js`（`HBuilder X.ini` 合并旧 `prefs`）、`host/paths.js`（CLI 子进程环境）、`host/commands.js`（平台清单）、`host/tools.js`（设备工具平台参数、项目路径）、`host/projects.js`（uni-app / uni-app x 识别）。
+- 测试：`node --test dsh-hbx/test/unit/*.test.mjs`，140 项全部通过（2026-12-15）。
 
 ## 11. 实现验收截图（2026-12-15）
 
@@ -155,4 +156,4 @@
 - [环境视图 - 浅色](./assets/impl-env-light.png)
 - [环境视图 - 深色](./assets/impl-env-dark.png)
 
-Host/API 契约由 117 项单元测试覆盖；客户端布局与交互由 harness 人工验收。工作空间快捷导入组件已通过临时 jsdom 测试验证入口显示/隐藏与点击导入；会话视图 tab 入口通过临时 jsdom 测试验证了注册顺序（50）、原位渲染插件页面并向 `Overview` 透传 `useSessions`；账号区通过临时 jsdom 测试验证了未登录表单、失败提示、成功登录后的已登录态与退出按钮、退出后表单恢复；完整 DSH 页面视觉验收仍需在已登录 GUI 中确认。
+Host/API 契约由 140 项单元测试覆盖；客户端布局与交互由 harness 人工验收。工作空间快捷导入组件已通过临时 jsdom 测试验证入口显示/隐藏与点击导入；会话视图 tab 入口通过临时 jsdom 测试验证了注册顺序（50）、原位渲染插件页面并向 `Overview` 透传 `useSessions`；账号区通过临时 jsdom 测试验证了未登录表单、失败提示、成功登录后的已登录态与退出按钮、退出后表单恢复；完整 DSH 页面视觉验收仍需在已登录 GUI 中确认。

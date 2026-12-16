@@ -50,6 +50,15 @@
 - 运行覆盖 Web、Android 与 iOS（含标准基座 / 自定义基座选择）；iOS 真机联调依赖本机签名证书与 HBuilderX 的 iOS 运行环境；
 - 账号密码不在插件内保存；登录时密码作为 `cli user login` 的 argv 参数传递，并仅在本次命令中使用；回执与错误信息不含密码。
 
+## Linux OpenSSL 兼容性
+
+HBuilderX 自带 Qt 5.12 和 `libssl.so.1.1` / `libcrypto.so.1.1`。Qt 通过
+`dlopen` 按名字加载 OpenSSL，`RUNPATH=$ORIGIN` 对 `dlopen` 无效；如果安装根目录
+不在 `LD_LIBRARY_PATH` 最前，进程会加载系统 OpenSSL 3，登录/退出等 HTTPS
+请求会报 `QNetworkReply::SslHandshakeFailedError`（页面文案「网络连接失败」）。
+插件现在为每个 CLI 子进程把安装根目录放在 `LD_LIBRARY_PATH` 最前；手工执行
+CLI 时也要保持同样的环境（`~/.local/bin/hbx-linux` 包装器已处理）。
+
 ## 里程碑
 
 M1 骨架 → M2 检测 → M3 安装与更新 → M4 运行 → M5 H5 与云打包 → M6 插件市场 → M8 Agent 工具；

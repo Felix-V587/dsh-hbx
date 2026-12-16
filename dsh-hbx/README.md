@@ -88,6 +88,16 @@ view tabs.
   or the directory named by `HBX_INSTALL_ROOT`
 - `DISPLAY` available to the harness process for later milestones
 
+### Linux OpenSSL / login troubleshooting
+
+HBuilderX's Qt 5.12 loads OpenSSL 1.1 with `dlopen`, and `RUNPATH=$ORIGIN`
+does not apply to `dlopen`. If the install root is not first on
+`LD_LIBRARY_PATH`, the process loads the system OpenSSL 3 and every HTTPS
+call fails with `QNetworkReply::SslHandshakeFailedError` / `网络连接失败`
+(login, logout and market checks are affected). The plugin now prepends the
+install root to `LD_LIBRARY_PATH` for every CLI child. When running the CLI
+outside the plugin, export the same path; the `hbx-linux` wrapper already does.
+
 ## Development
 
 Host: `index.js`. Client: `client.js` (loaded by the harness module loader).

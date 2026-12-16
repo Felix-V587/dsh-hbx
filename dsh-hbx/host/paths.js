@@ -25,13 +25,18 @@ export function installCandidates() {
   ].filter((value) => typeof value === 'string' && value.length > 0)
 }
 
-/** Environment every CLI child needs: Qt display plus install/data identity. */
+/** Environment every CLI child needs: Qt display, bundled OpenSSL, and install/data identity. */
 export function cliEnv(install, dataDir) {
   const env = {
     DISPLAY: process.env.DISPLAY || ':0',
     XAUTHORITY: process.env.XAUTHORITY || join(homedir(), '.Xauthority'),
   }
   if (install?.root) env.HBUILDERX_CLI_APP_DIR = install.root
+  // Qt 5.12 loads OpenSSL 1.1 with dlopen, and $ORIGIN in RUNPATH does not apply
+  // to dlopen. Without the bundled libs first, HTTPS handshakes use OpenSSL 3
+  // and fail with QNetworkReply::SslHandshakeFailedError.
+  const libraryPath = [install?.root, ...String(process.env.LD_LIBRARY_PATH || '').split(':')].filter(Boolean)
+  if (libraryPath.length > 0) env.LD_LIBRARY_PATH = [...new Set(libraryPath)].join(':')
   if (dataDir) env.HBUILDERX_CLI_APPDATA_DIR = dataDir
   return env
 }

@@ -330,7 +330,13 @@ window.__ModuleLoader__.load({
             cache: 'no-store',
           })
           const payload = await response.json().catch(() => null)
-          if (!response.ok || !payload?.ok) throw new Error(payload?.error || '无法读取目录')
+          if (!response.ok || !payload?.ok) {
+            const message = payload?.error
+              || (response.status === 404
+                ? '目录浏览接口未加载，请重新加载 dsh-hbx 插件'
+                : `目录浏览接口返回异常（HTTP ${response.status}），请重新加载 dsh-hbx 插件`)
+            throw new Error(message)
+          }
           if (requestId !== requestRef.current) return
           setData(payload)
           setPathInput(payload.dir || '')
